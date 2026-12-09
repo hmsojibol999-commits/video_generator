@@ -1,0 +1,9 @@
+{
+  "name": "video-generator",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "puppeteer": "^23.11.1"
+  }
+}
