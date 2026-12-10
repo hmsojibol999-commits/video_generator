@@ -72,3 +72,12 @@ The existing ZIP's earlier `REPORT.md` says its author had 11 unit tests passing
 - The Worker uses Cloudflare Free's 10 ms CPU/request limit. Normal small requests should be lightweight, but real-world MCP request overhead must be confirmed after deployment.
 - Model/browser cache is configured, but it may be evicted by GitHub Actions cache retention. First render can take longer due to downloads.
 - The workflow currently uses `npm install` because there is no lockfile in the uploaded ZIP and npm was unreachable here. A lockfile should be generated and committed after a successful install, then the workflow can be upgraded to `npm ci`.
+
+
+## Follow-up fix — legacy Render Reel workflow
+
+The first push triggered a separate legacy workflow named `Render Reel`. Its `scripts/render.mjs` imports `puppeteer`, but the DocuVideo `package.json` does not declare Puppeteer. The reported `ERR_MODULE_NOT_FOUND` therefore came from the old Reel workflow, not from `.github/workflows/render-video.yml` and not from the DocuVideo Remotion pipeline.
+
+The old workflow also had a broad `push` trigger for `scripts/**` and `.github/**`, so normal DocuVideo updates started the unrelated pipeline. This update removes that automatic trigger by replacing the legacy workflow with a manual-only notice. The active `DocuVideo GitHub Render` workflow remains unchanged.
+
+No end-to-end render has yet been verified. The next valid test must dispatch `.github/workflows/render-video.yml` with a valid 32-character lowercase hexadecimal `job_id` and a valid `spec_json`, normally through the Cloudflare Worker.

@@ -4,6 +4,13 @@
 
 Enable phone-only use through a Claude remote MCP connector while keeping the heavy video render on GitHub-hosted runners. Cloudflare Workers only handles MCP requests and GitHub API calls. No Workers Paid, Containers, R2, or Hugging Face Spaces are required.
 
+## Repository workflow cleanup
+
+- The repository also contained a legacy `.github/workflows/render.yml` workflow from the earlier Reel project. It automatically ran on pushes and called `scripts/render.mjs`, which imports `puppeteer`. That workflow caused the reported `ERR_MODULE_NOT_FOUND` error.
+- This update disables that legacy push-triggered pipeline. It keeps a manual no-op entry with a clear notice so it cannot be mistaken for the DocuVideo pipeline.
+- The active remote render workflow is `.github/workflows/render-video.yml`, dispatched by the Cloudflare Worker. It uses the existing Remotion setup and does not import the legacy `scripts/render.mjs`.
+- No Puppeteer dependency was added to the DocuVideo package: that would add an unrelated browser download to the current render pipeline.
+
 ## Existing functionality preserved
 
 - Original local stdio entry point: `src/index.ts`.

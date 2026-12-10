@@ -33,3 +33,7 @@ The original local MCP server remains unchanged and still exposes `make_video`, 
 ## Important privacy note
 
 For a public repository, source code, workflow logs, Releases and generated MP4 files are public. Use a private repository for private videos, and monitor the monthly included GitHub Actions quota for your plan. Do not put API keys or other credentials in a video spec.
+
+## Legacy workflow note
+
+The previous `Render Reel` workflow has been disabled because it belongs to an older pipeline and is not used by DocuVideo MCP. The active render workflow is `DocuVideo GitHub Render` (`.github/workflows/render-video.yml`), dispatched by the Cloudflare MCP Worker.

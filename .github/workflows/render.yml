@@ -1,36 +1,14 @@
-name: Render Reel
+name: Legacy Render Reel (disabled)
+
 on:
-  push:
-    paths: ['content/**', 'engine/**', 'scripts/**', '.github/**']
   workflow_dispatch:
 
 jobs:
-  render:
+  disabled:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - name: System deps
+      - name: Explain replacement workflow
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-inter
-      - name: Python deps
-        run: pip install edge-tts
-      - name: Node deps
-        run: npm install
-      - name: Generate voice
-        run: python scripts/tts.py
-      - name: Render frames
-        run: node scripts/render.mjs
-        env: { FPS: 30 }
-      - name: Mux audio
-        run: node scripts/mux.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: reel-${{ github.run_number }}
-          path: out/reel.mp4
-          retention-days: 14
+          echo "This legacy Render Reel workflow is disabled."
+          echo "The old scripts/render.mjs pipeline imports Puppeteer and is not part of DocuVideo MCP."
+          echo "Use the DocuVideo GitHub Render workflow through the Cloudflare MCP Worker instead."
