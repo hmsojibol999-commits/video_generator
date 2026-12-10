@@ -66,18 +66,8 @@ jobs:
           npm run worker:check
           npm test
 
-      - name: Require Pexels key
-        env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-        run: |
-          if [ -z "$PEXELS_API_KEY" ]; then
-            echo "Missing repository secret PEXELS_API_KEY. Add it in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Prepare voice, captions, and Remotion browser
         env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           HF_HOME: ${{ github.workspace }}/cache/huggingface
           RENDER_CONCURRENCY: "2"
@@ -88,7 +78,6 @@ jobs:
         env:
           DOCUVIDEO_JOB_ID: ${{ inputs.job_id }}
           DOCUVIDEO_SPEC_JSON: ${{ inputs.spec_json }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           HF_HOME: ${{ github.workspace }}/cache/huggingface
           RENDER_CONCURRENCY: "2"

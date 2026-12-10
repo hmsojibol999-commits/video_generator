@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "docuvideo-mcp",
+  "name": "video-generator",
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-10",
   "vars": {

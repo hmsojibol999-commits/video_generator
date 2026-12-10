@@ -5,82 +5,94 @@ import { config } from "./config.js";
 import { cache, hashOf } from "./cache.js";
 
 export type FootageHit = {
-  provider: "pexels" | "pixabay"; id: string; duration: number; width: number; height: number;
-  thumb: string; pageUrl: string; author: string; authorUrl?: string; fileUrl: string;
+  provider: "pixabay";
+  id: string;
+  duration: number;
+  width: number;
+  height: number;
+  thumb: string;
+  pageUrl: string;
+  author: string;
+  authorUrl?: string;
+  fileUrl: string;
 };
 type Orientation = "landscape" | "portrait";
 const DAY = 24 * 3600 * 1000;
 
-async function getJson(url: string, headers: Record<string, string> = {}) {
-  const res = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
-  if (res.status === 401 || res.status === 403) throw new Error(`footage API key rejected (${res.status})`);
-  if (res.status === 429) throw new Error("footage API rate limit reached, try again later");
-  if (!res.ok) throw new Error(`footage API error ${res.status}`);
-  return res.json();
-}
+type PixabayRendition = { url?: string; width?: number; height?: number; thumbnail?: string };
+type PixabayVideo = {
+  id?: number | string;
+  duration?: number;
+  pageURL?: string;
+  user?: string;
+  user_id?: number | string;
+  videos?: Record<string, PixabayRendition | undefined>;
+};
 
-// Pexels Videos API: GET https://api.pexels.com/videos/search  (header Authorization: <key>)
-async function pexels(query: string, n: number, orientation: Orientation): Promise<FootageHit[]> {
-  const u = `https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&per_page=${n}&orientation=${orientation}`;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data: any = await getJson(u, { Authorization: config.pexelsKey });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (data.videos ?? []).map((v: any): FootageHit | null => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const files = (v.video_files ?? []).filter((f: any) => f.file_type === "video/mp4" && f.link && f.width && f.height);
-    if (!files.length) return null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const short = (f: any) => Math.min(f.width, f.height);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const good = files.filter((f: any) => short(f) >= 1080).sort((a: any, b: any) => short(a) - short(b));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const file = good[0] ?? files.sort((a: any, b: any) => short(b) - short(a))[0];
-    return {
-      provider: "pexels", id: String(v.id), duration: v.duration ?? 0, width: file.width, height: file.height,
-      thumb: v.image ?? "", pageUrl: v.url ?? "", author: v.user?.name ?? "Unknown", authorUrl: v.user?.url, fileUrl: file.link,
-    };
-  }).filter(Boolean) as FootageHit[];
-}
-
-// Pixabay Videos API: GET https://pixabay.com/api/videos/?key=...&q=...
-async function pixabay(query: string, n: number, orientation: Orientation): Promise<FootageHit[]> {
-  const u = `https://pixabay.com/api/videos/?key=${encodeURIComponent(config.pixabayKey)}&q=${encodeURIComponent(query.slice(0, 100))}&per_page=${Math.max(3, n * 2)}&safesearch=true`;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data: any = await getJson(u);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const hits = (data.hits ?? []).map((h: any): FootageHit | null => {
-    const f = h.videos?.large?.url ? h.videos.large : h.videos?.medium;
-    if (!f?.url) return null;
-    return {
-      provider: "pixabay", id: String(h.id), duration: h.duration ?? 0, width: f.width, height: f.height,
-      thumb: h.videos?.medium?.thumbnail ?? h.videos?.tiny?.thumbnail ?? "", pageUrl: h.pageURL ?? "",
-      author: h.user ?? "Unknown", authorUrl: h.user_id ? `https://pixabay.com/users/${h.user}-${h.user_id}/` : undefined, fileUrl: f.url,
-    };
-  }).filter(Boolean) as FootageHit[];
-  const wantPortrait = orientation === "portrait";
-  hits.sort((a: FootageHit, b: FootageHit) => Number((b.height > b.width) === wantPortrait) - Number((a.height > a.width) === wantPortrait));
-  return hits.slice(0, n);
-}
-
-/** Search Pexels, fall back to Pixabay. Results cached 24h (Pixabay's terms ask for caching). */
-export async function searchFootage(query: string, n: number, orientation: Orientation): Promise<FootageHit[]> {
-  n = Math.max(1, Math.min(5, n));
-  const errors: string[] = [];
-  const sources: [string, (q: string, n: number, o: Orientation) => Promise<FootageHit[]>][] = [];
-  if (config.pexelsKey) sources.push(["pexels", pexels]);
-  if (config.pixabayKey) sources.push(["pixabay", pixabay]);
-  if (!sources.length) throw new Error("No footage API key. Set PEXELS_API_KEY in .env");
-  for (const [name, fn] of sources) {
-    try {
-      const file = cache.path("search", hashOf(name, query.toLowerCase().trim(), n, orientation), ".json");
-      const hits = await cache.json(file, () => fn(query, n, orientation), DAY);
-      if (hits.length) return hits;
-    } catch (e) {
-      errors.push(`${name}: ${(e as Error).message}`);
-    }
+async function getJson(url: string) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (res.status === 401 || res.status === 403 || res.status === 400) {
+    throw new Error(`Pixabay API rejected the key or request (${res.status})`);
   }
-  if (errors.length) throw new Error(errors.join("; "));
-  return [];
+  if (res.status === 429) throw new Error("Pixabay API rate limit reached; retry after the limit resets");
+  if (!res.ok) throw new Error(`Pixabay API error ${res.status}`);
+  return res.json() as Promise<{ hits?: PixabayVideo[] }>;
+}
+
+/** Convert Pixabay's video response into the single provider format used by the renderer. */
+export function mapPixabayVideos(data: unknown, n: number, orientation: Orientation): FootageHit[] {
+  const hits = data && typeof data === "object" && Array.isArray((data as { hits?: unknown }).hits)
+    ? (data as { hits: PixabayVideo[] }).hits
+    : [];
+  const mapped = hits.map((hit): FootageHit | null => {
+    if (!hit || typeof hit !== "object") return null;
+    const renditions = hit.videos ?? {};
+    // Pixabay's medium rendition is normally suitable for 1080p output. Prefer
+    // smaller renditions before large to avoid downloading unnecessarily huge files.
+    const file = [renditions.medium, renditions.small, renditions.large, renditions.tiny]
+      .find((item) => !!item?.url && Number(item.width) > 0 && Number(item.height) > 0);
+    if (!file?.url || hit.id === undefined || hit.id === null) return null;
+    const user = typeof hit.user === "string" && hit.user.trim() ? hit.user : "Unknown";
+    return {
+      provider: "pixabay",
+      id: String(hit.id),
+      duration: Number.isFinite(hit.duration) ? Number(hit.duration) : 0,
+      width: Number(file.width),
+      height: Number(file.height),
+      thumb: renditions.medium?.thumbnail ?? renditions.small?.thumbnail ?? renditions.tiny?.thumbnail ?? "",
+      pageUrl: typeof hit.pageURL === "string" ? hit.pageURL : "",
+      author: user,
+      authorUrl: hit.user_id !== undefined ? `https://pixabay.com/users/${encodeURIComponent(user)}-${hit.user_id}/` : undefined,
+      fileUrl: file.url,
+    };
+  }).filter((hit): hit is FootageHit => hit !== null);
+
+  const wantPortrait = orientation === "portrait";
+  mapped.sort((a, b) =>
+    Number((b.height > b.width) === wantPortrait) - Number((a.height > a.width) === wantPortrait));
+  return mapped.slice(0, Math.max(1, Math.min(5, n)));
+}
+
+/** Search Pixabay only. Search responses are cached for 24 hours as requested by Pixabay. */
+export async function searchFootage(query: string, n: number, orientation: Orientation): Promise<FootageHit[]> {
+  if (!config.pixabayKey) {
+    throw new Error("Missing PIXABAY_API_KEY. Add it to the GitHub Actions repository secret or local .env file.");
+  }
+  n = Math.max(1, Math.min(5, n));
+  const normalizedQuery = query.trim().slice(0, 100);
+  if (!normalizedQuery) throw new Error("Footage query is empty");
+
+  const file = cache.path("search", hashOf("pixabay", normalizedQuery.toLowerCase(), n, orientation), ".json");
+  return cache.json(file, async () => {
+    const url = new URL("https://pixabay.com/api/videos/");
+    url.searchParams.set("key", config.pixabayKey);
+    url.searchParams.set("q", normalizedQuery);
+    url.searchParams.set("per_page", String(Math.max(3, n * 2)));
+    url.searchParams.set("safesearch", "true");
+    url.searchParams.set("video_type", "film");
+    const data = await getJson(url.toString());
+    return mapPixabayVideos(data, n, orientation);
+  }, DAY);
 }
 
 /** Download once; cached by provider + id + file URL. */

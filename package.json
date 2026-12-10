@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Mobile-operated documentary video generator: Cloudflare remote MCP gateway dispatches renders to GitHub Actions; a local stdio MCP server remains available.",
+  "description": "Mobile-operated documentary video generator: Pixabay-only stock footage; Cloudflare remote MCP gateway dispatches renders to GitHub Actions.",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -15,7 +15,7 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
     "sample": "node scripts/run-sample.mjs",
-    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js",
+    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js",
     "render:workflow": "node scripts/run-workflow-job.mjs",
     "deploy:worker": "wrangler deploy",
     "dev:worker": "wrangler dev",

@@ -32,7 +32,6 @@ function findTool(name: string, override: string): string {
 
 const cacheDir = dir("CACHE_DIR", "cache");
 export const config = {
-  pexelsKey: env("PEXELS_API_KEY"),
   pixabayKey: env("PIXABAY_API_KEY"),
   outputDir: dir("OUTPUT_DIR", "output"),
   cacheDir,

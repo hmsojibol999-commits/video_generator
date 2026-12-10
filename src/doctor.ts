@@ -23,20 +23,23 @@ export async function runDoctor(deep = false): Promise<{ ok: boolean; lines: str
     }
   }
 
-  const testKey = async (label: string, url: string, headers: Record<string, string>, required: boolean) => {
+  const testPixabayKey = async () => {
     try {
-      const res = await fetch(url, { headers, signal: AbortSignal.timeout(10000) });
-      if (res.ok) good(`${label} key works`);
-      else if (res.status === 401 || res.status === 403 || res.status === 400) (required ? bad : warn)(`${label} key was rejected (${res.status}). Copy it again into .env without spaces.`);
-      else warn(`${label} answered ${res.status}; try again later.`);
+      const url = new URL("https://pixabay.com/api/videos/");
+      url.searchParams.set("key", config.pixabayKey);
+      url.searchParams.set("q", "ocean");
+      url.searchParams.set("per_page", "3");
+      url.searchParams.set("safesearch", "true");
+      const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (res.ok) good("Pixabay API key works");
+      else if ([400, 401, 403].includes(res.status)) bad(`Pixabay API key was rejected (${res.status}). Copy it again into .env without spaces.`);
+      else warn(`Pixabay API answered ${res.status}; try again later.`);
     } catch {
-      warn(`Could not reach ${label} (no internet or firewall).`);
+      warn("Could not reach Pixabay (no internet or firewall).");
     }
   };
-  if (!config.pexelsKey) bad("PEXELS_API_KEY is empty. Get a free key at https://www.pexels.com/api/ and paste it into .env");
-  else await testKey("Pexels", "https://api.pexels.com/videos/search?query=ocean&per_page=1", { Authorization: config.pexelsKey }, true);
-  if (!config.pixabayKey) warn("PIXABAY_API_KEY not set (optional footage fallback).");
-  else await testKey("Pixabay", `https://pixabay.com/api/videos/?key=${encodeURIComponent(config.pixabayKey)}&q=ocean&per_page=3`, {}, false);
+  if (!config.pixabayKey) bad("PIXABAY_API_KEY is empty. Get your key at https://pixabay.com/api/docs/ and paste it into .env");
+  else await testPixabayKey();
 
   for (const d of [config.outputDir, config.cacheDir, config.jobsDir]) {
     try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); }

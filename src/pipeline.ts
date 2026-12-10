@@ -24,10 +24,10 @@ async function footageFor(sc: Scene, seconds: number, aspect: Spec["aspect"], di
   try {
     hits = await searchFootage(sc.footage_query, 5, aspect === "9:16" ? "portrait" : "landscape");
   } catch (e) {
-    log(`footage search failed for "${sc.footage_query}": ${(e as Error).message}`);
+    log(`Pixabay footage search failed for "${sc.footage_query}": ${(e as Error).message}`);
     if (/key/i.test((e as Error).message)) throw e;
   }
-  if (!hits.length) { log(`no footage for "${sc.footage_query}", using a plain background`); return { clip: null, credit: null }; }
+  if (!hits.length) { log(`no Pixabay footage for "${sc.footage_query}", using a plain background`); return { clip: null, credit: null }; }
   let order: FootageHit[];
   if (sc.footage_pick !== undefined) {
     const p = hits[Math.min(sc.footage_pick, hits.length - 1)];
@@ -45,7 +45,7 @@ async function footageFor(sc: Scene, seconds: number, aspect: Spec["aspect"], di
       used.add(hit.provider + hit.id);
       return { clip, credit: credit(hit) };
     } catch (e) {
-      log(`footage ${hit.provider}:${hit.id} unusable: ${(e as Error).message}`);
+      log(`Pixabay footage ${hit.id} unusable: ${(e as Error).message}`);
     }
   }
   return { clip: null, credit: null };
@@ -131,12 +131,12 @@ export async function runPipeline(job: Job, store: JobStore, log: Log): Promise<
     for (const s of spec.scenes) {
       const c = scenes[s.id].footage;
       lines.push(c
-        ? `- Scene ${s.id}: Video by ${c.author} on ${c.provider === "pexels" ? "Pexels" : "Pixabay"} - ${c.pageUrl}${c.authorUrl ? ` (author: ${c.authorUrl})` : ""}`
+        ? `- Scene ${s.id}: Video by ${c.author} on Pixabay - ${c.pageUrl}${c.authorUrl ? ` (author: ${c.authorUrl})` : ""}`
         : `- Scene ${s.id}: no stock footage (generated background)`);
     }
     lines.push("", "Music:", musicCredit ? `- ${musicCredit}` : "- none", "",
       "Voice: Kokoro-82M text-to-speech (Apache-2.0).",
-      "Licenses: Pexels https://www.pexels.com/license/ | Pixabay https://pixabay.com/service/license-summary/");
+      "Footage license: Pixabay https://pixabay.com/service/license-summary/");
     fs.writeFileSync(path.join(outDir, "credits.txt"), lines.join("\n") + "\n");
 
     job.outputPath = out;

@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const envFile = path.join(root, ".env");
 if (!fs.existsSync(envFile)) {
   fs.copyFileSync(path.join(root, ".env.example"), envFile);
-  console.log("Created .env from .env.example. Paste your PEXELS_API_KEY into it.");
+  console.log("Created .env from .env.example. Paste your PIXABAY_API_KEY into it.");
 }
 if (!fs.existsSync(path.join(root, "dist", "config.js"))) {
   console.error("Project is not built. Run: npm install");

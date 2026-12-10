@@ -1,39 +1,37 @@
-# DocuVideo MCP
+# DocuVideo MCP — Pixabay Edition
 
-DocuVideo turns a compact JSON specification into a documentary-style MP4: stock footage (Pexels, optional Pixabay fallback), English voiceover (Kokoro), burned-in captions (Whisper.cpp with an estimated-timing fallback), animated overlays, Remotion scene renders, and FFmpeg assembly.
+DocuVideo converts a video specification into an MP4 using **Pixabay stock video**, Kokoro narration, captions, Remotion overlays, and FFmpeg assembly.
 
-**Phone-only remote mode:** Claude Mobile → Cloudflare Worker (remote MCP gateway) → GitHub Actions (temporary Ubuntu render runner) → GitHub Release (MP4 download). The Cloudflare Worker does not render video. The original local stdio MCP server remains in the source tree. Kokoro model files are downloaded from the public Hugging Face Hub; no Hugging Face Space is used.
+**Phone-only workflow:** Claude Mobile → Cloudflare Worker (`video-generator`) → GitHub Actions → GitHub Release (`video.mp4` and `credits.txt`). Cloudflare only handles MCP requests and GitHub API calls; GitHub's temporary Ubuntu runner performs the render.
 
-Start with [SETUP.md](SETUP.md). Current validation and known limitations are in [REPORT.md](REPORT.md); handoff notes are in [HANDOFF.md](HANDOFF.md).
+## Pixabay-only footage
+
+- Pixabay is the only stock-video provider. Pexels code and the Pexels API-key requirement have been removed.
+- Add the GitHub repository secret `PIXABAY_API_KEY`.
+- Local configuration uses the same name in `.env`.
+- Search responses are cached for 24 hours. This follows Pixabay's API documentation.
+- Videos are chosen from Pixabay's available renditions, preferring `medium` to avoid unnecessarily large downloads.
+- `credits.txt` records the contributor and Pixabay source page for each selected clip.
 
 ## Remote MCP tools
 
 | Tool | Purpose |
 |---|---|
 | `list_presets` | Return supported presets, aspect ratios and voices. |
-| `make_video(spec)` | Validate the JSON spec and dispatch the GitHub Actions workflow. Returns a job ID immediately. |
+| `make_video(spec)` | Validate the JSON spec and dispatch the GitHub Actions workflow. Returns a job ID. |
 | `check_render(job_id)` | Check the matching GitHub Actions run and return Release download links when ready. |
 
-Remote job IDs are 32 lowercase hexadecimal characters. Poll `check_render` approximately every 30–60 seconds. Remote job state comes from GitHub Actions run history and GitHub Releases; Cloudflare does not need a database or Durable Object.
+Poll `check_render` approximately every 30–60 seconds. See [SETUP.md](SETUP.md) for deployment and testing.
 
-## Local stdio tools
+## Main files
 
-The original local MCP server remains unchanged and still exposes `make_video`, `check_render`, `rerender_scenes`, `preview`, `search_footage`, `list_presets`, and `doctor` for a compatible computer. See the local section in [SETUP.md](SETUP.md).
+- `.github/workflows/render-video.yml` — remote render job.
+- `cloudflare/worker.ts` — Streamable HTTP MCP gateway.
+- `wrangler.jsonc` — Cloudflare Worker and GitHub repository settings.
+- `src/footage.ts` — Pixabay search, response mapping, caching and downloads.
+- `src/pipeline.ts` — narration, captions, footage, render, assembly and credits.
+- `scripts/run-workflow-job.mjs` — GitHub Actions render entry point.
 
-## Project structure
+## Privacy and costs
 
-- `.github/workflows/render-video.yml` — render job dispatched through the GitHub API.
-- `cloudflare/worker.ts` — stateless Streamable HTTP MCP gateway.
-- `wrangler.jsonc` — Cloudflare Worker entry point and GitHub repository settings.
-- `scripts/run-workflow-job.mjs` — render one workflow input on the GitHub runner and report its MP4 path/duration.
-- `src/` — existing local MCP server and video pipeline.
-- `presets/` — bundled visual presets.
-- `examples/sample-spec.json` — local sample JSON spec.
-
-## Important privacy note
-
-For a public repository, source code, workflow logs, Releases and generated MP4 files are public. Use a private repository for private videos, and monitor the monthly included GitHub Actions quota for your plan. Do not put API keys or other credentials in a video spec.
-
-## Legacy workflow note
-
-The previous `Render Reel` workflow has been disabled because it belongs to an older pipeline and is not used by DocuVideo MCP. The active render workflow is `DocuVideo GitHub Render` (`.github/workflows/render-video.yml`), dispatched by the Cloudflare MCP Worker.
+For a public repository, workflow logs, Releases, and generated videos are public. Use a private repository for private content, while accounting for the GitHub Actions quota. Do not place API keys or personal data in a video specification. Standard GitHub runner availability and free usage are subject to GitHub's current limits.
