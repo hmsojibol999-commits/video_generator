@@ -12,7 +12,7 @@ const AssetSchema = z.object({
   }, "asset URL must be HTTPS and must not include URL credentials"),
 }).strict();
 
-export const HtmlRenderRequestSchema = z.object({
+export const HtmlRenderRequestInputSchema = z.object({
   html: z.string().min(1).max(500 * 1024),
   voiceover: z.array(z.object({
     start: z.number().finite().min(0).max(600),
@@ -37,7 +37,9 @@ export const HtmlRenderRequestSchema = z.object({
     }, "music URL must be HTTPS and must not include URL credentials"),
   ]).default("none"),
   assets: z.array(AssetSchema).max(8).default([]),
-}).strict().superRefine((value, ctx) => {
+}).strict();
+
+export const HtmlRenderRequestSchema = HtmlRenderRequestInputSchema.superRefine((value, ctx) => {
   const htmlBytes = new TextEncoder().encode(value.html).byteLength;
   if (htmlBytes > 500 * 1024) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["html"], message: "HTML must be no larger than 500 KiB when UTF-8 encoded" });

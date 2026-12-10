@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { validateSpec } from "../src/spec.js";
-import { validateHtmlRenderRequest, HtmlRenderRequestSchema } from "../src/html-job.js";
+import { validateHtmlRenderRequest, HtmlRenderRequestInputSchema } from "../src/html-job.js";
 
 interface Env {
   MCP_API_KEY: string;
@@ -171,7 +171,7 @@ function buildServer(env: Env): McpServer {
   server.registerTool("render_html", {
     description:
       "Render a complete user-supplied HTML/CSS/JavaScript motion-graphics video on GitHub Actions. Provide HTML containing a finite numeric window.DURATION (seconds) and a callable window.seek(t) that renders the exact frame at time t. The Worker commits index.html and render.json to jobs/<job_id>/, then dispatches GitHub Actions. HTML limit: 500 KiB UTF-8. Defaults: 1920x1080, 30 fps, English voice en-US-AriaNeural, no music. English voice options include en-US-AriaNeural, en-US-JennyNeural and en-US-GuyNeural; Bangla is optional via bn-BD-NabanitaNeural or bn-BD-PradeepNeural. Use assets with relative paths such as assets/logo.png. HTTPS assets are downloaded before Chromium starts. The browser cannot access the public internet. Voiceover lines use {start, text}; optional sound_effects use {start, asset, volume} and reference an uploaded audio asset. Supported voice IDs follow Microsoft Neural voice naming. Returns job_id; poll check_render.",
-    inputSchema: HtmlRenderRequestSchema.shape,
+    inputSchema: HtmlRenderRequestInputSchema.shape,
   }, async (input) => {
     try {
       const validated = validateHtmlRenderRequest(input);
