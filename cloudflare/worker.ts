@@ -224,6 +224,17 @@ export default {
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
     if (!env.MCP_API_KEY) return new Response("Worker secret MCP_API_KEY is not configured", { status: 503 });
     const supplied = request.headers.get("x-api-key") ?? "";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, x-api-key",
+        },
+      });
+    }
     if (!constantTimeEqual(supplied, env.MCP_API_KEY)) {
       return new Response("Unauthorized", { status: 401 });
     }
