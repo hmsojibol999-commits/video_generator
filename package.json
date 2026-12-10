@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Local MCP server that turns a small JSON spec into documentary-style videos (stock footage, English voiceover, captions, overlays).",
-  "engines": { "node": ">=18.18" },
+  "description": "Mobile-operated documentary video generator: Cloudflare remote MCP gateway dispatches renders to GitHub Actions; a local stdio MCP server remains available.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/remotion/tsconfig.json",
@@ -13,10 +15,15 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
     "sample": "node scripts/run-sample.mjs",
-    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js"
+    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js",
+    "render:workflow": "node scripts/run-workflow-job.mjs",
+    "deploy:worker": "wrangler deploy",
+    "dev:worker": "wrangler dev",
+    "worker:types": "wrangler types cloudflare-env.d.ts",
+    "worker:check": "wrangler deploy --dry-run"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.17.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@remotion/bundler": "4.0.300",
     "@remotion/install-whisper-cpp": "4.0.300",
     "@remotion/renderer": "4.0.300",
@@ -29,6 +36,7 @@
   "devDependencies": {
     "@types/node": "^20.17.0",
     "@types/react": "^18.3.12",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "wrangler": "4.172.1"
   }
 }

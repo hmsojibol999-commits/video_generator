@@ -4,3 +4,6 @@ dist/
 cache/
 jobs/
 output/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts

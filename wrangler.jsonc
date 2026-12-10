@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "docuvideo-mcp",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-10",
+  "vars": {
+    "GH_OWNER": "hmsojibol999-commits",
+    "GH_REPO": "video_generator",
+    "GH_WORKFLOW_FILE": "render-video.yml",
+    "GH_REF": "main"
+  }
+}

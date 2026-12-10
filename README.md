@@ -1,49 +1,35 @@
-# docuvideo-mcp
+# DocuVideo MCP
 
-A free, local MCP server that turns a small JSON spec into a documentary-style MP4:
-stock footage (Pexels, Pixabay fallback) + English voiceover (Kokoro) + word-timed burned-in captions (whisper.cpp) + title, lower-third, bullet and chart overlays, rendered with Remotion and FFmpeg.
+DocuVideo turns a compact JSON specification into a documentary-style MP4: stock footage (Pexels, optional Pixabay fallback), English voiceover (Kokoro), burned-in captions (Whisper.cpp with an estimated-timing fallback), animated overlays, Remotion scene renders, and FFmpeg assembly.
 
-The calling agent writes only a short JSON spec. All templates, animation and layout live in the server, and every tool reply is a few dozen tokens.
+**Phone-only remote mode:** Claude Mobile → Cloudflare Worker (remote MCP gateway) → GitHub Actions (temporary Ubuntu render runner) → GitHub Release (MP4 download). The Cloudflare Worker does not render video. The original local stdio MCP server remains in the source tree. Kokoro model files are downloaded from the public Hugging Face Hub; no Hugging Face Space is used.
 
-**Start here:** [SETUP.md](SETUP.md) (step by step for Windows and Mac). Build/test status: [REPORT.md](REPORT.md).
+Start with [SETUP.md](SETUP.md). Current validation and known limitations are in [REPORT.md](REPORT.md); handoff notes are in [HANDOFF.md](HANDOFF.md).
 
-## Tools
+## Remote MCP tools
 
-| Tool | Returns |
+| Tool | Purpose |
 |---|---|
-| `make_video(spec)` | `{job_id, status}`; work runs in the background |
-| `check_render(job_id)` | `{status, progress, output_path, error_summary}` (+ `log_path` on error) |
-| `rerender_scenes(job_id, scene_ids, patch?)` | re-renders only those scenes, then re-joins |
-| `preview(job_id)` | one small contact-sheet JPEG (12 frames) |
-| `search_footage(query, n)` | up to 5 `{i, id, duration, thumb_url}` |
-| `list_presets()` | preset names + one line each |
-| `doctor()` | setup check with exact fixes |
+| `list_presets` | Return supported presets, aspect ratios and voices. |
+| `make_video(spec)` | Validate the JSON spec and dispatch the GitHub Actions workflow. Returns a job ID immediately. |
+| `check_render(job_id)` | Check the matching GitHub Actions run and return Release download links when ready. |
 
-## Spec
+Remote job IDs are 32 lowercase hexadecimal characters. Poll `check_render` approximately every 30–60 seconds. Remote job state comes from GitHub Actions run history and GitHub Releases; Cloudflare does not need a database or Durable Object.
 
-```json
-{
-  "title": "The Journey of Coffee",
-  "preset": "documentary-dark",
-  "aspect": "16:9",
-  "music": { "query": "calm ambient", "volume": 0.15 },
-  "scenes": [
-    { "id": "intro", "narration": "Every morning...", "footage_query": "coffee plantation",
-      "overlay": { "type": "title", "data": { "text": "The Journey of Coffee", "subtitle": "From farm to cup" } } }
-  ]
-}
-```
+## Local stdio tools
 
-Optional per scene: `min_seconds`, `footage_pick` (0-4, choose another search result). Optional top level: `voice` (Kokoro voice id, e.g. `am_michael`).
+The original local MCP server remains unchanged and still exposes `make_video`, `check_render`, `rerender_scenes`, `preview`, `search_footage`, `list_presets`, and `doctor` for a compatible computer. See the local section in [SETUP.md](SETUP.md).
 
-Overlay data: `title {text, subtitle?}`, `lower_third {name, role?}`, `bullet_list {title?, items[≤5]}`, `bar_chart / line_chart {title?, labels[], values[], unit?}`, `none`.
+## Project structure
 
-## How it works
+- `.github/workflows/render-video.yml` — render job dispatched through the GitHub API.
+- `cloudflare/worker.ts` — stateless Streamable HTTP MCP gateway.
+- `wrangler.jsonc` — Cloudflare Worker entry point and GitHub repository settings.
+- `scripts/run-workflow-job.mjs` — render one workflow input on the GitHub runner and report its MP4 path/duration.
+- `src/` — existing local MCP server and video pipeline.
+- `presets/` — bundled visual presets.
+- `examples/sample-spec.json` — local sample JSON spec.
 
-Each scene: voice (cached by text) → word timing (cached) → footage search (cached 24 h) and download (cached) → clip trimmed/looped to the voice length (cached) → Remotion renders the scene (cached by content hash) → narration muxed in. Scenes are joined with FFmpeg, music is mixed under the voice, and `credits.txt` is written next to `video.mp4`. Jobs run one at a time in a separate worker process; job state lives in `jobs/<id>/job.json`, so a restart doesn't lose anything.
+## Important privacy note
 
-Presets are JSON files in `presets/`. Copy one, change the name and colors, and it is available immediately.
-
-## Commands
-
-`npm install` (also builds) · `npm run setup` · `npm run doctor` · `npm test` · `npm run sample` · `npm start` (the MCP server, normally started by Claude).
+For a public repository, source code, workflow logs, Releases and generated MP4 files are public. Use a private repository for private videos, and monitor the monthly included GitHub Actions quota for your plan. Do not put API keys or other credentials in a video spec.

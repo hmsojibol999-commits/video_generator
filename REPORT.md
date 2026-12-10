@@ -1,54 +1,74 @@
-# Final report
+# Technical report — DocuVideo remote rendering update
 
-## What was built
+## Summary
 
-A stdio MCP server (Node.js + TypeScript, official MCP SDK) with 7 tools: `make_video`, `check_render`, `rerender_scenes`, `preview`, `search_footage`, `list_presets` and `doctor`.
+Added a phone-first remote architecture:
 
-* **Pipeline per scene:** Kokoro voice → whisper.cpp word timing (aligned back to the script's exact words) → Pexels search with Pixabay fallback → download → FFmpeg trim/loop/crop to the voice length → Remotion scene render (slow zoom, grade, overlay, word-highlighted captions) → narration mux. Scenes are then joined, music is mixed in, and `credits.txt` is written.
-* **Caching by content hash** for search results (24 h), downloads, normalized clips, TTS per narration, caption timing, the Remotion bundle and finished scenes. Re-running or patching a spec only redoes what changed; `rerender_scenes` forces the listed scenes.
-* **Jobs** are stored as JSON on disk and run one at a time in a separate worker process. A global lock file means Desktop and Code instances never render at once, and interrupted jobs are re-queued on restart. Full logs go to `jobs/<id>/log.txt`; tool errors are kept under 300 characters.
-* **Presets** are JSON data files (3 included). Spec validation uses zod and returns at most 5 issues in 400 characters.
-* Every console write goes to stderr, so stdout stays clean for MCP.
+`Claude remote connector → Cloudflare Worker MCP endpoint → GitHub Actions → GitHub Release MP4`
 
-## What was tested here
+The Worker does request validation and GitHub API calls only. The existing pipeline performs voice synthesis, caption timing, footage downloads, Remotion rendering, FFmpeg assembly, and writes the final MP4 on the GitHub-hosted runner.
 
-The sandbox had Node 22, FFmpeg 6.1, TypeScript and zod, but **no network**, so `npm install` was not possible.
+No Cloudflare Worker Paid plan, Workers Containers, R2, or Hugging Face Space is used by the implementation. The existing Kokoro runtime does download ONNX model files from the public Hugging Face Hub; this is a model-file dependency, not a hosted Space/Gradio/Docker deployment.
 
-* **Type-check and build:** zero errors for all server code, compiled with TypeScript using temporary stub type declarations for the 5 packages that could not be installed (MCP SDK, Remotion bundler/renderer/whisper, kokoro-js). The stubs are not shipped.
-* **Unit tests:** 11/11 pass (spec validation, short errors, hashing, file/JSON cache hits, misses and failures, caption timing, sentence splitting, WAV encoding).
-* **FFmpeg stages with synthetic media:** clip loop/crop to 1920×1080@30, narration mux, concat, music mix and contact sheet all work. A 2-scene test produced 7.25 s against an expected 7.10 s (h264 + AAC 48 kHz stereo); the extra ~0.07 s per scene is AAC padding. The cache hit for the clip took 0 ms.
-* **Local file server:** Range requests return 206, and path traversal is blocked (403).
-* **Queue and worker:** two queued jobs ran one after another in worker processes, failed cleanly (missing package) with short `error_summary` values and full logs, and the lock was released.
-* **doctor:** ran and correctly reported missing packages and no network.
+## Changes made
 
-## What was NOT tested (do not assume these work until you run them)
+1. Added a stateless Streamable HTTP MCP gateway in `cloudflare/worker.ts`.
+2. Added `wrangler.jsonc` for a Worker named `docuvideo-mcp`.
+3. Added `.github/workflows/render-video.yml` for `workflow_dispatch` requests.
+4. Added `scripts/run-workflow-job.mjs`, which invokes the existing `runPipeline` and writes the output video path, credits path, duration and byte size to GitHub Actions outputs.
+5. The workflow creates a unique GitHub Release and uploads `video.mp4` plus `credits.txt`.
+6. The Worker exposes `list_presets`, `make_video`, and `check_render`.
+7. Preserved the original local stdio server and its full tool set.
+8. Pinned the MCP SDK v1 dependency to `1.32.2` and added Wrangler `4.172.1`; Remotion dependencies remain consistently pinned to `4.0.300`.
+9. Updated `README.md`, `SETUP.md`, `.env.example`, and added `HANDOFF.md`.
 
-* `npm install` and the real package versions.
-* Kokoro TTS, whisper.cpp install/transcribe, and the Remotion bundle/render. The Remotion components (`src/remotion/*.tsx`) were **not type-checked** (no React/Remotion types offline), and their layout has not been seen rendered.
-* Pexels and Pixabay requests and downloads.
-* The MCP server over stdio in Claude Desktop or Claude Code.
-* The end-to-end sample (`npm run sample`), on Windows or on Mac.
+## Documentation checks
 
-**First thing to run on your machine:** `npm install && npm run typecheck && npm test && npm run setup && npm run doctor && npm run sample`.
+- Claude Help Center describes remote MCP custom connectors as available on Free, with Free users limited to one custom connector. Source: <https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp>.
+- The official MCP TypeScript SDK v1.32.2 package provides the web-standard Streamable HTTP transport path used by Cloudflare Workers. Source: <https://www.npmjs.com/package/@modelcontextprotocol/sdk> and <https://github.com/modelcontextprotocol/typescript-sdk>.
+- Cloudflare Workers documentation describes Git-connected Workers Builds and the default `npx wrangler deploy` deployment command. Source: <https://developers.cloudflare.com/workers/ci-cd/builds/>.
+- Cloudflare Free Workers limits include 100,000 requests/day, 10 ms CPU/request, and 128 MB memory. This gateway performs only small request validation and GitHub API operations; it does not render video. Source: <https://developers.cloudflare.com/workers/platform/limits/>.
+- GitHub documents standard GitHub-hosted runner usage as free for public repositories; private repositories consume their plan's included compute quota. Source: <https://docs.github.com/en/actions/concepts/billing-and-usage>.
+- GitHub REST API supports `workflow_dispatch`; a fine-grained token needs Actions repository permission `write` for dispatch. The Worker also reads workflow runs and Release metadata, so setup requests Actions read/write and Contents read. Source: <https://docs.github.com/en/rest/actions/workflows>.
+- Remotion Whisper installation docs show `installWhisperCpp`, `downloadWhisperModel`, `transcribe`, and `toCaptions`, which match the existing project code. Source: <https://www.remotion.dev/docs/install-whisper-cpp>.
+- Current Wrangler docs recommend installing Wrangler locally in the project; current package version checked during this update was `4.172.1`. Source: <https://developers.cloudflare.com/workers/wrangler/install-and-update/> and <https://www.npmjs.com/package/wrangler>.
 
-## APIs written from knowledge, not checked against current docs (no network)
+These checks verify documented API surfaces and configuration patterns. They do not prove that all third-party runtime dependencies will work on the first GitHub runner.
 
-* **MCP SDK:** `McpServer.registerTool(name, {description, inputSchema: zodShape}, handler)` and `StdioServerTransport`. This needs SDK ≥ 1.11 or so; the code pins `^1.17.0`.
-* **Remotion 4:** `bundle({entryPoint, outDir})`, `selectComposition`, `renderMedia({muted, onProgress})`, `ensureBrowser`, `calculateMetadata`, `<OffthreadVideo>`. All Remotion packages are pinned to `4.0.300`. If npm says that version doesn't exist, set all four to the same current version (`npx remotion upgrade` does this).
-* **@remotion/install-whisper-cpp:** `installWhisperCpp`, `downloadWhisperModel`, `transcribe({whisperCppVersion, tokenLevelTimestamps})`, `toCaptions`, with whisper.cpp 1.5.5 and the `base.en` model. If transcription fails, the job does not fail; it falls back to estimated timing and logs it.
-* **kokoro-js 1.x:** `KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {dtype, device:"cpu"})`, `generate(text,{voice})` → `{audio, sampling_rate}`.
-* **Pexels** `/videos/search` and **Pixabay** `/api/videos/` response fields.
-* **Pixabay music:** Pixabay's public API has no music endpoint, as far as I know. Music therefore comes from a local `music/` folder instead of an API. This differs from the brief.
+## Test status
 
-## Known limits
+**TESTS NOT RUN**
 
-* English narration only, with no AI-generated clips; footage is stock only and clips loop when shorter than the scene.
-* Rendering takes minutes (1080p, one job at a time). Scenes join with fades or cuts, not crossfades.
-* Overlays are one per scene, charts take up to 8 bars or 24 points, and bullets up to 5 items.
-* System fonts only (no web fonts are downloaded), so text looks slightly different on Windows and Mac.
+The authoring container could not resolve `registry.npmjs.org`; npm returned `EAI_AGAIN`. Therefore these tests were not completed:
 
-## 3 most likely setup problems
+- `npm install`
+- `npm run typecheck`
+- `npm run worker:check` (Wrangler dry-run)
+- `npm test`
+- `npm run setup` (Kokoro, Whisper.cpp and Remotion browser downloads)
+- Actual GitHub-hosted Ubuntu render
+- Claude connector handshake and real end-to-end download
 
-1. **Claude Desktop can't find `node` or `ffmpeg`** (GUI apps don't share the terminal's PATH, especially on Mac). Fix: use full paths in the config and `FFMPEG_PATH`/`FFPROBE_PATH` in `.env`.
-2. **whisper.cpp fails to build on Mac** without Xcode Command Line Tools. Fix: `xcode-select --install`. Videos still render, with estimated caption timing.
-3. **A package version mismatch on first `npm install`** (the Remotion pin or onnxruntime on an unusual Node version). Fix: use Node 20/22 LTS and align all Remotion packages to one current version.
+The existing ZIP's earlier `REPORT.md` says its author had 11 unit tests passing in a separate offline sandbox, but the real dependency install and full Remotion/TTS/Whisper pipeline were not verified there either. This update does not claim those earlier tests were re-run.
+
+## Operational notes
+
+- Workflow Node runtime: Node.js 22.
+- Runner: `ubuntu-24.04` GitHub-hosted standard runner.
+- FFmpeg is installed through apt.
+- Render concurrency is limited to 2 to reduce memory pressure.
+- A 180-minute GitHub Actions timeout is configured; 10–20 minutes is not guaranteed.
+- The workflow requires a GitHub repository secret `PEXELS_API_KEY`.
+- GitHub fine-grained token stored only in Cloudflare Worker secret `GH_TOKEN`, scoped to the single repo with Actions read/write and Contents read.
+- `MCP_API_KEY` is stored as a separate Cloudflare secret and sent through Claude's `X-DocuVideo-Key` request header.
+- The Worker's repository values are in `wrangler.jsonc`; currently configured for `hmsojibol999-commits/video_generator` on `main`.
+- Public repository Releases are public. Private repository video download requires GitHub authentication.
+
+## Known remote-mode limitations
+
+- Remote tools currently cover queue/status/release retrieval only. `rerender_scenes`, `preview`, and direct footage search remain local stdio capabilities.
+- No persistent remote job database is used. The Worker finds a render by its unique workflow run display title and reads the Release by its job-specific tag.
+- The original job spec is passed as a workflow input. Do not include secrets or private information in the spec, especially in a public repository.
+- The Worker uses Cloudflare Free's 10 ms CPU/request limit. Normal small requests should be lightweight, but real-world MCP request overhead must be confirmed after deployment.
+- Model/browser cache is configured, but it may be evicted by GitHub Actions cache retention. First render can take longer due to downloads.
+- The workflow currently uses `npm install` because there is no lockfile in the uploaded ZIP and npm was unreachable here. A lockfile should be generated and committed after a successful install, then the workflow can be upgraded to `npm ci`.
