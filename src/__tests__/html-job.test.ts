@@ -1,6 +1,10 @@
+
+test("MCP input schema exposes a Zod object shape", () => {
+  assert.ok(HtmlRenderRequestInputSchema.shape.html);
+});
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateHtmlRenderRequest } from "../html-job.js";
+import { HtmlRenderRequestInputSchema, validateHtmlRenderRequest } from "../html-job.js";
 
 const minimalHtml = '<!doctype html><html><body><script>window.DURATION=2;window.seek=(t)=>{};</script></body></html>';
 
