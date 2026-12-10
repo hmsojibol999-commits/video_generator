@@ -15,12 +15,13 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
     "sample": "node scripts/run-sample.mjs",
-    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js",
+    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js dist/__tests__/html-job.test.js",
     "render:workflow": "node scripts/run-workflow-job.mjs",
     "deploy:worker": "wrangler deploy",
     "dev:worker": "wrangler dev",
     "worker:types": "wrangler types cloudflare-env.d.ts",
-    "worker:check": "wrangler deploy --dry-run"
+    "worker:check": "wrangler deploy --dry-run",
+    "render:html": "node scripts/render-html-job.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -31,7 +32,8 @@
     "kokoro-js": "^1.2.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "puppeteer-core": "26.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",

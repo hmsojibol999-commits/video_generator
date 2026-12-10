@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { validateSpec } from "../src/spec.js";
+import { validateHtmlRenderRequest, HtmlRenderRequestSchema } from "../src/html-job.js";
 
 interface Env {
   MCP_API_KEY: string;
@@ -32,6 +33,7 @@ type GitHubRelease = {
 const PRESETS = ["documentary-dark", "news-clean", "minimal-light"];
 const JOB_ID_RE = /^[a-f0-9]{32}$/;
 const SPEC_MAX_BYTES = 32_000;
+const HTML_MAX_BYTES = 500 * 1024;
 const API_VERSION = "2022-11-28";
 
 const textResult = (value: unknown) => ({
@@ -82,7 +84,7 @@ async function githubRequest<T>(env: Env, endpoint: string, init: RequestInit = 
   return JSON.parse(body) as T;
 }
 
-async function dispatchRender(env: Env, jobId: string, specJson: string): Promise<void> {
+async function dispatchRender(env: Env, jobId: string, specJson: string, mode: "spec" | "html" = "spec"): Promise<void> {
   const workflow = encodeURIComponent(env.GH_WORKFLOW_FILE || "render-video.yml");
   const ref = env.GH_REF || "main";
   await githubRequest<void>(env, repoPath(env, `/actions/workflows/${workflow}/dispatches`), {
@@ -90,7 +92,7 @@ async function dispatchRender(env: Env, jobId: string, specJson: string): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       ref,
-      inputs: { job_id: jobId, spec_json: specJson },
+      inputs: { job_id: jobId, mode, ...(mode === "spec" ? { spec_json: specJson } : {}) },
     }),
   });
 }
@@ -115,6 +117,30 @@ async function findRelease(env: Env, jobId: string): Promise<GitHubRelease | nul
   }
 }
 
+function encodeBase64Utf8(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    const chunk = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+    binary += String.fromCharCode(...chunk);
+  }
+  return btoa(binary);
+}
+
+async function uploadJobFile(env: Env, jobId: string, filename: string, contents: string): Promise<void> {
+  const safePath = `jobs/${jobId}/${filename}`.split("/").map(encodeURIComponent).join("/");
+  await githubRequest(env, repoPath(env, `/contents/${safePath}`), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: `Queue DocuVideo HTML job ${jobId}`,
+      content: encodeBase64Utf8(contents),
+      branch: env.GH_REF || "main",
+    }),
+  });
+}
+
 function buildServer(env: Env): McpServer {
   const server = new McpServer({ name: "docuvideo-remote", version: "1.1.0" });
 
@@ -131,7 +157,7 @@ function buildServer(env: Env): McpServer {
         return errorResult(`Video spec is too large. Maximum supported size is ${SPEC_MAX_BYTES} bytes.`);
       }
       const jobId = crypto.randomUUID().replaceAll("-", "");
-      await dispatchRender(env, jobId, specJson);
+      await dispatchRender(env, jobId, specJson, "spec");
       return textResult({
         job_id: jobId,
         status: "queued",
@@ -142,10 +168,40 @@ function buildServer(env: Env): McpServer {
     }
   });
 
+  server.registerTool("render_html", {
+    description:
+      "Render a complete user-supplied HTML/CSS/JavaScript motion-graphics video on GitHub Actions. Provide HTML containing a finite numeric window.DURATION (seconds) and a callable window.seek(t) that renders the exact frame at time t. The Worker commits index.html and render.json to jobs/<job_id>/, then dispatches GitHub Actions. HTML limit: 500 KiB UTF-8. Defaults: 1920x1080, 30 fps, English voice en-US-AriaNeural, no music. English voice options include en-US-AriaNeural, en-US-JennyNeural and en-US-GuyNeural; Bangla is optional via bn-BD-NabanitaNeural or bn-BD-PradeepNeural. Use assets with relative paths such as assets/logo.png. HTTPS assets are downloaded before Chromium starts. The browser cannot access the public internet. Voiceover lines use {start, text}; optional sound_effects use {start, asset, volume} and reference an uploaded audio asset. Supported voice IDs follow Microsoft Neural voice naming. Returns job_id; poll check_render.",
+    inputSchema: HtmlRenderRequestSchema.shape,
+  }, async (input) => {
+    try {
+      const validated = validateHtmlRenderRequest(input);
+      if (!validated.ok) return errorResult(`Invalid HTML render request: ${validated.error}`);
+      const { html, ...renderConfig } = validated.request;
+      const htmlBytes = new TextEncoder().encode(html).byteLength;
+      if (htmlBytes > HTML_MAX_BYTES) {
+        return errorResult(`HTML is too large. Maximum supported size is ${HTML_MAX_BYTES} bytes (500 KiB UTF-8).`);
+      }
+      const jobId = crypto.randomUUID().replaceAll("-", "");
+      const renderJson = JSON.stringify({ version: 1, ...renderConfig });
+      await uploadJobFile(env, jobId, "index.html", html);
+      await uploadJobFile(env, jobId, "render.json", renderJson);
+      await dispatchRender(env, jobId, "", "html");
+      return textResult({
+        job_id: jobId,
+        status: "queued",
+        mode: "html",
+        html_bytes: htmlBytes,
+        message: "HTML job files were committed and GitHub Actions accepted the render request. Poll check_render after 30-60 seconds.",
+      });
+    } catch (error) {
+      return errorResult(error instanceof Error ? error.message : "Could not queue the HTML render job.");
+    }
+  });
+
   server.registerTool("check_render", {
     description:
-      "Check a GitHub Actions render job. Returns queued/in_progress or, when complete, done with video_url and credits_url. On failure, returns error_summary and workflow_url. Poll every 30-60 seconds; do not call continuously.",
-    inputSchema: { job_id: z.string().regex(JOB_ID_RE, "job_id must come from make_video") },
+      "Check a GitHub Actions video job started by make_video or render_html. Returns queued/running/finalizing or done with video_url and optional credits_url. On failure, returns error_summary and workflow_url. Poll every 30-60 seconds; do not call continuously.",
+    inputSchema: { job_id: z.string().regex(JOB_ID_RE, "job_id must come from make_video or render_html") },
   }, async ({ job_id }) => {
     try {
       const run = await findRun(env, job_id);
@@ -210,6 +266,12 @@ function buildServer(env: Env): McpServer {
     presets: PRESETS,
     aspects: ["16:9", "9:16"],
     voices: ["af_heart", "af_bella", "af_nicole", "am_michael", "am_fenrir", "bf_emma", "bm_george"],
+    html_render: {
+      default_voice: "en-US-AriaNeural",
+      available_english_voices: ["en-US-AriaNeural", "en-US-JennyNeural", "en-US-GuyNeural"],
+      available_bangladesh_voices: ["bn-BD-NabanitaNeural", "bn-BD-PradeepNeural"],
+      max_html_bytes: HTML_MAX_BYTES,
+    },
   }));
 
   return server;
@@ -227,15 +289,15 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, x-api-key, mcp-session-id, mcp-protocol-version",
+          "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, x-api-key, x-docuvideo-key, mcp-session-id, mcp-protocol-version",
         },
       });
     }
     // Claude custom connectors cannot send custom headers, so the key goes in the URL:
-    //   https://<worker>/mcp?key=YOUR_KEY   (or header x-api-key for other clients)
+    //   https://<worker>/mcp?key=YOUR_KEY   (or x-docuvideo-key / x-api-key header)
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
     if (!env.MCP_API_KEY) return new Response("Worker secret MCP_API_KEY is not configured", { status: 503 });
-    const supplied = url.searchParams.get("key") ?? request.headers.get("x-api-key") ?? "";
+    const supplied = url.searchParams.get("key") ?? request.headers.get("x-docuvideo-key") ?? request.headers.get("x-api-key") ?? "";
     // 404 (not 401) on a bad key: a 401 makes Claude start an OAuth sign-in, which this server does not offer.
     if (!constantTimeEqual(supplied, env.MCP_API_KEY)) return new Response("Not found", { status: 404 });
     if (!env.GH_TOKEN || !env.GH_OWNER || !env.GH_REPO) {
