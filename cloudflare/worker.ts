@@ -223,9 +223,7 @@ export default {
     }
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
     if (!env.MCP_API_KEY) return new Response("Worker secret MCP_API_KEY is not configured", { status: 503 });
-    const supplied = request.headers.get("x-api-key") ?? "";
-
-    if (request.method === "OPTIONS") {
+        if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: {
@@ -235,7 +233,9 @@ export default {
         },
       });
     }
-    if (!constantTimeEqual(supplied, env.MCP_API_KEY)) {
+const supplied = request.headers.get("x-api-key") ?? "";
+
+        if (!constantTimeEqual(supplied, env.MCP_API_KEY)) {
       return new Response("Unauthorized", { status: 401 });
     }
     if (!env.GH_TOKEN || !env.GH_OWNER || !env.GH_REPO) {
