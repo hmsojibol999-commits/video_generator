@@ -223,7 +223,7 @@ export default {
     }
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
     if (!env.MCP_API_KEY) return new Response("Worker secret MCP_API_KEY is not configured", { status: 503 });
-    const supplied = request.headers.get("x-docuvideo-key") ?? "";
+    const supplied = request.headers.get("x-api-key") ?? "";
     if (!constantTimeEqual(supplied, env.MCP_API_KEY)) {
       return new Response("Unauthorized", { status: 401 });
     }
