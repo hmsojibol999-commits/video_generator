@@ -221,33 +221,23 @@ export default {
     if (url.pathname === "/healthz" && request.method === "GET") {
       return Response.json({ ok: true, service: "docuvideo-mcp", transport: "streamable-http" });
     }
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, x-api-key, mcp-session-id, mcp-protocol-version",
+        },
+      });
+    }
+    // Claude custom connectors cannot send custom headers, so the key goes in the URL:
+    //   https://<worker>/mcp?key=YOUR_KEY   (or header x-api-key for other clients)
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
     if (!env.MCP_API_KEY) return new Response("Worker secret MCP_API_KEY is not configured", { status: 503 });
-        if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, x-api-key",
-        },
-      });
-    }
-    if (request.method == "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, x-api-key",
-        },
-      });
-    }
-const supplied = request.headers.get("x-api-key") ?? "";
-
-        if (!constantTimeEqual(supplied, env.MCP_API_KEY)) {
-      return new Response("Unauthorized", { status: 401 });
-    }
+    const supplied = url.searchParams.get("key") ?? request.headers.get("x-api-key") ?? "";
+    // 404 (not 401) on a bad key: a 401 makes Claude start an OAuth sign-in, which this server does not offer.
+    if (!constantTimeEqual(supplied, env.MCP_API_KEY)) return new Response("Not found", { status: 404 });
     if (!env.GH_TOKEN || !env.GH_OWNER || !env.GH_REPO) {
       return new Response("GitHub integration is not configured", { status: 503 });
     }
