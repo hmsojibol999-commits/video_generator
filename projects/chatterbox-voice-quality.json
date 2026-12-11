@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:14:48.262Z",
+ "updated": "2026-12-11T11:19:42.614Z",
  "tasks": [
   {
    "id": 1,
@@ -97,6 +97,7 @@
   "12-11T09:28 check PASS (typecheck/build/test) on dev a9d3925; py_compile job 86639d375f1f484993f5e92bc5edef4b pending (fetch with command_result)",
   "12-11T09:29 auto: commit 4fe2e4e to dev: Stop Saying Very spec: final render (no preview), rate 0",
   "12-11T09:29 Full render 'Stop Saying Very' started on dev (spec 4fe2e4e, job d1f5e0a7c3b94e2f8a6d4c1b9e7f3a01); main shipped 30437f8",
-  "12-11T11:14 video: release docuvideo-d1f5e0a7c3b94e2f8a6d4c1b9e7f3a01"
+  "12-11T11:14 video: release docuvideo-d1f5e0a7c3b94e2f8a6d4c1b9e7f3a01",
+  "12-11T11:19 auto: run_command 586c9987: pip -q install faster-whisper >/dev/null 2>&1; curl -sL -o v.mp4 https://github.com/hmsojibol999-com"
  ]
 }
