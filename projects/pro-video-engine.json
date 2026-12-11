@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:24:00.401Z",
+ "updated": "2026-12-11T07:24:29.816Z",
  "tasks": [
   {
    "id": 1,
@@ -62,6 +62,7 @@
   "12-11T07:17 auto: run_command c3a1ff08: python - <<'EOF'",
   "12-11T07:22 auto: run_command 056c98cb: sudo apt-get update -qq; for p in fonts-inter fonts-roboto fonts-open-sans fonts-lato fonts-poppins ",
   "12-11T07:23 auto: run_command b0933199: cat > /tmp/patch.py <<'PYEOF'",
-  "12-11T07:24 auto: run_command 535b9279: cat > /tmp/patch.py <<'PYEOF'"
+  "12-11T07:24 auto: run_command 535b9279: cat > /tmp/patch.py <<'PYEOF'",
+  "12-11T07:24 auto: run_command c719f276: cat > /tmp/patch.py <<'PYEOF'"
  ]
 }
