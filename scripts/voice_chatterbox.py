@@ -12,8 +12,9 @@ import wave
 import numpy as np
 
 WHISPER_MODEL = "small.en"
-TAKES = 3
-GOOD_SCORE = 0.85
+TAKES = 5
+GOOD_SCORE = 0.98  # about 2 letters of difference at most: a missing or extra word fails
+NUMS = {str(i): w for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 SENTENCE_GAP = 0.7
 PACE = 0.84  # slows the model's natural ~165 wpm to about 135 wpm
 
@@ -76,6 +77,20 @@ def score(text, heard):
     a = "".join(norm(w) for w in script_words(text))
     b = "".join(norm(w["text"]) for w in heard)
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+
+def matched_heard(text, heard):
+    """Indexes of heard words that match script letters. Words before the first or after the last are extras."""
+    want = "".join(norm(w) for w in script_words(text))
+    got, owner = "", []
+    for k, h in enumerate(heard):
+        letters = norm(h["text"])
+        got += letters
+        owner += [k] * len(letters)
+    keep = set()
+    for a, b, size in difflib.SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks():
+        keep.update(owner[b:b + size])
+    return sorted(keep)
 
 
 def align(text, heard, duration):
@@ -154,7 +169,7 @@ def synthesize(jobs, log=print):
                               "-ar", "16000", "-"], check=True, capture_output=True).stdout
         segments, _ = ear.transcribe(np.frombuffer(pcm, np.float32), language="en", word_timestamps=True, beam_size=5,
                                      condition_on_previous_text=False)
-        return [{"text": w.word.strip(), "start": float(w.start), "end": float(w.end)}
+        return [{"text": NUMS.get(w.word.strip(), w.word.strip()), "start": float(w.start), "end": float(w.end)}
                 for s in segments for w in (s.words or [])]
 
     results, notes = [], []
@@ -185,6 +200,14 @@ def synthesize(jobs, log=print):
                     break
             value, samples, heard = best
             length = len(samples) / model.sr
+            keep = matched_heard(sentence, heard)
+            if keep and (keep[0] > 0 or keep[-1] < len(heard) - 1):  # cut spoken extras at the start or end
+                core = heard[keep[0]: keep[-1] + 1]
+                t0 = max(0.0, core[0]["start"] - 0.12)
+                t1 = min(length, core[-1]["end"] + 0.25)
+                samples = samples[int(t0 * model.sr): int(t1 * model.sr)]
+                heard = [{**h, "start": h["start"] - t0, "end": h["end"] - t0} for h in core]
+                length = len(samples) / model.sr
             if heard and length - heard[-1]["end"] > 0.8:  # cut noises after the last spoken word
                 samples = samples[: int((heard[-1]["end"] + 0.25) * model.sr)]
                 length = len(samples) / model.sr
