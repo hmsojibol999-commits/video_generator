@@ -4,42 +4,42 @@
  "goal": "Lock main against direct tool writes (work on dev, ship only with passing CI), remove duplicate/stale files, update docs, add Worker tests, add an English vocabulary video template.",
  "status": "active",
  "created": "2026-12-11T04:50:50.221Z",
- "updated": "2026-12-11T04:54:14.293Z",
+ "updated": "2026-12-11T04:54:25.475Z",
  "tasks": [
   {
    "id": 1,
    "title": "Lock main in repo/dev tools and exec workflow",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
    "title": "Remove stray duplicate files",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "Update HANDOFF/REPORT/README",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 4,
    "title": "Add tests for the lock",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 5,
    "title": "Add English vocabulary template",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 6,
    "title": "check CI and ship",
-   "status": "todo"
+   "status": "done"
   }
  ],
  "decisions": [],
- "next": "Lock main in repo/dev tools and exec workflow",
- "last_sha": "5fc60d9e41d364a30ff4cf5c5b9f4d2f9f9d1b36",
+ "next": "Check preview job 885205102c354accb71f90e0489888af; after connector refresh, verify lock with repo_git merge base main (should say locked); test run_command commit on dev",
+ "last_sha": "bba639ca954ba99a18cc6c53b0a5ea2c1f82ce62",
  "log": [
   "12-11T04:51 auto: run_command 460fcc8b: for f in Captions.tsx Overlays.tsx Root.tsx Scene.tsx types.ts index.ts; do cmp \"$f\" \"src/remotion/$",
   "12-11T04:51 auto: commit 3803294 to dev: Lock main against direct writes, add tests, remove stray files, refresh docs",
