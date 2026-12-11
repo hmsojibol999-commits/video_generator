@@ -1,3 +1,4 @@
+# Shared install steps for the sharded render workflow.
 name: Set up render tools
 description: Python packages, and optionally FFmpeg, fonts, Chromium with GSAP, and the Chatterbox voice stack.
 
