@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:36:56.826Z",
+ "updated": "2026-12-11T07:37:41.072Z",
  "tasks": [
   {
    "id": 1,
@@ -24,7 +24,7 @@
   {
    "id": 4,
    "title": "Pictures: transparent-background cut-outs, icon set, font pack (Bangla included)",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 5,
@@ -50,10 +50,11 @@
  "decisions": [
   "Runner test (synthetic voice+music+sfx): all-stems mix -18.4 LUFS, TP -1.4 dBTP; voice-only -17.1; no clipping. Found raw sfx peak +0.7 dBFS (hard clip before limiter), fixed by peak-normalizing sfx track.",
   "Added to FX: scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish (grain+vignette), ease spring/expo/smooth. Documented in toolbox-doc.ts. Not yet render-tested in a real browser frame.",
-  "Workflow install line already excludes fonts-poppins; only bad name was in my ad-hoc batch. Font pack in workflow is valid. Lobster installs as 'Lobster Two'."
+  "Workflow install line already excludes fonts-poppins; only bad name was in my ad-hoc batch. Font pack in workflow is valid. Lobster installs as 'Lobster Two'.",
+  "Task 4 done: cut-out verified on runner (corner alpha 0, center 255); icons, cutout and font list documented in toolbox-doc.ts; font pack valid (no Poppins)."
  ],
- "next": "Task 4 remainder: add icon names (FX.icon), cutout usage and font list (incl. Bangla: Noto Sans Bengali) to list_toolbox doc (toolbox-doc.ts / worker.ts), then check (typecheck+build+test), checkpoint task 4 done. Then tasks 5-8.",
- "last_sha": "6b54cc2ca4560bafe492497a182f2311f6027e9e",
+ "next": "Task 5: previews, larger frames and motion strip. Use repo_search for 'preview' in scripts/render_html.py and cloudflare/worker.ts first.",
+ "last_sha": "736e6f1fd767e8b51842da7c64f29b154726281c",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
@@ -70,6 +71,7 @@
   "12-11T07:28 auto: run_command 49f2aa99: pip install -q pillow numpy 2>&1 | tail -1; grep -n \"^import\\|^from\" scripts/render_html.py | head -",
   "12-11T07:29 auto: run_command 48b36438: pip install -q pillow numpy 2>&1 | tail -0; cd scripts && python - <<'EOF'",
   "12-11T07:36 Cut-out verified (corner alpha 0, center 255). Fonts: all OK except fonts-poppins (MISSING, not in workflow line).",
-  "12-11T07:36 auto: commit 736e6f1 to dev: list_toolbox: document icons, cut-out pictures and the font pack"
+  "12-11T07:36 auto: commit 736e6f1 to dev: list_toolbox: document icons, cut-out pictures and the font pack",
+  "12-11T07:37 typecheck/build/test PASS on dev 736e6f1"
  ]
 }
