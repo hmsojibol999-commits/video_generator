@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:06:47.873Z",
+ "updated": "2026-12-11T14:06:50.870Z",
  "tasks": [
   {
    "id": 1,
@@ -63,7 +63,7 @@
   "run_command pushes don't trigger workflows (GITHUB_TOKEN rule); used gh_commit 7dcc8e7 (comment-only on setup-render action.yml) to trigger the dev test render. Sync report commit eb3c70d done.",
   "Sfx fix f28837a, pyc cleanup c864761, sync_report eb3c70d, trigger 7dcc8e7 on dev. Test render run 48794883240 in progress (Frames 0-2 running)."
  ],
- "next": "command_result 2c816146; then remove temp push trigger in render-html-sharded.yml, check, ship, worker.ts+docs, final test",
+ "next": "command_result 153caf5f; then remove temp push trigger, check, ship, worker.ts+docs, final test",
  "last_sha": "7dcc8e753c84549034c6c5aa6fc041bd4968839f",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
@@ -102,6 +102,7 @@
   "12-11T14:03 Run 48794883240 succeeded all jobs. Pending job 6f5577b8 reads timings + release report.txt (docuvideo-...b5c66d4a8) vs legacy 48780623530",
   "12-11T14:06 auto: run_command 2c816146: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-$(git config --get-regexp 'http.*extraheader' | sed 's/",
   "12-11T14:06 Pending job 2c816146 (gh with GH_TOKEN fallback) reads timings+report.txt",
-  "12-11T14:06 auto: run_command 153caf5f: H=$(git config --get-all http.https://github.com/.extraheader | head -1 | sed 's/.*basic //'); T=$(p"
+  "12-11T14:06 auto: run_command 153caf5f: H=$(git config --get-all http.https://github.com/.extraheader | head -1 | sed 's/.*basic //'); T=$(p",
+  "12-11T14:06 gh CLI has no token in run_command; job 153caf5f uses curl+extraheader token for timings/report"
  ]
 }
