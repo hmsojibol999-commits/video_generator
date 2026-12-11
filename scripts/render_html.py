@@ -202,7 +202,7 @@ def effect(name):
         t = np.arange(int(length * SR)) / SR
         return np.sin(2 * np.pi * freq * t) * np.exp(-decay * t) * np.minimum(1, t / 0.008)
 
-    def noise(length, low, high):
+    def noise(length, low, high, peak=0.5):
         n = int(length * SR)
         raw = np.random.default_rng(7).standard_normal(n + 400)
         out = np.zeros(n)
@@ -211,7 +211,10 @@ def effect(name):
         for i in range(n):  # one-pole low-pass with a moving cutoff
             value += smooth[i] * (raw[i] - value)
             out[i] = value
-        return out * np.sin(np.pi * np.arange(n) / n) ** 2
+        x = np.arange(n) / n  # envelope: rise to `peak` (fraction of length), then fall; peak=0.5 equals the old sin^2
+        rise = np.sin(0.5 * np.pi * np.minimum(x, peak) / peak) ** 2
+        fall = np.cos(0.5 * np.pi * np.clip((x - peak) / (1 - peak), 0, 1)) ** 2
+        return out * np.where(x < peak, rise, fall)
 
     def sweep(f0, f1, length, decay):
         t = np.arange(int(length * SR)) / SR
@@ -232,9 +235,9 @@ def effect(name):
         return x
 
     if name == "whoosh":  # low, airy swell
-        return noise(0.55, 0.02, 0.16) * 2.0
+        return noise(0.55, 0.02, 0.16, 0.2) * 2.0  # loudest at ~0.11 s, in step with the motion start
     if name == "swish":  # short, dark brush
-        return noise(0.3, 0.16, 0.035) * 2.0
+        return noise(0.3, 0.16, 0.035, 0.2) * 2.0
     if name == "pop":  # soft bubble
         return soften(sweep(380, 620, 0.14, 22)) * 0.5
     if name == "click":
@@ -250,11 +253,11 @@ def effect(name):
     if name == "riser":
         return soften(sweep(220, 900, 1.0, 0.3) * np.linspace(0, 0.2, SR), 0.1)
     if name == "slide":  # element glides in: short brush plus a rising glide
-        return join([noise(0.24, 0.05, 0.14) * 1.2, soften(sweep(180, 420, 0.22, 10)) * 0.3], 0)
+        return join([noise(0.24, 0.05, 0.14, 0.2) * 1.2, soften(sweep(180, 420, 0.22, 10)) * 0.3], 0)
     if name == "strike":  # strike-through: dull thud and a quick scratch
         return join([soften(sine(140, 0.14, 32)) * 0.5, noise(0.1, 0.22, 0.05) * 1.4], 0)
     if name == "highlight":  # marker swipe
-        return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1) * 0.8], 0)
+        return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1, 0.3) * 0.8], 0)
     if name == "reveal":  # soft high shimmer, brighter than "correct"
         return join([soften(sine(f, 0.5, 7)) * 0.22 for f in (659, 880, 1175)], 0.07)
     return None
