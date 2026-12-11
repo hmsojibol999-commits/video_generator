@@ -4,17 +4,17 @@
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
  "status": "active",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:15:27.343Z",
+ "updated": "2026-12-11T16:15:37.492Z",
  "tasks": [
   {
    "id": 1,
    "title": "Audit: read cloudflare/worker.ts, repo-tools.ts, toolbox-doc.ts, project-tools.ts outlines; list duplicate tools and token-heavy outputs",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
    "title": "Add wait_render tool: server-side wait up to ~50s, returns compact done+url or short error",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 3,
@@ -47,8 +47,10 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Audit: read cloudflare/worker.ts, repo-tools.ts, toolbox-doc.ts, project-tools.ts outlines; list duplicate tools and token-heavy outputs",
+ "decisions": [
+  "Audit: worker.ts has render_html/check_render/make_image; repo_* (repo-tools.ts) duplicates gh_* (account-tools.ts); repo_commit already has edits support (applyEdits) -> reuse for patch_html."
+ ],
+ "next": "Read cloudflare/worker.ts 195-345 + htmlspec.ts, then add wait_render in worker.ts (dev branch only).",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": []
 }
