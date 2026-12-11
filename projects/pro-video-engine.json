@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:16:33.728Z",
+ "updated": "2026-12-11T07:17:55.970Z",
  "tasks": [
   {
    "id": 1,
@@ -57,6 +57,7 @@
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
   "12-11T07:15 auto: run_command d3a9156c: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version | head -1 && pip in",
   "12-11T07:16 auto: run_command e0f518c9: python - <<'EOF'",
-  "12-11T07:16 Audio tested on runner; sfx clip fix committed"
+  "12-11T07:16 Audio tested on runner; sfx clip fix committed",
+  "12-11T07:17 auto: run_command c3a1ff08: python - <<'EOF'"
  ]
 }
