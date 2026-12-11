@@ -4,7 +4,7 @@
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
  "status": "active",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:16:29.462Z",
+ "updated": "2026-12-11T16:16:34.659Z",
  "tasks": [
   {
    "id": 1,
@@ -14,17 +14,17 @@
   {
    "id": 2,
    "title": "Add wait_render tool: server-side wait up to ~50s, returns compact done+url or short error",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "Add patch_html tool: store html in repo path, apply old/new edits, no full resend",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 4,
    "title": "Let render_html accept html_path (render from repo file) so HTML is not resent",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 5,
@@ -48,11 +48,13 @@
   }
  ],
  "decisions": [
-  "Audit: worker.ts has render_html/check_render/make_image; repo_* (repo-tools.ts) duplicates gh_* (account-tools.ts); repo_commit already has edits support (applyEdits) -> reuse for patch_html."
+  "Audit: worker.ts has render_html/check_render/make_image; repo_* (repo-tools.ts) duplicates gh_* (account-tools.ts); repo_commit already has edits support (applyEdits) -> reuse for patch_html.",
+  "Commit 3f5b7cd on dev: wait_render (worker.ts) + render_html html_path/ref/edits. Not yet typechecked. patch_html = existing repo_commit edits (no new tool needed) + render_html edits in-memory. No merge to main."
  ],
- "next": "Read cloudflare/worker.ts 195-345 + htmlspec.ts, then add wait_render in worker.ts (dev branch only).",
- "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
+ "next": "Task 4 renders from html_path is done in 3f5b7cd; run check on dev to verify types, then task 5 engine/blocks.js + toolbox-doc.",
+ "last_sha": "3f5b7cd375a973dcf6bc84dfccb4eec29a89166c",
  "log": [
-  "12-11T16:16 auto: commit 3f5b7cd to dev: engine-v2: wait_render tool, render_html html_path+edits (no HTML resend)"
+  "12-11T16:16 auto: commit 3f5b7cd to dev: engine-v2: wait_render tool, render_html html_path+edits (no HTML resend)",
+  "12-11T16:16 Files: cloudflare/worker.ts, cloudflare/repo-tools.ts"
  ]
 }
