@@ -4,7 +4,7 @@
  "goal": "Lock main against direct tool writes (work on dev, ship only with passing CI), remove duplicate/stale files, update docs, add Worker tests, add an English vocabulary video template.",
  "status": "active",
  "created": "2026-12-11T04:50:50.221Z",
- "updated": "2026-12-11T05:00:11.579Z",
+ "updated": "2026-12-11T05:00:28.984Z",
  "tasks": [
   {
    "id": 1,
@@ -38,8 +38,8 @@
   }
  ],
  "decisions": [],
- "next": "Check preview job 885205102c354accb71f90e0489888af; after connector refresh, verify lock with repo_git merge base main (should say locked); test run_command commit on dev",
- "last_sha": "bba639ca954ba99a18cc6c53b0a5ea2c1f82ce62",
+ "next": "Template fix c0277f8 is on dev only. Check why 'Workers Builds: video-generator' failed on dev (see Cloudflare log) before ship; then re-preview template.",
+ "last_sha": "c0277f848c3cc48c8167338e1595ef6d60d07284",
  "log": [
   "12-11T04:51 auto: run_command 460fcc8b: for f in Captions.tsx Overlays.tsx Root.tsx Scene.tsx types.ts index.ts; do cmp \"$f\" \"src/remotion/$",
   "12-11T04:51 auto: commit 3803294 to dev: Lock main against direct writes, add tests, remove stray files, refresh docs",
