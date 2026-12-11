@@ -1,29 +1,25 @@
-# render_html — render your own HTML animation
+# DocuVideo director tools
 
-Claude -> Cloudflare Worker (`render_html`) -> GitHub Actions (`render-html.yml`) -> GitHub Release `video.mp4`.
-Check progress with the same `check_render(job_id)`. `make_video` is unchanged.
+Claude directs; GitHub Actions renders. `make_video` is unchanged.
 
-## HTML contract
+| Tool | Purpose |
+|---|---|
+| `list_toolbox` | Page contract, motion helpers, sound effect names |
+| `make_image` | AI picture (Cloudflare Workers AI, FLUX schnell), kept 7 days |
+| `render_html` | Render HTML with voice, effects, music. `preview: true` gives frames only |
+| `check_render` | Status; shows the preview picture or the MP4 link |
 
-- Define a global `DURATION` (seconds, max 600) and `function seek(t)` that draws the frame at time `t`.
-- The page must be self-contained. It has no internet access during rendering; use `assets` for files.
-- Add `data-render-hide` to buttons or controls that must not appear in the video.
-
-See `examples/html-video.html` and `examples/html-voiceover.json`.
+Engine: `scripts/render_html.py`, `scripts/toolbox.js`, GSAP 3 (installed by the workflow).
+Example: `examples/lesson-jug.html` + `examples/lesson-jug.json`.
 
 ## Update steps
 
-1. Copy the new and changed files into the repository, commit and push to `main`:
-   `.github/workflows/render-html.yml`, `scripts/render_html.py`, `cloudflare/htmlspec.ts`,
-   `cloudflare/worker.ts`, `examples/html-*`, `HTML_RENDER.md`.
-2. Wait for the Cloudflare build to finish.
-3. Refresh (or remove and add) the connector in Claude so `render_html` appears.
-
-No new secrets or token permissions are needed.
+Push to `main`, wait for the Cloudflare build, then refresh the connector in Claude.
+`wrangler.jsonc` now adds an AI binding and a Durable Object (`ImageStore`). No API key is needed.
 
 ## Notes
 
-- Default voice is English (`en-US-AriaNeural`). For Bangla set `voice` to `bn-BD-NabanitaNeural` or `bn-BD-PradeepNeural`.
+- Workers AI has a daily free allowance; `make_image` fails when it is used up.
+- Anyone who has an image link can open it. Do not make private pictures.
 - Voice uses `edge-tts`, an unofficial client of Microsoft's online voices. It can stop working.
-- On a public repository the video, and the request shown in the workflow run, can be seen by others.
-- Do not send secrets or private data.
+- On a public repository the videos, previews and workflow runs can be seen by others.

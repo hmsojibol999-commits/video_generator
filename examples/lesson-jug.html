@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;color:#1d2240;font-family:sans-serif;text-align:center}
+.a{position:fixed;left:0;right:0;z-index:2}
+#brand{top:4vh;font-size:3.6vw;letter-spacing:.8vw;font-weight:800;color:#6c5ce7}
+#q{top:11vh;font-size:8vw;font-weight:800;padding:0 6vw}
+#card{top:24vh;margin:0 auto;width:74vw;height:74vw;border-radius:6vw;background:#fff;box-shadow:0 3vw 8vw #0002;overflow:hidden}
+#card img,#card svg{width:100%;height:100%;object-fit:cover}
+#word{top:69vh;font-size:17vw;font-weight:900;color:#6c5ce7}
+#bn{top:79vh;font-size:9vw;font-family:"Noto Sans Bengali",sans-serif;font-weight:700}
+#ex{top:87vh;font-size:5.6vw;font-weight:700;padding:0 6vw}
+</style></head><body>
+<div class="a" id="brand">ENGLISH DAILY</div>
+<div class="a" id="q"></div>
+<div class="a" id="card"><img id="pic" src="assets/jug.jpg" alt=""></div>
+<div class="a" id="word">Jug</div>
+<div class="a" id="bn">জগ</div>
+<div class="a" id="ex"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+// Drawn jug, used when no picture is supplied.
+$("pic").onerror = () => { $("card").innerHTML = '<svg viewBox="0 0 200 200"><path d="M62 45h76l-6 14c18 22 24 44 18 76-4 22-14 32-24 36H74c-10-4-20-14-24-36-6-32 0-54 18-76z" fill="#74b9ff"/><path d="M62 45 42 40l22 22z" fill="#74b9ff"/><path d="M137 70c40-2 40 62 6 68" fill="none" stroke="#74b9ff" stroke-width="13" stroke-linecap="round"/><path d="M56 110q44 16 88 0v22c-4 18-12 28-20 32H76c-8-4-16-14-20-32z" fill="#0984e3" opacity=".55"/></svg>'; };
+const bg = FX.canvas(0), timer = FX.canvas(3), party = FX.canvas(4);
+const [ask, answer, meaning, example] = [0, 1, 2, 3].map(FX.line);
+const DURATION = example.end + 1.5;
+FX.sfx(0.15, "whoosh");
+for (let s = 3; s >= 1; s--) FX.sfx(answer.start - s, "tick");
+FX.sfx(answer.start - 0.15, "correct");
+FX.sfx(meaning.start - 0.1, "pop");
+FX.sfx(example.start - 0.2, "swish");
+function seek(t) {
+  FX.background(bg, t, { style: "paper", base: "#f6f4ff" });
+  FX.show($("brand"), t, { at: 0, from: "down" });
+  FX.captions($("q"), t, 0, { color: "#e17055" });
+  FX.show($("q"), t, { at: ask.start - 0.1, from: "up" });
+  FX.show($("card"), t, { at: 0.15, dur: 0.8, from: "right", dist: innerWidth, rotate: 8 });
+  FX.countdown(timer, t, { at: answer.start - 3, dur: 3, x: innerWidth / 2, y: innerHeight * 0.76, r: innerWidth * 0.1, color: "#e17055", text: "#1d2240" });
+  FX.show($("word"), t, { at: answer.start, from: "pop" });
+  FX.confetti(party, t, { at: answer.start, y: innerHeight * 0.7 });
+  FX.show($("bn"), t, { at: meaning.start, from: "up" });
+  FX.captions($("ex"), t, 3, { color: "#e17055" });
+  FX.show($("ex"), t, { at: example.start - 0.2, from: "left" });
+}
+</script></body></html>

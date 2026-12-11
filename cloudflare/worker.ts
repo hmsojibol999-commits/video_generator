@@ -3,6 +3,10 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { z } from "zod";
 import { validateSpec } from "../src/spec.js";
 import { HTML_VOICES, HtmlSpecShape, packHtmlSpec } from "./htmlspec.js";
+import { ImageStore, IMAGE_ID_RE } from "./images.js";
+import { TOOLBOX_DOC } from "./toolbox-doc.js";
+
+export { ImageStore };
 
 interface Env {
   MCP_API_KEY: string;
@@ -11,6 +15,8 @@ interface Env {
   GH_REPO: string;
   GH_WORKFLOW_FILE?: string;
   GH_REF?: string;
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<any> };
+  IMAGES?: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } };
 }
 
 type GitHubRun = {
@@ -27,7 +33,8 @@ type GitHubRun = {
 type GitHubRelease = {
   html_url: string;
   tag_name: string;
-  assets: Array<{ name: string; browser_download_url: string; size: number }>;
+  body?: string;
+  assets: Array<{ name: string; url: string; browser_download_url: string; size: number }>;
 };
 
 const PRESETS = ["documentary-dark", "news-clean", "minimal-light"];
@@ -35,6 +42,7 @@ const JOB_ID_RE = /^[a-f0-9]{32}$/;
 const SPEC_MAX_BYTES = 32_000;
 const API_VERSION = "2022-11-28";
 const HTML_WORKFLOW_FILE = "render-html.yml";
+const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 const textResult = (value: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(value) }],
@@ -137,8 +145,32 @@ async function findRelease(env: Env, jobId: string): Promise<GitHubRelease | nul
   }
 }
 
-function buildServer(env: Env): McpServer {
-  const server = new McpServer({ name: "docuvideo-remote", version: "1.2.0" });
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
+// Download a release asset through the API (also works for private repositories).
+async function readAsset(env: Env, apiUrl: string): Promise<Uint8Array> {
+  const first = await fetch(apiUrl, {
+    redirect: "manual",
+    headers: {
+      Accept: "application/octet-stream",
+      Authorization: `Bearer ${env.GH_TOKEN}`,
+      "X-GitHub-Api-Version": API_VERSION,
+      "User-Agent": "docuvideo-mcp-worker",
+    },
+  });
+  const location = first.headers.get("location");
+  // Follow the redirect without the token.
+  const response = location ? await fetch(location) : first;
+  if (!response.ok) throw new Error(`Could not download the preview (${response.status}).`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function buildServer(env: Env, origin: string): McpServer {
+  const server = new McpServer({ name: "docuvideo-remote", version: "1.3.0" });
 
   server.registerTool("make_video", {
     description:
@@ -166,7 +198,7 @@ function buildServer(env: Env): McpServer {
 
   server.registerTool("render_html", {
     description:
-      "Queue an MP4 render of your own HTML animation on GitHub Actions, with optional voice-over (English by default, Bangla optional: set a bn-BD voice) and music. Returns job_id; then use check_render. The HTML must define a global DURATION (seconds, max 600) and a function seek(t) that draws the frame at time t (no timers or CSS animations that run on their own). The page is loaded at width x height with NO internet access, so inline all CSS and JS and list images, fonts or audio in assets (loaded as assets/<name>). Elements with data-render-hide are hidden. Installed fonts include Noto Sans Bengali. Max 500 KB HTML, about 60,000 characters after compression. Do not include secrets.",
+      "Render your own HTML animation to MP4 on GitHub Actions with synced voice-over (English default, Bangla optional), sound effects and music. Call list_toolbox first for the page contract and helpers. Use preview:true to check frames before the final render. The page has no internet access; pass files in assets. Max 500 KB. No secrets. Returns job_id; then use check_render.",
     inputSchema: HtmlSpecShape,
   }, async (args) => {
     try {
@@ -180,6 +212,36 @@ function buildServer(env: Env): McpServer {
       });
     } catch (error) {
       return errorResult(error instanceof Error ? error.message : "Could not dispatch the HTML render workflow.");
+    }
+  });
+
+  server.registerTool("list_toolbox", {
+    description: "How to write HTML for render_html: voice timings, motion helpers, sound effects, images. Read once before writing a video.",
+    inputSchema: {},
+  }, async () => ({ content: [{ type: "text" as const, text: TOOLBOX_DOC }] }));
+
+  server.registerTool("make_image", {
+    description:
+      "Create a square AI picture (Cloudflare Workers AI) for a video. Returns the picture so you can check it, plus an https url to pass in render_html assets. Kept for 7 days. Describe subject, style and background in English; ask for no text.",
+    inputSchema: { prompt: z.string().min(3).max(1500), steps: z.number().int().min(1).max(8).default(6) },
+  }, async ({ prompt, steps }) => {
+    try {
+      if (!env.AI || !env.IMAGES) return errorResult("The Worker has no AI or IMAGES binding. Check wrangler.jsonc and redeploy.");
+      const result = await env.AI.run(IMAGE_MODEL, { prompt, steps });
+      if (!result?.image) return errorResult("The image model returned no image.");
+      const bytes = Uint8Array.from(atob(result.image), (c) => c.charCodeAt(0));
+      const id = crypto.randomUUID().replaceAll("-", "");
+      const saved = await env.IMAGES.get(env.IMAGES.idFromName(id))
+        .fetch("https://store/img", { method: "PUT", body: bytes });
+      if (!saved.ok) return errorResult("Could not store the image.");
+      return {
+        content: [
+          { type: "image" as const, data: result.image as string, mimeType: "image/jpeg" },
+          { type: "text" as const, text: JSON.stringify({ url: `${origin}/img/${id}.jpg` }) },
+        ],
+      };
+    } catch (error) {
+      return errorResult(error instanceof Error ? error.message : "Could not create the image.");
     }
   });
 
@@ -218,6 +280,15 @@ function buildServer(env: Env): McpServer {
           message: "The render completed; GitHub is still publishing the release assets. Retry shortly.",
         });
       }
+      const sheet = release.assets.find((asset) => asset.name === "preview.jpg");
+      if (sheet) {
+        return {
+          content: [
+            { type: "image" as const, data: toBase64(await readAsset(env, sheet.url)), mimeType: "image/jpeg" },
+            { type: "text" as const, text: JSON.stringify({ job_id, status: "done", preview: true, report: release.body?.slice(0, 2000) }) },
+          ],
+        };
+      }
       const video = release.assets.find((asset) => asset.name === "video.mp4");
       const credits = release.assets.find((asset) => asset.name === "credits.txt");
       if (!video) {
@@ -235,6 +306,7 @@ function buildServer(env: Env): McpServer {
         video_url: video.browser_download_url,
         video_bytes: video.size,
         credits_url: credits?.browser_download_url ?? null,
+        report: release.body?.slice(0, 800),
         release_url: release.html_url,
         workflow_url: run.html_url,
         note: "On a public repository these links are public. On a private repository, open them while signed into GitHub.",
@@ -273,6 +345,11 @@ export default {
         },
       });
     }
+    // AI images for the render runner. The random 32-character id is the only access control.
+    const image = url.pathname.match(/^\/img\/([a-f0-9]+)\.jpg$/);
+    if (image && request.method === "GET" && env.IMAGES && IMAGE_ID_RE.test(image[1])) {
+      return env.IMAGES.get(env.IMAGES.idFromName(image[1])).fetch("https://store/img");
+    }
     // Claude custom connectors cannot send custom headers, so the key goes in the URL:
     //   https://<worker>/mcp?key=YOUR_KEY   (or header x-api-key for other clients)
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
@@ -284,7 +361,7 @@ export default {
       return new Response("GitHub integration is not configured", { status: 503 });
     }
 
-    const server = buildServer(env);
+    const server = buildServer(env, url.origin);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

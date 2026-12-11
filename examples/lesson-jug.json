@@ -1,0 +1,11 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "voice": "en-US-AriaNeural",
+  "voiceover": [
+    { "text": "What is this called?", "pause": 0.8 },
+    { "text": "It is a jug.", "pause": 3.4 },
+    { "text": "জগ", "voice": "bn-BD-NabanitaNeural", "pause": 0.6 },
+    { "text": "Please fill the jug with water.", "pause": 0.8, "rate": -12 }
+  ]
+}

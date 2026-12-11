@@ -1,7 +1,10 @@
 // Input schema for the render_html tool (used by the Cloudflare Worker).
 import { z } from "zod";
 
-export const HTML_VOICES = ["en-US-AriaNeural", "en-US-GuyNeural", "bn-BD-NabanitaNeural", "bn-BD-PradeepNeural"] as const;
+export const HTML_VOICES = [
+  "en-US-AriaNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-GB-SoniaNeural", "en-GB-RyanNeural",
+  "bn-BD-NabanitaNeural", "bn-BD-PradeepNeural",
+] as const;
 export const HTML_MAX_BYTES = 500_000;
 // GitHub limits workflow_dispatch inputs to 65,535 characters.
 export const PAYLOAD_MAX_CHARS = 60_000;
@@ -9,12 +12,27 @@ export const PAYLOAD_MAX_CHARS = 60_000;
 const httpsUrl = z.string().max(1000).regex(/^https:\/\/\S+$/, "must be an https:// URL");
 const even = (n: number) => n % 2 === 0;
 
+export const SFX_NAMES = ["whoosh", "swish", "pop", "click", "tick", "ding", "correct", "wrong", "riser"] as const;
+const rate = z.number().int().min(-50).max(50);
+
 export const HtmlSpecShape = {
   html: z.string().min(1).describe("Complete self-contained HTML. Must define DURATION (seconds) and seek(t)."),
   voiceover: z.array(z.object({
-    start: z.number().min(0).max(600),
     text: z.string().trim().min(1).max(600),
-  })).max(100).default([]).describe("Spoken lines with their start time in seconds"),
+    start: z.number().min(0).max(600).optional(),
+    pause: z.number().min(0).max(30).optional(),
+    voice: z.enum(HTML_VOICES).optional(),
+    rate: rate.optional(),
+  })).max(100).default([])
+    .describe("Spoken lines in order. Omit start to begin `pause` seconds (default 0.35) after the previous line."),
+  rate: rate.default(0).describe("Speech speed in percent, e.g. -15 for learners"),
+  sfx: z.array(z.object({
+    at: z.number().min(0).max(600),
+    name: z.enum(SFX_NAMES),
+    volume: z.number().min(0).max(1).optional(),
+  })).max(200).default([]),
+  preview: z.boolean().default(false).describe("true = only a contact sheet of frames, returned by check_render"),
+  preview_times: z.array(z.number().min(0).max(600)).max(9).default([]),
   voice: z.enum(HTML_VOICES).default("en-US-AriaNeural")
     .describe("English by default. Use a bn-BD voice for Bangla text."),
   width: z.number().int().min(240).max(1920).refine(even, "must be even").default(1920),

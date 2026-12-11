@@ -37,19 +37,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core
-          pip install "playwright>=1.48" numpy edge-tts
+          pip install "playwright>=1.48" numpy "edge-tts>=7.2"
           playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/libs" --no-audit --no-fund gsap@3
 
       - name: Render video
         env:
           HTML_PAYLOAD: ${{ inputs.payload }}
-        run: python scripts/render_html.py
+        run: GSAP_JS="$RUNNER_TEMP/libs/node_modules/gsap/dist/gsap.min.js" python scripts/render_html.py
 
-      - name: Hand the MP4 to the publish job
+      - name: Hand the result to the publish job
         uses: actions/upload-artifact@v7
         with:
           name: html-video
-          path: out/video.mp4
+          path: |
+            out/video.mp4
+            out/preview.jpg
+            out/report.txt
           retention-days: 1
 
   publish:
@@ -59,7 +63,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download MP4
+      - name: Download result
         uses: actions/download-artifact@v8
         with:
           name: html-video
@@ -72,7 +76,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || { echo "Invalid job ID"; exit 1; }
-          gh release create "docuvideo-${JOB_ID}" video.mp4 \
+          if [ -f preview.jpg ]; then FILE=preview.jpg; EXTRA=--prerelease; else FILE=video.mp4; EXTRA=; fi
+          gh release create "docuvideo-${JOB_ID}" "$FILE" $EXTRA \
             --title "DocuVideo render ${JOB_ID}" \
-            --notes "HTML render by the DocuVideo MCP workflow." \
+            --notes-file report.txt \
             --target "$GITHUB_SHA"
