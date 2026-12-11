@@ -11,13 +11,14 @@ import os
 import pathlib
 import re
 import shutil
+import time
 import subprocess
 import wave
 
 import numpy as np
 
 WHISPER_MODEL = "small.en"
-TAKES = 5
+TAKES = 3  # a retake is only for a real problem (missing, wrong or middle-extra word); edge extras are cut instead
 GOOD_SCORE = 0.98  # about 2 letters of difference at most: a missing or extra word fails
 NUMS = {str(i): w for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 SENTENCE_GAP = 0.7
@@ -96,6 +97,15 @@ def matched_heard(text, heard):
     for a, b, size in difflib.SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks():
         keep.update(owner[b:b + size])
     return sorted(keep)
+
+
+def trimmed_score(text, heard):
+    """Score after cutting spoken extras at the start and end (they are removed later anyway). A missing,
+    wrong or middle-extra word still lowers it, so only real problems cause a retake."""
+    keep = matched_heard(text, heard)
+    if not keep:
+        return score(text, heard)
+    return score(text, heard[keep[0]: keep[-1] + 1])
 
 
 def align(text, heard, duration):
@@ -178,14 +188,19 @@ def _synthesize_uncached(jobs, log=print):
                 for s in segments for w in (s.words or [])]
 
     results, notes = [], []
+    spent = {"gen": 0.0, "listen": 0.0, "takes": 0, "sentences": 0}
     for n, (text, role, rate, path) in enumerate(jobs):
         exaggeration, cfg = PRESETS[role]
         pieces, words, offset = [], [], 0.0
         for m, sentence in enumerate(split_sentences(text)):
             best = None
+            spent["sentences"] += 1
             for take in range(TAKES):
                 torch.manual_seed(1234 + n * 101 + m * 11 + take)
+                began = time.time()
                 wav = model.generate(sentence, language_id="en", exaggeration=exaggeration, cfg_weight=cfg)
+                spent["gen"] += time.time() - began
+                spent["takes"] += 1
                 samples = trim(wav.squeeze().detach().cpu().numpy().astype(np.float32), model.sr)
                 raw = f"{path}.take.wav"
                 save_wav(raw, samples, model.sr)
@@ -197,8 +212,10 @@ def _synthesize_uncached(jobs, log=print):
                     with wave.open(paced, "rb") as handle:
                         samples = np.frombuffer(handle.readframes(handle.getnframes()), np.int16) / 32767.0
                     raw = paced
+                began = time.time()
                 heard = listen(raw)
-                value = score(sentence, heard)
+                spent["listen"] += time.time() - began
+                value = trimmed_score(sentence, heard)
                 if best is None or value > best[0]:
                     best = (value, samples, heard)
                 if value >= GOOD_SCORE:
@@ -232,10 +249,12 @@ def _synthesize_uncached(jobs, log=print):
         save_wav(path, np.concatenate(pieces[:-1]), model.sr)
         results.append(words)
         log(f"Voice line {n + 1}/{len(jobs)} ({role}) done")
+    notes.insert(0, f"voice time: generate {spent['gen']:.0f}s, listen {spent['listen']:.0f}s, "
+                    f"{spent['takes']} takes for {spent['sentences']} sentences")
     return results, notes
 
 
-CACHE_VERSION = "v1"
+CACHE_VERSION = "v2"
 
 
 def _cache_dir():
