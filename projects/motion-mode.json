@@ -4,12 +4,12 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-11T18:38:22.756Z",
+ "updated": "2026-12-11T18:38:41.267Z",
  "tasks": [
   {
    "id": 1,
    "title": "Read-only audit: repo tree, toolbox.js, htmlspec.ts, render_html.py; confirm empty-voiceover + fixed DURATION + sfx[] at fixed times work today",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
@@ -47,8 +47,10 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Read-only audit: repo tree, toolbox.js, htmlspec.ts, render_html.py; confirm empty-voiceover + fixed DURATION + sfx[] at fixed times work today",
+ "decisions": [
+  "Audit: voiceless render already works in render_html.py (empty voiceover skips voice model, mux handles music/sfx only, preview guards timings[1]). So Motion Mode needs NO Python/engine change; only toolbox.js additions (new functions), toolbox-doc.ts new section, examples, prompt variant."
+ ],
+ "next": "Task 2: read toolbox.js head/tail + toolbox-doc.ts + agent-prompt.ts, then add additive MOTION MODE section.",
  "last_sha": "b62e0bd62a326725e3090b49a00d5688ffe2e229",
  "log": []
 }
