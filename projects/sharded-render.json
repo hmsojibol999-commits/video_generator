@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:12:26.864Z",
+ "updated": "2026-12-11T14:12:36.569Z",
  "tasks": [
   {
    "id": 1,
@@ -65,7 +65,7 @@
   "run_command cannot push .github/workflows files; use gh_commit for workflow edits. Push trigger+fallback removed on dev (bcf0aec).",
   "Shipped dev to main 23197e5 (check PASS). Worker unchanged yet, so legacy still used."
  ],
- "next": "Task 8: edit cloudflare/worker.ts to dispatch render-html-sharded.yml for non-preview (legacy for preview) + HTML_RENDER.md",
+ "next": "command_result 7994b348 (grep worker.ts/HTML_RENDER.md for workflow dispatch), then edit worker.ts + docs via repo_commit edits",
  "last_sha": "bcf0aecb724899901d48c4bc23005b0f35a603f7",
  "log": [
   "12-11T12:46 auto: run_command c9afe505: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" >/dev/null 2>&1; python -m py_compile ",
