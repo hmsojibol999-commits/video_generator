@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:29:37.680Z",
+ "updated": "2026-12-11T09:29:48.798Z",
  "tasks": [
   {
    "id": 1,
@@ -93,6 +93,7 @@
   "12-11T09:26 auto: commit 068cc94 to dev: Toolbox doc: spoken-text-only and voice-word-timing rules; new sfx names",
   "12-11T09:26 auto: commit a9d3925 to dev: project_checkpoint: delete state file when status becomes done",
   "12-11T09:28 auto: run_command 86639d37: python -m py_compile scripts/render_html.py scripts/voice_chatterbox.py && cd scripts && pip -q inst",
-  "12-11T09:28 check PASS (typecheck/build/test) on dev a9d3925; py_compile job 86639d375f1f484993f5e92bc5edef4b pending (fetch with command_result)"
+  "12-11T09:28 check PASS (typecheck/build/test) on dev a9d3925; py_compile job 86639d375f1f484993f5e92bc5edef4b pending (fetch with command_result)",
+  "12-11T09:29 auto: commit 4fe2e4e to dev: Stop Saying Very spec: final render (no preview), rate 0"
  ]
 }
