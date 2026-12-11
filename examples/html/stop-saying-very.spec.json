@@ -1,0 +1,22 @@
+{
+  "html_file": "examples/html/stop-saying-very.html",
+  "width": 1080,
+  "height": 1920,
+  "rate": -8,
+  "voice": "en-US-AriaNeural",
+  "music": "default",
+  "preview": true,
+  "preview_times": [3.8, 8.1, 11.3, 14.3, 22.9, 26.3, 29.3, 36.5, 41.6],
+  "voiceover": [
+    { "text": "Stop saying very. Here are four stronger words.", "pause": 0.6 },
+    { "text": "Instead of very tired, say exhausted.", "pause": 0.6 },
+    { "text": "I was exhausted after the ten-hour flight.", "pause": 0.6 },
+    { "text": "Instead of very happy, say thrilled.", "pause": 0.6 },
+    { "text": "She was thrilled to get the job.", "pause": 0.6 },
+    { "text": "Instead of very big, say enormous.", "pause": 0.6 },
+    { "text": "They live in an enormous house by the sea.", "pause": 0.6 },
+    { "text": "Instead of very angry, say furious.", "pause": 0.6 },
+    { "text": "He was furious when the train was late.", "pause": 0.6 },
+    { "text": "Remember. Very tired, exhausted. Very happy, thrilled. Very big, enormous. Very angry, furious.", "pause": 0.6 }
+  ]
+}

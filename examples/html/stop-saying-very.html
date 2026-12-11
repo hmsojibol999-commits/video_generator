@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>Stop saying very</title>
+<!--
+Quality reference for render_html: a finished 1080x1920 reel built only on seek(t). Study the structure; do NOT copy its colors, fonts or layout into other videos.
+Spec to render it: width 1080, height 1920, rate -8, voice en-US-AriaNeural, music default, voiceover lines in order (pause 0.6 between lines):
+0 Stop saying very. Here are four stronger words.
+1 Instead of very tired, say exhausted.
+2 I was exhausted after the ten-hour flight.
+3 Instead of very happy, say thrilled.
+4 She was thrilled to get the job.
+5 Instead of very big, say enormous.
+6 They live in an enormous house by the sea.
+7 Instead of very angry, say furious.
+8 He was furious when the train was late.
+9 Remember. Very tired, exhausted. Very happy, thrilled. Very big, enormous. Very angry, furious.
+Pattern: every time comes from VOICE word starts, every element is a pure function of t, one scene per voice line, one accent color per taught word, sound effects added here with FX.sfx.
+-->
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1020;color:#fff;font-family:'Inter','Noto Sans',sans-serif}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;box-sizing:border-box;padding:0 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:10}
+.k{font:700 40px 'Montserrat','Inter',sans-serif;letter-spacing:.22em;opacity:.8;margin-bottom:44px}
+.h{font-family:'Montserrat','Inter',sans-serif;font-weight:800;line-height:1.05}
+.ib{display:inline-block;position:relative}
+.sub{font:600 56px 'Inter',sans-serif;opacity:.85;margin-top:60px}
+.oldw{font:700 110px 'Montserrat','Inter',sans-serif}
+.arr{margin:26px 0 10px}
+.neww{font-family:'Montserrat','Inter',sans-serif;font-weight:800;line-height:1.05;margin-top:6px}
+.pr{font:600 60px 'Inter',sans-serif;opacity:.9;margin-top:34px}
+.def{font:500 54px 'Inter',sans-serif;opacity:.8;margin-top:18px}
+.pill{padding:16px 46px;border-radius:60px;font:800 54px 'Montserrat','Inter',sans-serif;color:#0b1020;margin-bottom:80px}
+.sent{font:700 86px/1.25 'Montserrat','Inter',sans-serif}
+.sent .wd{display:inline-block;margin:0 .14em;position:relative}
+.tip{margin-top:90px;font:600 50px 'Inter',sans-serif;opacity:.92;display:flex;align-items:center;gap:22px;text-align:left}
+.row{display:flex;align-items:center;justify-content:center;gap:26px;margin:28px 0;white-space:nowrap}
+.o{font:600 56px 'Inter',sans-serif;opacity:.65;text-decoration:line-through;text-decoration-color:#ff5d73;text-decoration-thickness:5px}
+.n{font:800 72px 'Montserrat','Inter',sans-serif;position:relative;display:inline-block}
+</style></head><body><script>
+const W=[
+ {old:'very tired',w:'exhausted',pr:'/ɪɡˈzɔːstɪd/',def:'extremely tired',ex:'I was exhausted after the ten-hour flight.',tip:'Exhausted already means very tired.',c:'#8aa4ff'},
+ {old:'very happy',w:'thrilled',pr:'/θrɪld/',def:'extremely happy and excited',ex:'She was thrilled to get the job.',tip:'Say thrilled to plus a verb.',c:'#ffd166'},
+ {old:'very big',w:'enormous',pr:'/ɪˈnɔːrməs/',def:'extremely large',ex:'They live in an enormous house by the sea.',tip:'Use it for size.',c:'#ff9f43'},
+ {old:'very angry',w:'furious',pr:'/ˈfjʊriəs/',def:'extremely angry',ex:'He was furious when the train was late.',tip:'Keep it for big anger.',c:'#ff5d73'}];
+const V=VOICE;
+const DUR=V[V.length-1].end+1.5;
+window.DURATION=DUR;
+const wt=(l,re,n)=>{const ws=V[l].words;const m=ws.filter(w=>re.test(w.text));return (m[n||0]||ws[ws.length-1]).start;};
+const mk=h=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstChild;document.body.appendChild(e);return e;};
+const q=(e,s)=>e.querySelector(s);
+const bg=FX.canvas(0),fin=FX.canvas(50);
+const scenes=[],anim=[];
+const sc=(html,a,e)=>{const el=mk(`<div class='scene'>${html}</div>`);scenes.push({el,a,e});return el;};
+const sizeFor=w=>Math.min(190,Math.floor(880/(w.length*0.68)));
+
+/* title */
+{const a=V[0].start-0.1,e=V[1].start-0.1;
+ const el=sc(`<div class='k'>4 WORDS FOR NATURAL ENGLISH</div><div class='h' style='font-size:150px'><span class='l1'>Stop saying</span><br><span class='ib vy' style='font-size:230px;color:#ffd166'>very</span></div><div class='sub'>Four stronger words</div>`,a,e);
+ const tV=wt(0,/^very/i),tF=wt(0,/^four/i);
+ anim.push(t=>{
+  FX.show(q(el,'.k'),t,{at:a+.1,dur:.5,from:'down'});
+  FX.reveal(q(el,'.l1'),t,{at:a+.2,by:'word',stagger:.15,dur:.5,from:'up'});
+  FX.show(q(el,'.vy'),t,{at:a+.6,dur:.5,from:'pop'});
+  FX.strike(q(el,'.vy'),t,{at:tV+.1,dur:.35,color:'#ff5d73'});
+  FX.show(q(el,'.sub'),t,{at:tF,dur:.5,from:'up'});
+ });
+ FX.sfx(a+.2,'whoosh',.35);FX.sfx(tV+.1,'swish',.4);}
+
+/* one upgrade scene + one example scene per word */
+W.forEach((w,i)=>{
+ const L=1+2*i,a=V[L].start-0.15,e=V[L+1].start-0.1;
+ const rest=w.old.replace('very ','');
+ const up=sc(`<div class='k'>INSTEAD OF</div><div class='oldw'><div class='oin'><span class='ib vv'>very</span> ${rest}</div></div><div class='arr'>${FX.icon('arrow-down',{size:110,color:w.c,stroke:2.5})}</div><div class='k say' style='color:${w.c};margin:0'>SAY</div><div class='neww' style='font-size:${sizeFor(w.w)}px;color:${w.c}'>${w.w}</div><div class='pr'>${w.pr}</div><div class='def'>${w.def}</div>`,a,e);
+ const tVery=wt(L,/^very/i),tSay=wt(L,/^say/i),tW=V[L].words[V[L].words.length-1].start;
+ anim.push(t=>{
+  FX.show(q(up,'.k'),t,{at:a+.05,dur:.4,from:'down'});
+  FX.show(q(up,'.oldw'),t,{at:a+.2,dur:.5,from:'left',dist:120});
+  FX.strike(q(up,'.vv'),t,{at:tVery+.1,dur:.3,color:'#ff5d73'});
+  q(up,'.oin').style.opacity=1-.55*FX.p(t,tSay,.35,'out');
+  FX.show(q(up,'.arr'),t,{at:tSay,dur:.35,from:'up',dist:30});
+  FX.show(q(up,'.say'),t,{at:tSay+.05,dur:.3,from:'fade'});
+  FX.show(q(up,'.neww'),t,{at:tW-.05,dur:.55,from:'pop'});
+  FX.glow(q(up,'.neww'),t,{at:tW,color:w.c,size:40,pulse:.5});
+  FX.show(q(up,'.pr'),t,{at:tW+.5,dur:.4,from:'up',dist:30});
+  FX.show(q(up,'.def'),t,{at:tW+.9,dur:.4,from:'up',dist:30});
+ });
+ FX.sfx(a,'whoosh',.3);FX.sfx(tVery+.1,'swish',.3);FX.sfx(tW,'pop',.5);
+
+ const L2=L+1,a2=V[L2].start-0.1,e2=V[L2+1].start-0.1;
+ const toks=w.ex.split(' ');
+ const hit=toks.findIndex(x=>x.toLowerCase().indexOf(w.w)>=0);
+ const spans=toks.map((x,k)=>`<span class='wd'>${x}</span>`).join('');
+ const ex=sc(`<div class='pill' style='background:${w.c}'>${w.w}</div><div class='sent'>${spans}</div><div class='tip'>${FX.icon('bulb',{size:60,color:w.c})}<span>${w.tip}</span></div>`,a2,e2);
+ const ws=V[L2].words;
+ const tk=ws.length===toks.length?ws.map(x=>x.start):toks.map((_,k)=>V[L2].start+k*(V[L2].end-V[L2].start)/toks.length);
+ const els=ex.querySelectorAll('.wd');
+ anim.push(t=>{
+  FX.show(q(ex,'.pill'),t,{at:a2+.05,dur:.4,from:'down'});
+  els.forEach((s,k)=>FX.show(s,t,{at:tk[k]-.03,dur:.28,from:'up',dist:28}));
+  FX.mark(els[hit],t,{at:tk[hit],dur:.45,color:w.c+'66'});
+  FX.show(q(ex,'.tip'),t,{at:V[L2].end-.3,dur:.4,from:'up',dist:30});
+ });
+ FX.sfx(tk[hit],'ding',.35);
+});
+
+/* recap */
+{const L=9,a=V[L].start-0.1,e=DUR;
+ const rows=W.map(w=>`<div class='row'><span class='o'>${w.old}</span>${FX.icon('arrow-right',{size:56,color:'#ffffff'})}<span class='n' style='color:${w.c}'>${w.w}</span></div>`).join('');
+ const el=sc(`<div class='k'>REMEMBER</div>${rows}`,a,e);
+ const rs=el.querySelectorAll('.row');
+ anim.push(t=>{
+  FX.show(q(el,'.k'),t,{at:a+.05,dur:.4,from:'down'});
+  W.forEach((w,i)=>{
+   const tO=wt(L,/^very/i,i),tN=wt(L,new RegExp(w.w.slice(0,5),'i'));
+   FX.show(rs[i],t,{at:tO-.05,dur:.4,from:'left',dist:90});
+   FX.mark(rs[i].querySelector('.n'),t,{at:tN,dur:.4,color:w.c+'55'});
+  });
+ });
+ W.forEach((w,i)=>FX.sfx(wt(L,new RegExp(w.w.slice(0,5),'i')),'correct',.35));
+}
+
+function accentAt(t){
+ if(t<V[1].start-0.2)return '#ffd166';
+ if(t>=V[9].start-0.2)return '#06d6a0';
+ for(let i=3;i>=0;i--){if(t>=V[1+2*i].start-0.2)return W[i].c;}
+ return '#ffd166';
+}
+function seek(t){
+ FX.background(bg,t,{style:'aurora',base:'#0b1020',colors:[accentAt(t),'#3a1c71','#0b4f6c']});
+ scenes.forEach(s=>FX.scene(s.el,t,{at:s.a,end:s.e,fade:.2}));
+ anim.forEach(f=>f(t));
+ FX.finish(fin,t,{grain:.05,vignette:.5});
+}
+</script></body></html>

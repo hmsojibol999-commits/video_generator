@@ -33,6 +33,7 @@ export const HtmlSpecShape = {
   })).max(200).default([]),
   preview: z.boolean().default(false).describe("true = only a contact sheet of frames, returned by check_render"),
   preview_times: z.array(z.number().min(0).max(600)).max(9).default([]),
+  motion_at: z.number().min(0).max(600).optional().describe("preview only: start second of the motion strip (8 frames, 0.2 s apart). Default: just before the second voice line"),
   voice: z.enum(HTML_VOICES).default("en-US-AriaNeural")
     .describe("English by default. Use a bn-BD voice for Bangla text."),
   width: z.number().int().min(240).max(1920).refine(even, "must be even").default(1920),
@@ -44,6 +45,7 @@ export const HtmlSpecShape = {
   assets: z.array(z.object({
     name: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}$/, "plain file name only"),
     url: httpsUrl,
+    cutout: z.boolean().optional().describe('true: make a plain white background transparent; the name must end in .png'),
   })).max(20).default([]).describe('Files the HTML loads as "assets/<name>"'),
 };
 
@@ -55,6 +57,9 @@ export async function packHtmlSpec(input: unknown): Promise<string> {
   const spec = HtmlSpecSchema.parse(input);
   if (new TextEncoder().encode(spec.html).length > HTML_MAX_BYTES) {
     throw new Error(`HTML is too large. Maximum is ${HTML_MAX_BYTES} bytes.`);
+  }
+  if (spec.assets.some((a) => a.cutout && !a.name.toLowerCase().endsWith('.png'))) {
+    throw new Error('A cutout asset name must end in .png');
   }
   if (new Set(spec.assets.map((a) => a.name)).size !== spec.assets.length) {
     throw new Error("Asset names must be unique.");
