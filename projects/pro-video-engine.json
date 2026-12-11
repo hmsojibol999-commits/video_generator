@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:03:35.498Z",
+ "updated": "2026-12-11T07:05:35.695Z",
  "tasks": [
   {
    "id": 1,
@@ -50,5 +50,7 @@
  "decisions": [],
  "next": "Audio: softer sound effects, per-stem mix chain, limiter, loudness report",
  "last_sha": "af9d8d1036317cb6d3f835d7199e0581374b6d86",
- "log": []
+ "log": [
+  "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn"
+ ]
 }
