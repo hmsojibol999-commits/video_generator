@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:47:51.062Z",
+ "updated": "2026-12-11T07:48:00.368Z",
  "tasks": [
   {
    "id": 1,
@@ -39,7 +39,7 @@
   {
    "id": 7,
    "title": "Port Stop Saying Very reel to seek(t) as quality reference",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 8,
@@ -53,10 +53,11 @@
   "Workflow install line already excludes fonts-poppins; only bad name was in my ad-hoc batch. Font pack in workflow is valid. Lobster installs as 'Lobster Two'.",
   "Task 4 done: cut-out verified on runner (corner alpha 0, center 255); icons, cutout and font list documented in toolbox-doc.ts; font pack valid (no Poppins).",
   "Task 5 coded on dev 7eff100: bigger contact sheet (tiered sizes), new motion.jpg strip (8 frames, 0.2s apart, motion_at), worker returns both images, workflow uploads motion.jpg. typecheck/build/test PASS, py_compile OK. Added generic checkpoint+recovery rules to MCP INSTRUCTIONS (332a793).",
-  "Task 5 verified on runner: motion.jpg 1372x1212, preview.jpg 1524x1074; release step attaches both previews, only video.mp4 for final. Task 6: DESIGN guidance added to toolbox-doc.ts (a50be48), check PASS."
+  "Task 5 verified on runner: motion.jpg 1372x1212, preview.jpg 1524x1074; release step attaches both previews, only video.mp4 for final. Task 6: DESIGN guidance added to toolbox-doc.ts (a50be48), check PASS.",
+  "Task 7 file committed: examples/html/stop-saying-very.html (26b0b55), not yet render-verified. NOTE: deployed worker/render_html tool runs main (old toolbox), so verify via workflow dispatch with ref dev, not the render_html tool."
  ],
- "next": "Task 7: find the 'Stop Saying Very' reel source (repo_search 'very' in repo, html/examples), port to seek(t) page using FX helpers + VOICE timing as quality reference, render preview:true to verify. Then task 8: ship to main after CI passes.",
- "last_sha": "a50be489b1e04fc0d9144beeacf23c375de9a01a",
+ "next": "Verify task 7: run_command job 68867c407c4142bc8ea5a6bfcd34ad66 builds payload and tries gh workflow run render-html.yml --ref dev (may fail on token permission). If dispatch worked, fetch preview via release docuvideo-<JOB>; else use gh_run_workflow tool with payload. Then fix visuals, then task 8.",
+ "last_sha": "26b0b55880975aecc1baeb31fd87691852644c21",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
@@ -83,6 +84,7 @@
   "12-11T07:44 auto: run_command 8a9f5922: set -e; R=$(pwd); sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq ffmpeg >/dev/null ",
   "12-11T07:44 auto: commit a50be48 to dev: list_toolbox: per-topic design guidance, no copying examples",
   "12-11T07:47 auto: commit 26b0b55 to dev: Task 7: Stop Saying Very reel ported to seek(t) as quality reference (examples/h",
-  "12-11T07:47 auto: run_command 68867c40: set -e"
+  "12-11T07:47 auto: run_command 68867c40: set -e",
+  "12-11T07:48 pending job 68867c407c4142bc8ea5a6bfcd34ad66"
  ]
 }
