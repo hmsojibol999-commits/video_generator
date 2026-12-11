@@ -5,7 +5,12 @@ checked with faster-whisper (bad takes are redone) and returned with word timing
 Heavy libraries are imported lazily so the pure helpers work without them.
 """
 import difflib
+import hashlib
+import json
+import os
+import pathlib
 import re
+import shutil
 import subprocess
 import wave
 
@@ -154,7 +159,7 @@ def save_wav(path, samples, rate):
         out.writeframes((np.clip(samples, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
-def synthesize(jobs, log=print):
+def _synthesize_uncached(jobs, log=print):
     """jobs: [(text, role, rate_percent, wav_path)]. Writes each wav and returns (words per job, notes)."""
     import torch
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -227,4 +232,51 @@ def synthesize(jobs, log=print):
         save_wav(path, np.concatenate(pieces[:-1]), model.sr)
         results.append(words)
         log(f"Voice line {n + 1}/{len(jobs)} ({role}) done")
+    return results, notes
+
+
+CACHE_VERSION = "v1"
+
+
+def _cache_dir():
+    folder = pathlib.Path(os.environ.get("VOICE_CACHE") or pathlib.Path.home() / ".cache" / "docuvideo" / "voice")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _cache_key(text, role, rate):
+    blob = json.dumps([CACHE_VERSION, WHISPER_MODEL, TAKES, GOOD_SCORE, PACE, SENTENCE_GAP, PRESETS[role], role, rate, text],
+                      sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:32]
+
+
+def synthesize(jobs, log=print):
+    """Same contract as before, but a line already spoken with the same text, role, rate and settings
+    is copied from the cache. The models load only when at least one line is missing."""
+    cache = _cache_dir()
+    results, notes, missing = [None] * len(jobs), [], []
+    for i, (text, role, rate, path) in enumerate(jobs):
+        key = _cache_key(text, role, rate)
+        wav, meta = cache / f"{key}.wav", cache / f"{key}.json"
+        if wav.exists() and meta.exists():
+            try:
+                results[i] = json.loads(meta.read_text(encoding="utf-8"))["words"]
+                shutil.copyfile(wav, path)
+                log(f"Voice line {i + 1}/{len(jobs)} from cache")
+                continue
+            except Exception:
+                results[i] = None
+        missing.append(i)
+    if missing:
+        got, more = _synthesize_uncached([jobs[i] for i in missing], log)
+        notes += more
+        weak = {int(m.group(1)) for m in (re.match(r"check line (\d+)", x) for x in more) if m}
+        for j, (i, words) in enumerate(zip(missing, got)):
+            results[i] = words
+            if j in weak:  # a line that failed the check is retried next time, not cached
+                continue
+            text, role, rate, path = jobs[i]
+            key = _cache_key(text, role, rate)
+            shutil.copyfile(path, cache / f"{key}.wav")
+            (cache / f"{key}.json").write_text(json.dumps({"words": words}), encoding="utf-8")
     return results, notes
