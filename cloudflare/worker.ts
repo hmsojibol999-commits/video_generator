@@ -46,6 +46,7 @@ const JOB_ID_RE = /^[a-f0-9]{32}$/;
 const SPEC_MAX_BYTES = 32_000;
 const API_VERSION = "2022-11-28";
 const HTML_WORKFLOW_FILE = "render-html.yml";
+const HTML_SHARDED_WORKFLOW_FILE = "render-html-sharded.yml";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 const textResult = (value: unknown) => ({
@@ -109,12 +110,26 @@ async function dispatchRender(env: Env, jobId: string, specJson: string): Promis
   });
 }
 
-async function dispatchHtmlRender(env: Env, jobId: string, payload: string): Promise<void> {
-  await githubRequest<void>(env, repoPath(env, `/actions/workflows/${HTML_WORKFLOW_FILE}/dispatches`), {
+async function dispatchHtmlWorkflow(env: Env, workflowFile: string, jobId: string, payload: string): Promise<void> {
+  await githubRequest<void>(env, repoPath(env, `/actions/workflows/${workflowFile}/dispatches`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ref: env.GH_REF || "main", inputs: { job_id: jobId, payload } }),
   });
+}
+
+// Final renders run on the sharded workflow (many runners at once); previews and any
+// sharded dispatch failure fall back to the legacy single-runner workflow.
+async function dispatchHtmlRender(env: Env, jobId: string, payload: string, preview = false): Promise<void> {
+  if (!preview) {
+    try {
+      await dispatchHtmlWorkflow(env, HTML_SHARDED_WORKFLOW_FILE, jobId, payload);
+      return;
+    } catch (error) {
+      console.warn("sharded dispatch failed, using legacy workflow", error instanceof Error ? error.message : error);
+    }
+  }
+  await dispatchHtmlWorkflow(env, HTML_WORKFLOW_FILE, jobId, payload);
 }
 
 async function findRunIn(env: Env, workflowFile: string, jobId: string): Promise<GitHubRun | null> {
@@ -131,12 +146,16 @@ async function findRunIn(env: Env, workflowFile: string, jobId: string): Promise
 async function findRun(env: Env, jobId: string): Promise<GitHubRun | null> {
   const run = await findRunIn(env, env.GH_WORKFLOW_FILE || "render-video.yml", jobId);
   if (run) return run;
-  try {
-    return await findRunIn(env, HTML_WORKFLOW_FILE, jobId);
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("returned 404")) return null;
-    throw error;
+  for (const file of [HTML_SHARDED_WORKFLOW_FILE, HTML_WORKFLOW_FILE]) {
+    try {
+      const found = await findRunIn(env, file, jobId);
+      if (found) return found;
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("returned 404")) continue;
+      throw error;
+    }
   }
+  return null;
 }
 
 async function findRelease(env: Env, jobId: string): Promise<GitHubRelease | null> {
@@ -208,7 +227,7 @@ function buildServer(env: Env, origin: string): McpServer {
     try {
       const payload = await packHtmlSpec(args);
       const jobId = crypto.randomUUID().replaceAll("-", "");
-      await dispatchHtmlRender(env, jobId, payload);
+      await dispatchHtmlRender(env, jobId, payload, args.preview === true);
       return textResult({
         job_id: jobId,
         status: "queued",
