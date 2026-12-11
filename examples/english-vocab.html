@@ -19,5 +19,6 @@
     FX.show($("bad"), t, { at: VOICE[0].start, from: "up" });
     FX.show($("good"), t, { at: VOICE[1].start, from: "zoom" });
     FX.captions($("ex"), t, 2, { color: "#ffd166" });
+    $("ex").style.visibility = t < VOICE[2].start ? "hidden" : "visible";
   }
 </script>
