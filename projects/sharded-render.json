@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T12:51:56.039Z",
+ "updated": "2026-12-11T12:52:06.774Z",
  "tasks": [
   {
    "id": 1,
@@ -63,6 +63,7 @@
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
   "12-11T12:46 auto: run_command c9afe505: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" >/dev/null 2>&1; python -m py_compile ",
   "12-11T12:48 auto: run_command 55e2fa48: sudo apt-get -qq update >/dev/null 2>&1; sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip -q ",
-  "12-11T12:50 auto: run_command a74ac3cf: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" 2>&1 | tail -2; python -m py_compile s"
+  "12-11T12:50 auto: run_command a74ac3cf: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" 2>&1 | tail -2; python -m py_compile s",
+  "12-11T12:52 auto: run_command 36040591: sleep 120; echo waited"
  ]
 }
