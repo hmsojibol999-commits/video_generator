@@ -4,6 +4,7 @@
 // one commit for many files, trimmed outputs.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { WORK_BRANCH, assertWritable, shortBranch } from "../src/guard.js";
 
 export interface RepoEnv {
   GH_TOKEN: string;

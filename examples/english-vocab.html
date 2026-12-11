@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#101426;color:#fff;font-family:Arial,sans-serif;text-align:center}
+  div{position:absolute;left:80px;right:80px}
+  #bad{top:430px;font-size:96px;color:#ff7b7b;text-decoration:line-through}
+  #good{top:760px;font-size:150px;font-weight:bold;color:#6ee7a8}
+  #ex{top:1150px;font-size:68px;line-height:1.4}
+</style>
+<div id="bad">very tired</div>
+<div id="good">exhausted</div>
+<div id="ex"></div>
+<script>
+  // Change the two words above and the three lines in english-vocab.json.
+  const DURATION = VOICE.at(-1).end + 1.5;
+  const $ = (id) => document.getElementById(id);
+  FX.sfx(VOICE[1].start, "correct");
+  function seek(t) {
+    FX.show($("bad"), t, { at: VOICE[0].start, from: "up" });
+    FX.show($("good"), t, { at: VOICE[1].start, from: "zoom" });
+    FX.captions($("ex"), t, 2, { color: "#ffd166" });
+  }
+</script>

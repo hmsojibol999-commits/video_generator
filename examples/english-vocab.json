@@ -1,0 +1,11 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "voice": "en-US-AriaNeural",
+  "rate": -8,
+  "voiceover": [
+    { "text": "Stop saying very tired." },
+    { "text": "Say exhausted.", "pause": 0.6 },
+    { "text": "After the long shift, I was exhausted.", "pause": 0.6 }
+  ]
+}

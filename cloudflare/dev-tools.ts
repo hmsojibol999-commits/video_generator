@@ -2,6 +2,7 @@
 // They do mechanical work inside the Worker so Claude spends its tokens only on thinking and writing code.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { ciPassed, shortBranch } from "../src/guard.js";
 import { ok, fail, gh, ghJson, rawFile, resolveSha, defRef, EXEC_WORKFLOW, findExecRun, type RepoEnv } from "./repo-tools.js";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
