@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:25:53.134Z",
+ "updated": "2026-12-11T11:25:56.796Z",
  "tasks": [
   {
    "id": 1,
@@ -75,10 +75,11 @@
   "py_compile OK; shipped dev->main 30437f8.",
   "Full render done: 83s, chatterbox, 1538s voice gen. Auto-check: short sentences l0/l2/l8 heard 72-84%. Awaiting user approval.",
   "User: quality/fps/sound good, but some lines have EXTRA words, some MISSING. Render took 1.5h. Plan: transcribe release video, diff vs spec, fix.",
-  "Voice fix 240097a on dev: GOOD_SCORE 0.98, TAKES 5, trim spoken extras at edges via matched_heard, digits->words. NOT yet validated on a render."
+  "Voice fix 240097a on dev: GOOD_SCORE 0.98, TAKES 5, trim spoken extras at edges via matched_heard, digits->words. NOT yet validated on a render.",
+  "User: many element animations (boxes sliding in etc.) had no sound. Fixed in user-stop-saying-very.html (2cbcce4) + toolbox rule 4 (b348541). Voice fix 240097a."
  ],
- "next": "Read transcript job 1ad39ec549d941fbb4344a908b25dccd, compare with spec to confirm cause; then speed (voice 26min + 60fps frames); then user-approved re-render",
- "last_sha": "240097af79e47d82a35d0d98abf2009edc1c5a7b",
+ "next": "Fetch transcript job 05673e03569d44a9b0f77311dd2c0a0c, diff vs spec; then ask user OK to re-render (long). Optional: voice cache + parallel frames.",
+ "last_sha": "b348541d1ac632e3a0e61db75248418698a89666",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
