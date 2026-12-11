@@ -4,6 +4,7 @@
 // one commit for many files, trimmed outputs.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { WORK_BRANCH, assertWritable, shortBranch } from "../src/guard.js";
 
 export interface RepoEnv {
   GH_TOKEN: string;
@@ -302,7 +303,7 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
       "Change files and commit them in ONE commit. Per file use exactly one of: content (full text), edits (find/replace: old must match once, or all:true), base64 (binary), delete:true, rename_to. Prefer edits for small changes. Fails safely (nothing committed) if any edit does not match.",
     inputSchema: {
       message: z.string().min(1).max(500),
-      branch: z.string().max(200).optional().describe("Default main"),
+      branch: z.string().max(200).optional().describe("Default dev. main is locked."),
       create_branch_from: z.string().max(200).optional().describe("Create branch from this ref first if it does not exist"),
       changes: z.array(z.object({
         path: z.string().min(1).max(300),
@@ -316,7 +317,8 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
     },
   }, async ({ message, branch, create_branch_from, changes }) => {
     try {
-      const b = defRef(env, branch);
+      const b = shortBranch(branch || WORK_BRANCH);
+      assertWritable(b, defRef(env));
       let parent: string;
       try {
         parent = await headSha(env, b);
@@ -436,7 +438,8 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
         }
         case "restore": {
           if (!a.to) throw new Error("to (commit sha) is required.");
-          const b = a.branch || main;
+          const b = shortBranch(a.branch || WORK_BRANCH);
+          assertWritable(b, main);
           const parent = await headSha(env, b);
           const target = await ghJson<{ sha: string; tree: { sha: string } }>(env, `/git/commits/${await resolveSha(env, a.to)}`);
           const commit = await ghJson<{ sha: string }>(env, "/git/commits", {
@@ -448,13 +451,15 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
         }
         case "merge": {
           if (!a.head) throw new Error("head is required.");
+          const base = shortBranch(a.base || WORK_BRANCH);
+          assertWritable(base, main);
           const res = await gh(env, "/merges", {
             method: "POST",
-            body: JSON.stringify({ base: a.base || main, head: a.head, commit_message: `Merge ${a.head} into ${a.base || main}` }),
+            body: JSON.stringify({ base, head: a.head, commit_message: `Merge ${a.head} into ${base}` }),
           });
           if (res.status === 204) return ok("Nothing to merge (already up to date).");
           const m = (await res.json()) as { sha: string };
-          return ok(`Merged ${a.head} into ${a.base || main}: ${m.sha.slice(0, 7)}`);
+          return ok(`Merged ${a.head} into ${base}: ${m.sha.slice(0, 7)}`);
         }
       }
     } catch (e) { return fail(e); }
@@ -465,20 +470,22 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
       "Run a bash command on a fresh GitHub Actions Ubuntu runner with the repo checked out (e.g. \"npm ci && npm run typecheck\", \"npm install x\", tests, scripts). setup picks Node 22 and/or Python 3.12. Set commit_message to commit and push any file changes (e.g. package-lock.json). Returns job_id; then call command_result after ~30-90 s.",
     inputSchema: {
       command: z.string().min(1).max(8000),
-      ref: z.string().max(200).optional().describe("Branch to check out. Default main."),
+      ref: z.string().max(200).optional().describe("Branch to check out. Default dev. Commits to main are refused."),
       setup: z.enum(["node", "python", "both", "none"]).default("node"),
       commit_message: z.string().max(300).optional(),
       timeout_minutes: z.number().int().min(1).max(60).default(15),
     },
   }, async ({ command, ref, setup, commit_message, timeout_minutes }) => {
     try {
+      const target = shortBranch(ref || WORK_BRANCH);
+      if (commit_message) assertWritable(target, defRef(env));
       const jobId = crypto.randomUUID().replaceAll("-", "");
       await gh(env, `/actions/workflows/${EXEC_WORKFLOW}/dispatches`, {
         method: "POST",
         body: JSON.stringify({
           ref: defRef(env),
           inputs: {
-            job_id: jobId, command, ref: defRef(env, ref), setup,
+            job_id: jobId, command, ref: target, setup,
             commit_message: commit_message ?? "", timeout: String(timeout_minutes),
           },
         }),
