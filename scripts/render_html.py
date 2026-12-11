@@ -241,6 +241,14 @@ def effect(name):
         return join([soften(sine(f, 0.3, 8)) * 0.35 for f in (220, 165)], 0.16)
     if name == "riser":
         return soften(sweep(220, 900, 1.0, 0.3) * np.linspace(0, 0.2, SR), 0.1)
+    if name == "slide":  # element glides in: short brush plus a rising glide
+        return join([noise(0.24, 0.05, 0.14) * 1.2, soften(sweep(180, 420, 0.22, 10)) * 0.3], 0)
+    if name == "strike":  # strike-through: dull thud and a quick scratch
+        return join([soften(sine(140, 0.14, 32)) * 0.5, noise(0.1, 0.22, 0.05) * 1.4], 0)
+    if name == "highlight":  # marker swipe
+        return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1) * 0.8], 0)
+    if name == "reveal":  # soft high shimmer, brighter than "correct"
+        return join([soften(sine(f, 0.5, 7)) * 0.22 for f in (659, 880, 1175)], 0.07)
     return None
 
 
