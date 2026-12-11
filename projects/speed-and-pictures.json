@@ -4,7 +4,7 @@
  "goal": "Speed up render without quality loss (voice cache, parallel frames, checkpoint/resume, draft mode) and add free-form picture support: no templates, no fixed rules; AI decides picture style/background/layout creatively each time; picture-mode video only when user asks, text-only otherwise. Remove restrictive rules from toolbox (e.g. white bg only, one picture per idea, sfx contradiction rule 5). User speaks Bangla; reply in Bangla, save tokens. Do not wait for renders; test render after fixes. Keep chatterbox-voice-quality project state (test render job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 pending).",
  "status": "active",
  "created": "2026-12-11T11:46:36.051Z",
- "updated": "2026-12-11T17:00:42.884Z",
+ "updated": "2026-12-11T18:00:43.514Z",
  "tasks": [
   {
    "id": 1,
@@ -50,6 +50,26 @@
    "id": 9,
    "title": "Short test render with pictures + speed test, report to user",
    "status": "done"
+  },
+  {
+   "id": 10,
+   "title": "PLAN (NOT DONE, user said wait): sfx v2. Read how sfx are made/stored in engine (scripts/render_html.py, htmlspec.ts SFX_NAMES, toolbox.js FX.sfx); report to user first",
+   "status": "todo"
+  },
+  {
+   "id": 11,
+   "title": "PLAN (NOT DONE): allow custom sfx files from script (FX.sfx(t,'assets/x.mp3')) plus built-in 13 names; unknown name = clear error, not silent skip",
+   "status": "todo"
+  },
+  {
+   "id": 12,
+   "title": "PLAN (NOT DONE): fix whoosh start lag 0.19s (leading silence) vs tick 0.01s",
+   "status": "todo"
+  },
+  {
+   "id": 13,
+   "title": "PLAN (NOT DONE): improve toolbox/agent prompt: pro documentary sfx on every motion, balanced volume under voice, no clutter; if needed sound missing, add to engine first then use",
+   "status": "todo"
   }
  ],
  "decisions": [
@@ -58,10 +78,11 @@
   "Unit test OK: voice cache hit path loads no model (CACHE_OK); py_compile OK. Test render dispatched on dev with new parallel+cache code: job 3f8a1c5d9e2b4a7086d1c4e5f7a92b30 (test-short spec). Older test job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 still running at that time.",
   "c9a451a dev: retake only on trimmed_score (edge extras cut), TAKES 3, voice time log, cache v2. Unit test OK. No workflow running; old test 7c2e done (voice 369s), new 3f8a cancelled.",
   "Done on dev: voice cache 6514457, parallel chunks+retry+draft cd9986d, toolbox pictures free b341b1b, retake rule c9a451a. Nothing shipped to main yet (main=30437f8).",
-  "Test a47d2e90 done: voice 288s (generate 246s, listen 20s, 8 takes/8 sentences, no retakes). Generation on CPU (~31s/sentence) is the bottleneck, not checking. Awaiting user listening verdict before ship."
+  "Test a47d2e90 done: voice 288s (generate 246s, listen 20s, 8 takes/8 sentences, no retakes). Generation on CPU (~31s/sentence) is the bottleneck, not checking. Awaiting user listening verdict before ship.",
+  "User approved three-timelines video (job cb4324d6b3e34239b476bf3ff5f02c3b, examples/html/three-timelines.html on dev b62e0bd): voice sync great. Sfx engine plan above is only PLANNED, nothing changed yet. Builtin sfx now 13 names."
  ],
- "next": "User listens to video (link in release docuvideo-a47d2e90...). If words OK: ship dev->main. Next speed step: GPU for Chatterbox (needs paid runner/service, user decides) or accept cache. Add chunk/frame timing to report.",
- "last_sha": "c9a451a092a1f7e4091c71093bf46babf0ebdd42",
+ "next": "Next agent: if user asks, do the 4 PLAN tasks. Goal: any agent script can use any sound; engine library grows over time; prompt teaches pro sfx design. Check repo first, do not redo work already in commits.",
+ "last_sha": "b62e0bd62a326725e3090b49a00d5688ffe2e229",
  "log": [
   "12-11T11:47 auto: commit 6514457 to dev: Voice cache: reuse finished lines by hash of text, role, rate and settings; load",
   "12-11T11:48 auto: commit cd9986d to dev: Render: frames in parallel chunks with retry, per-chunk x264 encode and lossless",
