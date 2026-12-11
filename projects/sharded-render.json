@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T12:50:56.425Z",
+ "updated": "2026-12-11T12:51:18.330Z",
  "tasks": [
   {
    "id": 1,
@@ -29,7 +29,7 @@
   {
    "id": 5,
    "title": "py_compile + unit checks + check on dev",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 6,
@@ -53,9 +53,10 @@
   }
  ],
  "decisions": [
-  "Sharded pipeline written on dev: scripts/render_stages.py (plan/voice/timeline/frames/final), .github/actions/setup-render, render-html-sharded.yml; render_html.py: make_voice(prepared), render_frames(part). Old render-html.yml untouched."
+  "Sharded pipeline written on dev: scripts/render_stages.py (plan/voice/timeline/frames/final), .github/actions/setup-render, render-html-sharded.yml; render_html.py: make_voice(prepared), render_frames(part). Old render-html.yml untouched.",
+  "py_compile and YAML parse OK for stages script, sharded workflow, setup-render action on dev."
  ],
- "next": "py_compile+check on dev, dispatch render-html-sharded.yml on dev (test-short). If dispatch refused because file not on main, ship workflow files to main first. Then worker.ts dispatch + findRun for sharded file.",
+ "next": "Dispatch render-html-sharded.yml on dev with payload repo:examples/html/test-short.spec.json; compare time with legacy.",
  "last_sha": "5d3175527111d60c775238bd772657de1f457606",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
