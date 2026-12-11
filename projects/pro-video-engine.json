@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:45:16.122Z",
+ "updated": "2026-12-11T07:47:19.094Z",
  "tasks": [
   {
    "id": 1,
@@ -81,6 +81,7 @@
   "12-11T07:42 auto: run_command 0e523794: set -e; R=$(pwd); sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq ffmpeg >/dev/null ",
   "12-11T07:42 Pending job 0e52379431e846318aef54e499562254",
   "12-11T07:44 auto: run_command 8a9f5922: set -e; R=$(pwd); sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq ffmpeg >/dev/null ",
-  "12-11T07:44 auto: commit a50be48 to dev: list_toolbox: per-topic design guidance, no copying examples"
+  "12-11T07:44 auto: commit a50be48 to dev: list_toolbox: per-topic design guidance, no copying examples",
+  "12-11T07:47 auto: commit 26b0b55 to dev: Task 7: Stop Saying Very reel ported to seek(t) as quality reference (examples/h"
  ]
 }
