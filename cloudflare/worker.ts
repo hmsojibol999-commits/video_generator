@@ -265,8 +265,12 @@ function buildServer(env: Env, origin: string): McpServer {
   server.registerTool("make_image", {
     description:
       "Create a square AI picture (Cloudflare Workers AI) for a video. Returns the picture so you can check it, plus an https url to pass in render_html assets. Kept for 7 days. Describe subject, style and background in English; ask for no text. For a cut-out, add 'isolated on a pure white background, no shadow' and pass the asset with cutout:true and a .png name.",
-    inputSchema: { prompt: z.string().min(3).max(1500), steps: z.number().int().min(1).max(8).default(6) },
-  }, async ({ prompt, steps }) => {
+    inputSchema: {
+      prompt: z.string().min(3).max(1500),
+      steps: z.number().int().min(1).max(8).default(6),
+      preview: z.boolean().default(true).describe("false = return only the url, no picture (saves tokens when you trust the prompt)"),
+    },
+  }, async ({ prompt, steps, preview }) => {
     try {
       if (!env.AI || !env.IMAGES) return errorResult("The Worker has no AI or IMAGES binding. Check wrangler.jsonc and redeploy.");
       const result = await env.AI.run(IMAGE_MODEL, { prompt, steps });
@@ -278,7 +282,7 @@ function buildServer(env: Env, origin: string): McpServer {
       if (!saved.ok) return errorResult("Could not store the image.");
       return {
         content: [
-          { type: "image" as const, data: result.image as string, mimeType: "image/jpeg" },
+          ...(preview ? [{ type: "image" as const, data: result.image as string, mimeType: "image/jpeg" }] : []),
           { type: "text" as const, text: JSON.stringify({ url: `${origin}/img/${id}.jpg` }) },
         ],
       };
