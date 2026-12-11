@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:27:32.812Z",
+ "updated": "2026-12-11T07:28:14.428Z",
  "tasks": [
   {
    "id": 1,
@@ -65,6 +65,7 @@
   "12-11T07:24 auto: run_command 535b9279: cat > /tmp/patch.py <<'PYEOF'",
   "12-11T07:24 auto: run_command c719f276: cat > /tmp/patch.py <<'PYEOF'",
   "12-11T07:25 auto: run_command 4804741c: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji fonts-",
-  "12-11T07:27 auto: run_command b06f56a3: cd $GITHUB_WORKSPACE 2>/dev/null || true; grep -n -i \"cutout\\|font\\|icon\" scripts/render_html.py | h"
+  "12-11T07:27 auto: run_command b06f56a3: cd $GITHUB_WORKSPACE 2>/dev/null || true; grep -n -i \"cutout\\|font\\|icon\" scripts/render_html.py | h",
+  "12-11T07:28 auto: run_command 49f2aa99: pip install -q pillow numpy 2>&1 | tail -1; grep -n \"^import\\|^from\" scripts/render_html.py | head -"
  ]
 }
