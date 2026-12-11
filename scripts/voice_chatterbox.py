@@ -14,15 +14,16 @@ import numpy as np
 WHISPER_MODEL = "small.en"
 TAKES = 3
 GOOD_SCORE = 0.85
-SENTENCE_GAP = 0.28
+SENTENCE_GAP = 0.7
+PACE = 0.84  # slows the model's natural ~165 wpm to about 135 wpm
 
 # role: (exaggeration, cfg_weight)
 PRESETS = {
-    "hook": (0.70, 0.30),
-    "teach": (0.60, 0.35),
-    "example": (0.55, 0.40),
-    "calm": (0.45, 0.50),
-    "cta": (0.65, 0.35),
+    "hook": (0.85, 0.30),
+    "teach": (0.75, 0.35),
+    "example": (0.70, 0.40),
+    "calm": (0.55, 0.50),
+    "cta": (0.80, 0.35),
 }
 
 
@@ -40,7 +41,7 @@ def pick_role(text, index, count):
     return "example"
 
 
-def split_sentences(text, short=25, limit=240):
+def split_sentences(text, short=12, limit=240):
     """Sentences of a comfortable size: the model is unstable on very short or very long input."""
     parts = []
     for sentence in re.split(r"(?<=[.!?…])\s+", " ".join(text.split())):
@@ -168,9 +169,9 @@ def synthesize(jobs, log=print):
                 samples = trim(wav.squeeze().detach().cpu().numpy().astype(np.float32), model.sr)
                 raw = f"{path}.take.wav"
                 save_wav(raw, samples, model.sr)
-                if rate:
+                tempo = min(1.5, max(0.5, PACE * (1 + rate / 100)))
+                if abs(tempo - 1) > 0.01:
                     paced = f"{path}.paced.wav"
-                    tempo = min(1.5, max(0.5, 1 + rate / 100))
                     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
                                     "-af", f"atempo={tempo:.3f}", paced], check=True)
                     with wave.open(paced, "rb") as handle:

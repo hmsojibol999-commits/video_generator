@@ -161,14 +161,15 @@ def make_voice(lines, voice, rate, engine="chatterbox"):
             words = asyncio.run(tts(line["text"], line.get("voice") or voice,
                                     int(rate if line_rate is None else line_rate), path))
         length = probe(path)
-        pause = line.get("pause", 0.35)
+        pause = line.get("pause", 0.55 if i in ready else 0.35)
         start = line.get("start")
         start = end + pause if start is None else max(start, end)
         tempo = 1.0
         following = lines[i + 1].get("start") if i + 1 < len(lines) else None
         if following is not None and following - start - 0.1 > 0:
             tempo = min(1.35, max(1.0, length / (following - start - 0.1)))  # speed up a little to fit
-        spoken = (words[-1]["end"] if words else length) / tempo  # ignore trailing silence
+        # Chatterbox wavs are already trimmed: use the real length so pauses are not cut short.
+        spoken = (length if i in ready else (words[-1]["end"] if words else length)) / tempo
         end = start + spoken
         timings.append({
             "start": round(start, 3), "end": round(end, 3), "text": line["text"],
