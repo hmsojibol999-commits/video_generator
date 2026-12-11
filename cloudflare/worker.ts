@@ -286,9 +286,11 @@ function buildServer(env: Env, origin: string): McpServer {
       }
       const sheet = release.assets.find((asset) => asset.name === "preview.jpg");
       if (sheet) {
+        const motion = release.assets.find((asset) => asset.name === "motion.jpg");
         return {
           content: [
             { type: "image" as const, data: toBase64(await readAsset(env, sheet.url)), mimeType: "image/jpeg" },
+            ...(motion ? [{ type: "image" as const, data: toBase64(await readAsset(env, motion.url)), mimeType: "image/jpeg" }] : []),
             { type: "text" as const, text: JSON.stringify({ job_id, status: "done", preview: true, report: release.body?.slice(0, 2000) }) },
           ],
         };

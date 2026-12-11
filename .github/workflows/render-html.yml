@@ -53,6 +53,7 @@ jobs:
           path: |
             out/video.mp4
             out/preview.jpg
+            out/motion.jpg
             out/report.txt
           retention-days: 1
 
@@ -76,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || { echo "Invalid job ID"; exit 1; }
-          if [ -f preview.jpg ]; then FILE=preview.jpg; EXTRA=--prerelease; else FILE=video.mp4; EXTRA=; fi
-          gh release create "docuvideo-${JOB_ID}" "$FILE" $EXTRA \
+          if [ -f preview.jpg ]; then FILES=(preview.jpg); EXTRA=--prerelease; if [ -f motion.jpg ]; then FILES+=(motion.jpg); fi; else FILES=(video.mp4); EXTRA=; fi
+          gh release create "docuvideo-${JOB_ID}" "${FILES[@]}" $EXTRA \
             --title "DocuVideo render ${JOB_ID}" \
             --notes-file report.txt \
             --target "$GITHUB_SHA"

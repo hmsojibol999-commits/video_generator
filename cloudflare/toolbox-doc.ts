@@ -36,4 +36,4 @@ Transparent picture: ask make_image for the subject on a plain white background,
 Draw all text in HTML, never inside AI images.
 Layout: fill the viewport. Vertical video: width 1080, height 1920. Bangla font: "Noto Sans Bengali".
 Installed fonts (use exact names in font-family, add a fallback): Inter, Montserrat, Roboto, Open Sans, Lato, Quicksand, Comfortaa, Bebas Neue, Lobster Two, Space Grotesk, Sora, Manrope, IBM Plex Sans, IBM Plex Serif, JetBrains Mono, Noto Sans, Noto Sans Bengali, Noto Color Emoji (emoji). Poppins is NOT installed. Pick fonts to match the topic; do not use one font for every video.
-Workflow: render_html with preview:true -> check_render shows frames -> fix -> render with preview:false.`;
+Workflow: render_html with preview:true -> check_render shows 2 images: a contact sheet (big frames; give preview_times with 6 or fewer entries for the biggest frames) and a motion strip (8 frames, 0.2 s apart, from motion_at; default just before the second voice line) -> fix -> render with preview:false.`;

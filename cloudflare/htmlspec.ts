@@ -33,6 +33,7 @@ export const HtmlSpecShape = {
   })).max(200).default([]),
   preview: z.boolean().default(false).describe("true = only a contact sheet of frames, returned by check_render"),
   preview_times: z.array(z.number().min(0).max(600)).max(9).default([]),
+  motion_at: z.number().min(0).max(600).optional().describe("preview only: start second of the motion strip (8 frames, 0.2 s apart). Default: just before the second voice line"),
   voice: z.enum(HTML_VOICES).default("en-US-AriaNeural")
     .describe("English by default. Use a bn-BD voice for Bangla text."),
   width: z.number().int().min(240).max(1920).refine(even, "must be even").default(1920),

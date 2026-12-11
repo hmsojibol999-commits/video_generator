@@ -371,12 +371,24 @@ def preview_times(spec, timings, duration, total):
 
 def contact_sheet(count, width, height):
     portrait = height > width
-    cols = min(count, 5 if portrait else 3)
+    # Fewer frames per sheet means bigger frames (image viewers shrink anything over ~1500 px).
+    if portrait:
+        cols, thumb = (3, 420) if count <= 6 else (5, 300)
+    else:
+        cols, thumb = (2, 700) if count <= 6 else (3, 500)
+    cols = min(count, cols)
     rows = (count + cols - 1) // cols
-    thumb = 260 if portrait else 420
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "1", "-i", str(OUT / "p%02d.jpg"),
                     "-vf", f"scale={thumb}:-2,tile={cols}x{rows}:padding=6:color=white",
-                    "-frames:v", "1", "-q:v", "5", str(OUT / "preview.jpg")], check=True)
+                    "-frames:v", "1", "-q:v", "4", str(OUT / "preview.jpg")], check=True)
+
+
+def motion_strip(count, width, height):
+    # Consecutive frames 0.2 s apart so entrances, wipes and transitions can be judged.
+    thumb = 340 if height > width else 380
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "1", "-i", str(OUT / "m%02d.jpg"),
+                    "-vf", f"scale={thumb}:-2,tile=4x{(count + 3) // 4}:padding=4:color=black",
+                    "-frames:v", "1", "-q:v", "4", str(OUT / "motion.jpg")], check=True)
 
 
 def main():
@@ -457,8 +469,19 @@ def main():
                     errors.append(f"seek({at:.2f}): {str(error)[:200]}")
                     shot = page.screenshot(type="jpeg", quality=92)
                 (OUT / f"p{n:02d}.jpg").write_bytes(shot)
+            motion_at = spec.get("motion_at")
+            if motion_at is None:
+                motion_at = max(0.0, timings[1]["start"] - 0.4) if len(timings) > 1 else 0.0
+            for n in range(8):
+                at = min(motion_at + n * 0.2, total - 0.001)
+                try:
+                    shot = frame(at)
+                except Exception:
+                    shot = page.screenshot(type="jpeg", quality=85)
+                (OUT / f"m{n:02d}.jpg").write_bytes(shot)
             browser.close()
             contact_sheet(len(times), spec["width"], spec["height"])
+            motion_strip(8, spec["width"], spec["height"])
         else:
             ffmpeg = subprocess.Popen(
                 ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps), "-i", "-",
@@ -479,6 +502,7 @@ def main():
     report += [f"voice[{i}] {v['start']:.2f}-{v['end']:.2f}s words={len(v['words'])}" for i, v in enumerate(timings)]
     if preview:
         report.append("frames at: " + ", ".join(f"{t:.2f}" for t in times))
+        report.append(f"motion strip: 8 frames from {motion_at:.2f}s, every 0.2s (set motion_at to inspect another moment)")
     report += CUT_NOTES
     report += [f"page error: {e}" for e in errors[:5]] + [f"blocked: {u}" for u in blocked[:5]]
     (OUT / "report.txt").write_text("\n".join(report)[:3000], encoding="utf-8")
