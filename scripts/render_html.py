@@ -8,6 +8,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import wave
 import zlib
@@ -120,17 +121,45 @@ async def tts(text, voice, rate, path):
             await asyncio.sleep(3)
 
 
-def make_voice(lines, voice, rate):
+def chatterbox_voice(lines, voice, rate):
+    """Speak all English lines with Chatterbox. Returns {index: (path, words)}; {} means use edge-tts."""
+    picked = [i for i, line in enumerate(lines) if (line.get("voice") or voice).startswith("en-")]
+    if not picked:
+        return {}
+    began = time.time()
+    try:
+        import voice_chatterbox as cb
+        jobs = []
+        for i in picked:
+            line = lines[i]
+            role = line.get("style") or cb.pick_role(line["text"], i, len(lines))
+            line_rate = line.get("rate")
+            jobs.append((line["text"], role, int(rate if line_rate is None else line_rate), OUT / f"voice{i:03d}.wav"))
+        words, notes = cb.synthesize(jobs, log=lambda m: print(m, flush=True))
+    except Exception as error:  # one voice for the whole video, so fall back for every line
+        CUT_NOTES.append(f"voice engine: edge-tts (Chatterbox FAILED: {str(error)[:300]})")
+        print(CUT_NOTES[-1], flush=True)
+        return {}
+    CUT_NOTES.append(f"voice engine: chatterbox, {time.time() - began:.0f}s to generate")
+    CUT_NOTES.extend(notes[:8])
+    return {i: (job[3], w) for i, job, w in zip(picked, jobs, words)}
+
+
+def make_voice(lines, voice, rate, engine="chatterbox"):
     """Return clips [(path, start, tempo)], timings for the page and the time the last line ends.
 
     A line without "start" begins "pause" seconds after the previous one. Lines never overlap.
     """
     clips, timings, end = [], [], 0.0
+    ready = chatterbox_voice(lines, voice, rate) if engine == "chatterbox" else {}
     for i, line in enumerate(lines):
-        path = OUT / f"voice{i:03d}.mp3"
-        line_rate = line.get("rate")
-        words = asyncio.run(tts(line["text"], line.get("voice") or voice,
-                                int(rate if line_rate is None else line_rate), path))
+        if i in ready:
+            path, words = ready[i]
+        else:
+            path = OUT / f"voice{i:03d}.mp3"
+            line_rate = line.get("rate")
+            words = asyncio.run(tts(line["text"], line.get("voice") or voice,
+                                    int(rate if line_rate is None else line_rate), path))
         length = probe(path)
         pause = line.get("pause", 0.35)
         start = line.get("start")
@@ -426,7 +455,8 @@ def main():
 
     # Voice first: the page lays out its animation from these timings.
     # It must also run before Playwright, whose event loop would clash with asyncio.run().
-    clips, timings, voice_end = make_voice(spec["voiceover"], spec["voice"], spec.get("rate", 0))
+    clips, timings, voice_end = make_voice(spec["voiceover"], spec["voice"], spec.get("rate", 0),
+                                          spec.get("engine", "chatterbox"))
     html = inject(spec["html"], timings)
     blocked = []
 

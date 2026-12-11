@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#101631;font-family:Montserrat,sans-serif}
+.line{position:absolute;inset:0 90px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:18px 26px}
+.line span{font-size:92px;font-weight:800;color:#fff}
+</style></head><body><div id="root"></div><script>
+// Only spoken words appear, each at the moment it is said.
+const root=document.getElementById('root');
+const lines=VOICE.map(v=>{const d=document.createElement('div');d.className='line';
+  d.innerHTML=v.words.map(w=>'<span>'+w.text+'</span>').join('');root.appendChild(d);return d});
+const DURATION=VOICE.at(-1).end+1;
+function seek(t){lines.forEach((el,i)=>{const v=VOICE[i],next=VOICE[i+1];
+  const on=t>=(i?v.start-.15:0)&&(!next||t<next.start-.15);el.style.display=on?'flex':'none';
+  [...el.children].forEach((s,k)=>{const w=v.words[k],p=Math.max(0,Math.min(1,(t-w.start+.05)/.18));
+    s.style.opacity=p;s.style.transform='translateY('+(1-p)*30+'px)';
+    s.style.color=t>=w.start&&t<w.end+.08?'#ffd23f':'#fff'})})}
+</script></body></html>

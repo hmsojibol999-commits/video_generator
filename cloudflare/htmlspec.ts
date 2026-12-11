@@ -23,8 +23,12 @@ export const HtmlSpecShape = {
     pause: z.number().min(0).max(30).optional(),
     voice: z.enum(HTML_VOICES).optional(),
     rate: rate.optional(),
+    style: z.enum(["hook", "teach", "example", "calm", "cta"]).optional()
+      .describe("Emotion for this line. Leave out: the engine picks it from the text."),
   })).max(100).default([])
     .describe("Spoken lines in order. Omit start to begin `pause` seconds (default 0.35) after the previous line."),
+  engine: z.enum(["chatterbox", "edge"]).default("chatterbox")
+    .describe("chatterbox = natural expressive English voice (slower to render). Non-English lines always use edge."),
   rate: rate.default(0).describe("Speech speed in percent, e.g. -15 for learners"),
   sfx: z.array(z.object({
     at: z.number().min(0).max(600),

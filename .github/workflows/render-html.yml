@@ -21,7 +21,7 @@ jobs:
   render:
     name: Render HTML to MP4
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
@@ -33,12 +33,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache voice models
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: voice-models-chatterbox-0.1.7-v1
+
       - name: Install FFmpeg, fonts, browser and voice
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-color-emoji fonts-inter fonts-montserrat fonts-open-sans fonts-lato fonts-roboto fonts-quicksand fonts-comfortaa fonts-bebas-neue fonts-lobster fonts-space-grotesk fonts-sora fonts-manrope fonts-ibm-plex fonts-jetbrains-mono
           pip install "playwright>=1.48" numpy pillow "edge-tts>=7.2"
           playwright install --with-deps chromium
+          # Optional: if this fails the render still works with edge-tts and the report says so.
+          { pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu \
+            && pip install chatterbox-tts==0.1.7 faster-whisper "setuptools<81"; } || echo "::warning::Chatterbox install failed"
           npm install --prefix "$RUNNER_TEMP/libs" --no-audit --no-fund gsap@3
 
       - name: Render video
