@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:03:57.464Z",
+ "updated": "2026-12-11T09:11:12.716Z",
  "tasks": [
   {
    "id": 1,
@@ -72,6 +72,7 @@
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
   "12-11T09:02 auto: commit b7b7cc6 to dev: Chatterbox voice: auto emotion, take checking, word timings (edge-tts fallback)\n",
-  "12-11T09:03 Sample render running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a01, spec examples/html/voice-sample.spec.json, ref dev."
+  "12-11T09:03 Sample render running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a01, spec examples/html/voice-sample.spec.json, ref dev.",
+  "12-11T09:11 auto: commit 20199e6 to dev: Voice check: decode audio with ffmpeg (newer PyAV breaks faster-whisper's file r"
  ]
 }
