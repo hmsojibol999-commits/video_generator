@@ -1,0 +1,54 @@
+{
+ "slug": "pro-video-engine",
+ "name": "pro-video-engine",
+ "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
+ "status": "active",
+ "created": "2026-12-11T07:03:35.498Z",
+ "updated": "2026-12-11T07:03:35.498Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Audio: softer sound effects, per-stem mix chain, limiter, loudness report",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Test audio end to end on a GitHub runner",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Toolbox: scenes helper, split-text reveal, SVG draw, counter, wipes, spring ease, glow/grain/vignette",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Pictures: transparent-background cut-outs, icon set, font pack (Bangla included)",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Previews: larger frames and motion strip",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Design guidance in list_toolbox: per-topic style, no copying examples",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Port Stop Saying Very reel to seek(t) as quality reference",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "Ship to main after CI passes",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Audio: softer sound effects, per-stem mix chain, limiter, loudness report",
+ "last_sha": "af9d8d1036317cb6d3f835d7199e0581374b6d86",
+ "log": []
+}
