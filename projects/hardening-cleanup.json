@@ -4,7 +4,7 @@
  "goal": "Lock main against direct tool writes (work on dev, ship only with passing CI), remove duplicate/stale files, update docs, add Worker tests, add an English vocabulary video template.",
  "status": "active",
  "created": "2026-12-11T04:50:50.221Z",
- "updated": "2026-12-11T05:34:24.992Z",
+ "updated": "2026-12-11T06:12:20.381Z",
  "tasks": [
   {
    "id": 1,
@@ -50,6 +50,7 @@
   "12-11T04:57 auto: run_command 52a4e745: sleep 45",
   "12-11T05:00 auto: run_command a6d324e4: for c in 3e8133d 3803294 bba639c c0277f8 87a0d2d; do full=$(git rev-parse $c 2>/dev/null || echo $c)",
   "12-11T05:02 auto: commit f3176b9 to dev: Retry build: clarify template comment",
-  "12-11T05:34 auto: commit 71fb884 to dev: Re-run checks after turning off Cloudflare preview builds"
+  "12-11T05:34 auto: commit 71fb884 to dev: Re-run checks after turning off Cloudflare preview builds",
+  "12-11T06:12 auto: commit af9d8d1 to dev: Add account-wide GitHub tools (list/create repos, read, commit, actions); no del"
  ]
 }
