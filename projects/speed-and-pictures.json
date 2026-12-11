@@ -1,0 +1,59 @@
+{
+ "slug": "speed-and-pictures",
+ "name": "speed-and-pictures",
+ "goal": "Speed up render without quality loss (voice cache, parallel frames, checkpoint/resume, draft mode) and add free-form picture support: no templates, no fixed rules; AI decides picture style/background/layout creatively each time; picture-mode video only when user asks, text-only otherwise. Remove restrictive rules from toolbox (e.g. white bg only, one picture per idea, sfx contradiction rule 5). User speaks Bangla; reply in Bangla, save tokens. Do not wait for renders; test render after fixes. Keep chatterbox-voice-quality project state (test render job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 pending).",
+ "status": "active",
+ "created": "2026-12-11T11:46:36.051Z",
+ "updated": "2026-12-11T11:46:36.051Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Read render_html.py voice generation + frame loop structure",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Voice cache (hash of text+settings) in render_html.py",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Parallel frame rendering in chunks + concat",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Checkpoint/resume of voice and frames",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Draft mode (30fps,1x) for quick checks only",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Toolbox: remove restrictive rules, add free picture guidance, fix sfx rule 4/5 conflict",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Picture helper FX (free placement/animation, no template) + image cache",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "check (typecheck/build/test) and commit to dev",
+   "status": "todo"
+  },
+  {
+   "id": 9,
+   "title": "Short test render with pictures + speed test, report to user",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Read render_html.py voice generation + frame loop structure",
+ "last_sha": "5407acdbe74f3cb2b124539cc13ca72baf81bdc5",
+ "log": []
+}
