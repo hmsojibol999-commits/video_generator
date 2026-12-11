@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:24:21.667Z",
+ "updated": "2026-12-11T13:25:32.834Z",
  "tasks": [
   {
    "id": 1,
@@ -74,6 +74,7 @@
   "12-11T13:17 auto: run_command 8acbd65d: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; R=48786379068; gh release view docuvideo-0000000000000",
   "12-11T13:18 auto: run_command 2691500e: B=https://api.github.com/repos/hmsojibol999-commits/video_generator",
   "12-11T13:20 Run 48786379068 success: 16m43s, 22.63s video. Frames jobs 3.4/9/11 min. Legacy 48780623530=19m40s (spec not verified same).",
-  "12-11T13:24 auto: run_command ce192fb7: pip -q install numpy requests pyyaml 2>&1 | tail -1"
+  "12-11T13:24 auto: run_command ce192fb7: pip -q install numpy requests pyyaml 2>&1 | tail -1",
+  "12-11T13:25 auto: run_command b6ac89b5: pip -q install numpy requests pyyaml playwright pillow 2>&1 | tail -1"
  ]
 }
