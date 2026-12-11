@@ -4,7 +4,7 @@
  "goal": "English documentary-style 1920x1080 motion graphics video (~70s) from user's script \"You Understand English, But Why Can't You Speak It?\" (Active Recall). Fully English. First half (hook+problem) no images, pure motion graphics; second half (solution+ending) with AI images (make_image) only where explanation needs them, presented creatively (cutouts sliding in, framed cards, etc). Professional. User speaks Bangla; reply in Bangla, short.",
  "status": "active",
  "created": "2026-12-11T14:30:16.469Z",
- "updated": "2026-12-11T14:45:37.403Z",
+ "updated": "2026-12-11T14:46:01.769Z",
  "tasks": [
   {
    "id": 1,
@@ -35,7 +35,8 @@
  "decisions": [
   "Images: study.jpg=822f2fba (student pausing video, line 13-15), yawn.png cutout=8d772a61 (line 17-19), tired.jpg=963b753c (line 21, crop left to hide logo), talk.jpg=6ad071c7 (ending 23-25). URLs under https://video-generator.hmsojibol999.workers.dev/img/<id>.jpg. First half (lines 0-10) no images.",
   "Reusing 4 existing images; one preview then final render to save tokens",
-  "USER RULE: after starting a GitHub render, STOP and wait for user to say it finished; never poll/sleep. Images: study 822f2fba, yawn cutout 8d772a61, tired 963b753c, talk 6ad071c7."
+  "USER RULE: after starting a GitHub render, STOP and wait for user to say it finished; never poll/sleep. Images: study 822f2fba, yawn cutout 8d772a61, tired 963b753c, talk 6ad071c7.",
+  "404 cause: old image ids were saved truncated (8 chars) and/or expired (7 days). Regenerating; full ids. study=e796c4a5d8bc4141b546773d3274b98f.jpg"
  ],
  "next": "Find 404 image (curl the 4 ids), fix/regenerate it, rewrite HTML (lost, not committed), render preview.",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
