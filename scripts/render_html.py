@@ -517,7 +517,8 @@ def main():
                     shot = frame(at)
                 except Exception as error:  # report it, still show the frame
                     errors.append(f"seek({at:.2f}): {str(error)[:200]}")
-                    shot = page.screenshot(type="jpeg", quality=92, scale="css").write_bytes(shot)
+                    shot = page.screenshot(type="jpeg", quality=92, scale="css")
+                (OUT / f"p{n:02d}.jpg").write_bytes(shot)
             motion_at = spec.get("motion_at")
             if motion_at is None:
                 motion_at = max(0.0, timings[1]["start"] - 0.4) if len(timings) > 1 else 0.0
