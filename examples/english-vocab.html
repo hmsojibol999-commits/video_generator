@@ -11,7 +11,7 @@
 <div id="good">exhausted</div>
 <div id="ex"></div>
 <script>
-  // Change the two words above and the three lines in english-vocab.json.
+  // To reuse: change the two words above and the three lines in english-vocab.json (keep both in sync).
   const DURATION = VOICE.at(-1).end + 1.5;
   const $ = (id) => document.getElementById(id);
   FX.sfx(VOICE[1].start, "correct");
@@ -19,5 +19,6 @@
     FX.show($("bad"), t, { at: VOICE[0].start, from: "up" });
     FX.show($("good"), t, { at: VOICE[1].start, from: "zoom" });
     FX.captions($("ex"), t, 2, { color: "#ffd166" });
+    $("ex").style.visibility = t < VOICE[2].start ? "hidden" : "visible";
   }
 </script>
