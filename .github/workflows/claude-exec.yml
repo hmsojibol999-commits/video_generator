@@ -48,6 +48,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+          persist-credentials: false
 
       - name: Set up Node
         if: inputs.setup == 'node' || inputs.setup == 'both'
@@ -78,13 +79,15 @@ jobs:
         env:
           MSG: ${{ inputs.commit_message }}
           REF: ${{ inputs.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          case "${REF#refs/}" in main|heads/main) echo "commit: REFUSED, main is locked" > "$RUNNER_TEMP/commit"; exit 0 ;; esac
           git config user.name "claude-exec[bot]"
           git config user.email "claude-exec@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "commit: no changes" > "$RUNNER_TEMP/commit"
-          elif git commit -q -m "$MSG" && git push -q origin "HEAD:$REF"; then
+          elif git -c core.hooksPath=/dev/null commit -q -m "$MSG" && git -c core.hooksPath=/dev/null -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -q "https://github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/${REF#refs/heads/}"; then
             echo "commit: $(git rev-parse --short HEAD) pushed to $REF" > "$RUNNER_TEMP/commit"
             git show --stat --format= HEAD | tail -n 25 >> "$RUNNER_TEMP/commit"
           else

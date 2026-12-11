@@ -125,9 +125,10 @@ export function registerDevTools(server: McpServer, env: RepoEnv): void {
     },
   }, async ({ head, base, require_ci }) => {
     try {
-      const target = base || defRef(env);
-      if (require_ci) {
-        const sha = await resolveSha(env, head);
+      const target = shortBranch(base || defRef(env));
+      const live = target === defRef(env);
+      const sha = await resolveSha(env, head);
+      if (require_ci || live) {
         const cr = await ghJson<{ check_runs: Array<{ name: string; status: string; conclusion: string | null }> }>(
           env, `/commits/${sha}/check-runs?per_page=50`);
         const runs = cr.check_runs;
@@ -136,10 +137,11 @@ export function registerDevTools(server: McpServer, env: RepoEnv): void {
         if (pending.length) return ok(`CI still running on ${head}: ${pending.map((r) => r.name).join(", ")}. Try again in ~1 min. Nothing merged.`);
         const bad = runs.filter((r) => !["success", "skipped", "neutral"].includes(r.conclusion ?? ""));
         if (bad.length) return fail(`CI failed on ${head}: ${bad.map((r) => `${r.name}=${r.conclusion}`).join(", ")}. Nothing merged. Run check for details.`);
+        if (!ciPassed(runs)) return fail(`The CI job has not passed on ${head} (${sha.slice(0, 7)}). Nothing merged.`);
       }
       const res = await gh(env, "/merges", {
         method: "POST",
-        body: JSON.stringify({ base: target, head, commit_message: `Merge ${head} into ${target}` }),
+        body: JSON.stringify({ base: target, head: sha, commit_message: `Merge ${head} into ${target}` }),
       });
       if (res.status === 204) return ok(`Nothing to merge: ${target} already contains ${head}.`);
       const m = (await res.json()) as { sha: string };
