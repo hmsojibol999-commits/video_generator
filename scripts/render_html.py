@@ -22,6 +22,12 @@ MAX_SECONDS = 600
 MAX_DOWNLOAD = 25 * 1024 * 1024
 AUDIO_FORMATS = {".mp3": "mp3", ".wav": "wav", ".ogg": "ogg", ".m4a": "mov"}
 
+# Mix targets. The voice sits at a clear speaking level, music about 10 LU under it.
+# music_volume 0.35 (the old default) means "music at MUSIC_LUFS"; other values scale from there.
+VOICE_LUFS = -16
+MUSIC_LUFS = -26
+MUSIC_BASE_VOLUME = 0.35
+
 
 def load_spec():
     raw = base64.b64decode(os.environ["HTML_PAYLOAD"], validate=True)
@@ -110,10 +116,10 @@ def write_wav(path, samples):
 
 
 def effect(name):
-    """Synthesize one sound effect."""
+    """Synthesize one sound effect. All are soft: slow attacks, no bright hiss, low peak level."""
     def sine(freq, length, decay):
         t = np.arange(int(length * SR)) / SR
-        return np.sin(2 * np.pi * freq * t) * np.exp(-decay * t) * np.minimum(1, t / 0.004)
+        return np.sin(2 * np.pi * freq * t) * np.exp(-decay * t) * np.minimum(1, t / 0.008)
 
     def noise(length, low, high):
         n = int(length * SR)
@@ -129,7 +135,7 @@ def effect(name):
     def sweep(f0, f1, length, decay):
         t = np.arange(int(length * SR)) / SR
         phase = 2 * np.pi * np.cumsum(np.linspace(f0, f1, len(t))) / SR
-        return np.sin(phase) * np.exp(-decay * t) * np.minimum(1, t / 0.005)
+        return np.sin(phase) * np.exp(-decay * t) * np.minimum(1, t / 0.01)
 
     def join(parts, gap):
         out = np.zeros(int(gap * SR) * (len(parts) - 1) + max(len(x) for x in parts))
@@ -138,24 +144,30 @@ def effect(name):
             out[at:at + len(part)] += part
         return out
 
-    if name == "whoosh":
-        return noise(0.5, 0.02, 0.45) * 1.4
-    if name == "swish":
-        return noise(0.25, 0.35, 0.06) * 1.4
-    if name == "pop":
-        return sweep(300, 900, 0.12, 25) * 0.7
+    def soften(x, release=0.05):
+        r = max(1, min(len(x), int(release * SR)))
+        x = x.copy()
+        x[-r:] *= np.linspace(1, 0, r)
+        return x
+
+    if name == "whoosh":  # low, airy swell
+        return noise(0.55, 0.02, 0.16) * 2.0
+    if name == "swish":  # short, dark brush
+        return noise(0.3, 0.16, 0.035) * 2.0
+    if name == "pop":  # soft bubble
+        return soften(sweep(380, 620, 0.14, 22)) * 0.5
     if name == "click":
-        return sine(1800, 0.04, 90) * 0.5
+        return soften(sine(1500, 0.03, 120)) * 0.35
     if name == "tick":
-        return sine(1200, 0.07, 60) * 0.6
-    if name == "ding":
-        return (sine(1318, 1.1, 4) + 0.5 * sine(2637, 1.1, 6)) * 0.45
+        return soften(sine(1000, 0.06, 70)) * 0.35
+    if name == "ding":  # warm bell
+        return soften(sine(1046, 1.2, 3.5) + 0.3 * sine(2093, 1.2, 6), 0.2) * 0.32
     if name == "correct":
-        return join([sine(f, 0.6, 6) * 0.45 for f in (659, 831, 988)], 0.09)
+        return join([soften(sine(f, 0.55, 6)) * 0.3 for f in (523, 659, 784)], 0.1)
     if name == "wrong":
-        return join([sine(f, 0.3, 7) * 0.7 for f in (233, 175)], 0.16)
+        return join([soften(sine(f, 0.3, 8)) * 0.35 for f in (220, 165)], 0.16)
     if name == "riser":
-        return sweep(200, 1400, 1.0, 0.3) * np.linspace(0, 0.35, SR)
+        return soften(sweep(220, 900, 1.0, 0.3) * np.linspace(0, 0.2, SR), 0.1)
     return None
 
 
@@ -182,6 +194,7 @@ def sfx_track(cues, seconds, path):
 
 
 def default_music(seconds, path):
+    """A calm, warm background loop: slow pad, soft bass and a few gentle plucks."""
     mix = np.zeros(int(seconds * SR) + SR)
 
     def tone(freq, at, length, volume):
@@ -191,17 +204,32 @@ def default_music(seconds, path):
         seg = (np.sin(2 * np.pi * freq * t) * env * volume)[: max(0, len(mix) - i)]
         mix[i : i + len(seg)] += seg
 
+    def pad(freq, at, length, volume):
+        t = np.arange(int(length * SR)) / SR
+        env = np.minimum(1, t / 1.2) * np.minimum(1, (length - t) / 1.2)
+        i = int(at * SR)
+        seg = (np.sin(2 * np.pi * freq * t) * env * volume)[: max(0, len(mix) - i)]
+        mix[i : i + len(seg)] += seg
+
     chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]]
     for bar in range(int(seconds // 5) + 1):
         chord = chords[bar % 4]
         for freq in chord:
-            tone(freq, bar * 5, 5, 0.18)
-        for n in range(10):
-            tone(chord[n % 3] * 2, bar * 5 + n * 0.5, 0.35, 0.14)
+            for detune in (0.997, 1.003):
+                pad(freq * detune, bar * 5, 5.6, 0.05)
+        tone(chord[0] / 2, bar * 5, 5, 0.12)
+        for n in range(5):
+            tone(chord[(n * 2) % 3] * 2, bar * 5 + 0.5 + n, 0.9, 0.05)
     write_wav(path, mix[: int(seconds * SR)])
 
 
 def mux(silent, final, total, clips, music, music_volume, effects):
+    """Mix voice, music and effects as separate stems, then set the final loudness.
+
+    Voice: join lines, remove rumble, even out the level, set to VOICE_LUFS.
+    Music: filtered, set to MUSIC_LUFS (scaled by music_volume), ducked while someone speaks.
+    Effects: softened, peak-limited, ducked a little under speech.
+    """
     if not clips and not music and not effects:
         silent.replace(final)
         return
@@ -213,29 +241,76 @@ def mux(silent, final, total, clips, music, music_volume, effects):
         graph.append(f"[{index}:a]atempo={tempo:.3f},adelay={int(start * 1000)}:all=1,aresample={SR}[v{n}]")
         voices.append(f"[v{n}]")
         index += 1
+    keys = int(bool(music)) + int(bool(effects)) if voices else 0
     if voices:
-        graph.append(f"{''.join(voices)}amix=inputs={len(voices)}:duration=longest:normalize=0,apad,"
-                     f"atrim=0:{total:.3f}[vo]")
+        chain = (f"{''.join(voices)}amix=inputs={len(voices)}:duration=longest:normalize=0,apad,"
+                 f"atrim=0:{total:.3f},highpass=f=80,"
+                 "acompressor=threshold=0.125:ratio=3:attack=8:release=120:makeup=1.5,"
+                 f"loudnorm=I={VOICE_LUFS}:TP=-2:LRA=7,aresample={SR}")
+        if keys:
+            chain += f",asplit={1 + keys}[vo]" + "".join(f"[k{j}]" for j in range(keys))
+        else:
+            chain += "[vo]"
+        graph.append(chain)
+        mix.append("[vo]")
+    key = 0
     if music:
         path, fmt = music
         cmd += ["-protocol_whitelist", "file", "-stream_loop", "-1", "-f", fmt, "-i", str(path)]
-        graph.append(f"[{index}:a]aresample={SR},atrim=0:{total:.3f},volume={music_volume},"
+        graph.append(f"[{index}:a]aresample={SR},atrim=0:{total:.3f},asetpts=PTS-STARTPTS,"
+                     f"highpass=f=60,lowpass=f=9000,loudnorm=I={MUSIC_LUFS}:TP=-3:LRA=7,"
+                     f"volume={music_volume / MUSIC_BASE_VOLUME:.3f},"
                      f"afade=t=out:st={max(0, total - 1):.3f}:d=1[m]")
         index += 1
         if voices:  # lower the music while someone is speaking
-            graph.append("[vo]asplit[vo][key]")
-            graph.append("[m][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[m]")
-        mix.append("[m]")
-    if voices:
-        mix.append("[vo]")
+            graph.append(f"[m][k{key}]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=400[m2]")
+            key += 1
+            mix.append("[m2]")
+        else:
+            mix.append("[m]")
     if effects:
         cmd += ["-i", str(effects)]
-        mix.append(f"[{index}:a]")
+        graph.append(f"[{index}:a]aresample={SR},lowpass=f=7500,alimiter=limit=0.35:level=false[s]")
+        index += 1
+        if voices:
+            graph.append(f"[s][k{key}]sidechaincompress=threshold=0.03:ratio=3:attack=10:release=250[s2]")
+            key += 1
+            mix.append("[s2]")
+        else:
+            mix.append("[s]")
     graph.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=longest:normalize=0,"
-                 f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad[a]")
+                 "alimiter=limit=0.95:level=false,"
+                 f"loudnorm=I={VOICE_LUFS}:TP=-1.5:LRA=11,aresample=48000,apad[a]")
     cmd += ["-filter_complex", ";".join(graph), "-map", "0:v", "-map", "[a]", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", str(final)]
     subprocess.run(cmd, check=True)
+
+
+def audio_report(path):
+    """Measure the finished mix so its level can be checked without listening."""
+    try:
+        result = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "ebur128=peak=true",
+                                 "-f", "null", "-"], capture_output=True, text=True)
+        text = result.stderr
+        summary = text[text.rfind("Summary:"):]
+        loud = re.search(r"I:\s+(-?[\d.]+) LUFS", summary)
+        lra = re.search(r"LRA:\s+(-?[\d.]+) LU", summary)
+        peak = re.search(r"Peak:\s+(-?[\d.]+) dBFS", summary)
+        if not (loud and peak):
+            return ""
+        i, tp = float(loud.group(1)), float(peak.group(1))
+        notes = []
+        if i > -14:
+            notes.append("loud")
+        if i < -19:
+            notes.append("quiet")
+        if tp > -1:
+            notes.append("peaks near clipping")
+        spread = float(lra.group(1)) if lra else 0.0
+        line = f"audio: loudness {i:.1f} LUFS, range {spread:.1f} LU, true peak {tp:.1f} dBTP"
+        return line + (" WARNING: " + ", ".join(notes) if notes else " (balanced)")
+    except Exception as error:
+        return f"audio: could not measure ({str(error)[:80]})"
 
 
 def inject(html, timings):
@@ -393,6 +468,11 @@ def main():
     effects = OUT / "sfx.wav" if sfx_track(cues, total, OUT / "sfx.wav") else None
     mux(silent, OUT / "video.mp4", total, clips, music, spec["music_volume"], effects)
     print(f"Done: out/video.mp4 ({total:.2f}s)")
+    summary = audio_report(OUT / "video.mp4")
+    if summary:
+        with open(OUT / "report.txt", "a", encoding="utf-8") as handle:
+            handle.write("\n" + summary)
+        print(summary)
 
 
 if __name__ == "__main__":
