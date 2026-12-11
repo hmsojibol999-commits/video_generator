@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T12:43:20.057Z",
+ "updated": "2026-12-11T12:46:09.411Z",
  "tasks": [
   {
    "id": 1,
@@ -55,5 +55,7 @@
  "decisions": [],
  "next": "Read worker dispatch (render_html tool, findRun), ci.yml, run-name rules",
  "last_sha": "c9a451a092a1f7e4091c71093bf46babf0ebdd42",
- "log": []
+ "log": [
+  "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo"
+ ]
 }
