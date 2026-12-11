@@ -51,6 +51,33 @@ def download(url, path):
     path.write_bytes(data)
 
 
+CUT_NOTES = []
+
+
+def cut_out(path):
+    """Make a plain light background transparent (flood fill from the edges) and save as PNG."""
+    from PIL import Image, ImageDraw, ImageFilter
+    img = Image.open(path).convert("RGB")
+    w, h = img.size
+    marker = (255, 0, 255)
+    work = img.copy()
+    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
+        if sum(work.getpixel(seed)) > 600:  # start only from light pixels
+            ImageDraw.floodfill(work, seed, marker, thresh=40)
+    arr = np.asarray(work)
+    bg = (arr[..., 0] == 255) & (arr[..., 1] == 0) & (arr[..., 2] == 255)
+    share = float(bg.mean())
+    alpha = Image.fromarray(np.where(bg, 0, 255).astype("uint8"), "L")
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    out = img.convert("RGBA")
+    out.putalpha(alpha)
+    out.save(path, "PNG")
+    if share < 0.02:
+        CUT_NOTES.append(f"cutout {path.name}: background not removed (is it plain white?)")
+    elif share > 0.97:
+        CUT_NOTES.append(f"cutout {path.name}: almost everything removed (subject too light?)")
+
+
 def probe(path):
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
@@ -362,6 +389,8 @@ def main():
         if pathlib.Path(name).name != name or name.startswith("."):
             sys.exit("Invalid asset name")
         download(asset["url"], assets / name)
+        if asset.get("cutout"):
+            cut_out(assets / name)
     allowed = {asset["name"] for asset in spec["assets"]}
     libs = {"lib/toolbox.js": pathlib.Path(__file__).with_name("toolbox.js")}
     if os.environ.get("GSAP_JS"):
@@ -450,6 +479,7 @@ def main():
     report += [f"voice[{i}] {v['start']:.2f}-{v['end']:.2f}s words={len(v['words'])}" for i, v in enumerate(timings)]
     if preview:
         report.append("frames at: " + ", ".join(f"{t:.2f}" for t in times))
+    report += CUT_NOTES
     report += [f"page error: {e}" for e in errors[:5]] + [f"blocked: {u}" for u in blocked[:5]]
     (OUT / "report.txt").write_text("\n".join(report)[:3000], encoding="utf-8")
     print("\n".join(report))

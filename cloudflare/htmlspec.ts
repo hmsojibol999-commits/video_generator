@@ -44,6 +44,7 @@ export const HtmlSpecShape = {
   assets: z.array(z.object({
     name: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}$/, "plain file name only"),
     url: httpsUrl,
+    cutout: z.boolean().optional().describe('true: make a plain white background transparent; the name must end in .png'),
   })).max(20).default([]).describe('Files the HTML loads as "assets/<name>"'),
 };
 
@@ -55,6 +56,9 @@ export async function packHtmlSpec(input: unknown): Promise<string> {
   const spec = HtmlSpecSchema.parse(input);
   if (new TextEncoder().encode(spec.html).length > HTML_MAX_BYTES) {
     throw new Error(`HTML is too large. Maximum is ${HTML_MAX_BYTES} bytes.`);
+  }
+  if (spec.assets.some((a) => a.cutout && !a.name.toLowerCase().endsWith('.png'))) {
+    throw new Error('A cutout asset name must end in .png');
   }
   if (new Set(spec.assets.map((a) => a.name)).size !== spec.assets.length) {
     throw new Error("Asset names must be unique.");

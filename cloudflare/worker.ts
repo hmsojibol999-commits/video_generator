@@ -226,7 +226,7 @@ function buildServer(env: Env, origin: string): McpServer {
 
   server.registerTool("make_image", {
     description:
-      "Create a square AI picture (Cloudflare Workers AI) for a video. Returns the picture so you can check it, plus an https url to pass in render_html assets. Kept for 7 days. Describe subject, style and background in English; ask for no text.",
+      "Create a square AI picture (Cloudflare Workers AI) for a video. Returns the picture so you can check it, plus an https url to pass in render_html assets. Kept for 7 days. Describe subject, style and background in English; ask for no text. For a cut-out, add 'isolated on a pure white background, no shadow' and pass the asset with cutout:true and a .png name.",
     inputSchema: { prompt: z.string().min(3).max(1500), steps: z.number().int().min(1).max(8).default(6) },
   }, async ({ prompt, steps }) => {
     try {
