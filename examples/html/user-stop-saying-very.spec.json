@@ -1,0 +1,22 @@
+{
+  "html_file": "examples/html/user-stop-saying-very.html",
+  "width": 1080,
+  "height": 1920,
+  "rate": -4,
+  "voice": "en-US-AriaNeural",
+  "music": "none",
+  "preview": true,
+  "voiceover": [
+    { "text": "Stop saying very. Here are four stronger words.", "pause": 0.5 },
+    { "text": "Instead of very tired, say exhausted. It means extremely tired.", "pause": 0.5 },
+    { "text": "I was exhausted after the ten-hour flight. Exhausted already means very tired. Do not say very exhausted.", "pause": 0.5 },
+    { "text": "Instead of very happy, say thrilled. It means extremely happy and excited.", "pause": 0.5 },
+    { "text": "She was thrilled to get the job. Say thrilled to plus a verb, or thrilled about plus a noun.", "pause": 0.5 },
+    { "text": "Instead of very big, say enormous. It means extremely large.", "pause": 0.5 },
+    { "text": "They live in an enormous house by the sea. Use it for size: an enormous house, an enormous problem.", "pause": 0.5 },
+    { "text": "Instead of very angry, say furious. It means extremely angry.", "pause": 0.5 },
+    { "text": "He was furious when the train was late. Furious is strong. Keep it for big anger, not small things.", "pause": 0.5 },
+    { "text": "Remember. very tired, exhausted. very happy, thrilled. very big, enormous. very angry, furious.", "pause": 0.5 },
+    { "text": "Which word will you use today? Write a sentence in the comments.", "pause": 0.5 }
+  ]
+}
