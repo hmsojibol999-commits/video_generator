@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:26:03.822Z",
+ "updated": "2026-12-11T09:26:07.732Z",
  "tasks": [
   {
    "id": 1,
@@ -34,7 +34,7 @@
   {
    "id": 6,
    "title": "Sharp and smooth: 60fps default, 2x supersampling, lossless frames, better x264 settings; split render into parallel parts if too slow",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 7,
@@ -68,10 +68,11 @@
   "External AI review of sample a02: emotion 4, naturalness 5, speed ~165+wpm too fast, pauses too short. User's own opinion not yet given. Its sync-lag claim looks wrong (it assumed speech starts at 0.0; engine says 0.35).",
   "Measured a02: 30fps; line starts accurate (within 0.05s), so no global sync shift. But last-word end is early by up to 0.4s, shortening pauses: in make_voice use real clip length for chatterbox lines. Mid-line word timing not independently verified.",
   "User feedback on sample: voice too fast, sync loose, fps low. Wants ALL remaining tasks finished first, then he tests a full render himself (no more samples).",
-  "Pace via PACE=0.84 atempo always; gap 0.7s; stronger presets; real clip end for wav (commit 7171dab)"
+  "Pace via PACE=0.84 atempo always; gap 0.7s; stronger presets; real clip end for wav (commit 7171dab)",
+  "fps 60 default (htmlspec.ts + render_html.py), device_scale_factor 2 + lanczos downscale, PNG frames, x264 slow crf15, timeout 340min. Parallel split deferred: only if full render too slow. Commit 26d3417."
  ],
- "next": "Task 6: 60fps, supersampling, lossless frames, x264 in render_html.py / render-html.yml",
- "last_sha": "7171dabff195d2488f10f4ab9c6b00140ab9d7c0",
+ "next": "Task 7: SFX/mix (see sfx_track, effect, mux in render_html.py)",
+ "last_sha": "26d341798c10aa35467a0abeb76478c82b1eed07",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
