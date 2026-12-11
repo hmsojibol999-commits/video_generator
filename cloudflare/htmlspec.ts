@@ -35,6 +35,7 @@ export const HtmlSpecShape = {
     name: z.enum(SFX_NAMES),
     volume: z.number().min(0).max(1).optional(),
   })).max(200).default([]),
+  draft: z.boolean().default(false).describe("true = quick check only: 30 fps, 1x, fast encode. Never for the final video"),
   preview: z.boolean().default(false).describe("true = only a contact sheet of frames, returned by check_render"),
   preview_times: z.array(z.number().min(0).max(600)).max(9).default([]),
   motion_at: z.number().min(0).max(600).optional().describe("preview only: start second of the motion strip (8 frames, 0.2 s apart). Default: just before the second voice line"),

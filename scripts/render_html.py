@@ -1,8 +1,11 @@
 """Render a render_html request (env HTML_PAYLOAD) to out/video.mp4."""
 import asyncio
 import base64
+import concurrent.futures
+import hashlib
 import json
 import mimetypes
+import multiprocessing
 import os
 import pathlib
 import re
@@ -445,6 +448,99 @@ def motion_strip(count, width, height):
                     "-frames:v", "1", "-q:v", "4", str(OUT / "motion.jpg")], check=True)
 
 
+def _chunk_worker(job):
+    """Render frames [first, last) in its own browser; lossless PNG goes straight into x264. seek(t) is pure,
+    so any chunk can start anywhere and the result equals a one-pass render."""
+    (html, libs, assets_dir, allowed, width, height, fps, duration, first, last, path, scale, enc, threads) = job
+    part = str(path) + ".part.mp4"
+
+    def route(r):
+        url = r.request.url.split("?")[0].split("#")[0]
+        if url == ORIGIN:
+            return r.fulfill(body=html, content_type="text/html; charset=utf-8")
+        rel = url[len(ORIGIN):] if url.startswith(ORIGIN) else ""
+        if rel in libs:
+            return r.fulfill(path=libs[rel], content_type="text/javascript; charset=utf-8")
+        if rel.startswith("assets/") and rel[7:] in allowed:
+            kind = mimetypes.guess_type(rel)[0] or "application/octet-stream"
+            return r.fulfill(path=str(pathlib.Path(assets_dir) / rel[7:]), content_type=kind)
+        return r.abort()
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--proxy-server=http://127.0.0.1:9",
+                                          "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"])
+        context = browser.new_context(viewport={"width": width, "height": height},
+                                      device_scale_factor=scale, service_workers="block")
+        context.route("**/*", route)
+        context.route_web_socket("**/*", lambda ws: ws.close())
+        page = context.new_page()
+        page.goto(ORIGIN, wait_until="load")
+        page.add_style_tag(content="[data-render-hide]{display:none!important}")
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+        ffmpeg = subprocess.Popen(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", str(fps), "-i", "-",
+             "-vf", f"scale={width}:{height}:flags=lanczos", "-threads", str(threads)] + enc + [part],
+            stdin=subprocess.PIPE)
+        try:
+            for n in range(first, last):
+                page.evaluate("t => seek(t)", min(n / fps, duration - 0.001))
+                ffmpeg.stdin.write(page.screenshot(type="png"))
+        finally:
+            ffmpeg.stdin.close()
+        if ffmpeg.wait():
+            raise RuntimeError("FFmpeg failed while encoding a chunk")
+        browser.close()
+    os.replace(part, path)
+    return str(path)
+
+
+def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, silent, draft):
+    """Split the video into 10 s chunks, render them in parallel browsers (a failed chunk is retried) and
+    join them without re-encoding. Chunks already on disk from the same render are reused."""
+    cpus = os.cpu_count() or 2
+    workers = max(1, int(os.environ.get("RENDER_WORKERS") or min(4, cpus)))
+    threads = max(2, cpus // workers)
+    if draft:
+        scale, enc = 1, ["-c:v", "libx264", "-crf", "22", "-preset", "veryfast", "-pix_fmt", "yuv420p"]
+    else:  # unchanged quality: 2x supersampling, lossless frames, x264 slow crf 15
+        scale, enc = 2, ["-c:v", "libx264", "-crf", "15", "-preset", "slow", "-profile:v", "high",
+                         "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p"]
+    folder = OUT / "chunks"
+    folder.mkdir(exist_ok=True)
+    tag = hashlib.sha1(f"{html}|{fps}|{spec['width']}|{spec['height']}|{draft}".encode()).hexdigest()[:10]
+    size = fps * 10
+    chunks = []
+    for idx, first in enumerate(range(0, frames, size)):
+        chunks.append((idx, folder / f"{tag}_{idx:04d}.mp4", first, min(frames, first + size)))
+    pending = [c for c in chunks if not c[1].exists()]
+    print(f"Frames: {frames} in {len(chunks)} chunks, {len(chunks) - len(pending)} reused, {workers} workers", flush=True)
+    libs_str = {k: str(v) for k, v in libs.items()}
+    for attempt in range(3):
+        if not pending:
+            break
+        failed = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers,
+                                                    mp_context=multiprocessing.get_context("spawn")) as pool:
+            futures = {pool.submit(_chunk_worker, (html, libs_str, str(assets_dir), sorted(allowed), spec["width"],
+                                                   spec["height"], fps, duration, c[2], c[3], str(c[1]), scale, enc,
+                                                   threads)): c for c in pending}
+            for future in concurrent.futures.as_completed(futures):
+                c = futures[future]
+                try:
+                    future.result()
+                    print(f"Chunk {c[0] + 1}/{len(chunks)} done", flush=True)
+                except Exception as error:
+                    failed.append(c)
+                    print(f"Chunk {c[0] + 1} failed (try {attempt + 1}/3): {str(error)[:200]}", flush=True)
+        pending = failed
+    if pending:
+        sys.exit(f"Chunks failed after 3 tries: {[c[0] + 1 for c in pending]}")
+    listing = folder / "list.txt"
+    listing.write_text("".join(f"file '{c[1].resolve()}'\n" for c in chunks), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-c", "copy", str(silent)], check=True)
+
+
 def main():
     spec = load_spec()
     OUT.mkdir(exist_ok=True)
@@ -482,7 +578,8 @@ def main():
         blocked.append(url[:120])
         return r.abort()
 
-    fps = spec["fps"]
+    draft = bool(spec.get("draft"))  # quick check only: 30 fps, 1x, fast encode
+    fps = min(spec["fps"], 30) if draft else spec["fps"]
     preview = bool(spec.get("preview"))
     silent = OUT / "silent.mp4"
     errors = []
@@ -541,22 +638,10 @@ def main():
             contact_sheet(len(times), spec["width"], spec["height"])
             motion_strip(8, spec["width"], spec["height"])
         else:
-            ffmpeg = subprocess.Popen(
-                ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", str(fps), "-i", "-",
-                 "-vf", f"scale={spec['width']}:{spec['height']}:flags=lanczos",
-                 "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-profile:v", "high",
-                 "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p", str(silent)],
-                stdin=subprocess.PIPE)
+            browser.close()  # each worker opens its own browser
             frames = round(total * fps)
             total = frames / fps
-            for n in range(frames):
-                ffmpeg.stdin.write(frame(n / fps, full=True))
-                if n % (fps * 5) == 0:
-                    print(f"Frame {n}/{frames}", flush=True)
-            ffmpeg.stdin.close()
-            if ffmpeg.wait():
-                sys.exit("FFmpeg failed while encoding frames")
-            browser.close()
+            render_frames(html, libs, assets, allowed, spec, frames, fps, duration, silent, draft)
 
     report = [f"duration={total:.2f}s"]
     report += [f"voice[{i}] {v['start']:.2f}-{v['end']:.2f}s words={len(v['words'])}" for i, v in enumerate(timings)]
