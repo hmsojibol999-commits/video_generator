@@ -36,8 +36,8 @@ jobs:
       - name: Install FFmpeg, fonts, browser and voice
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-core
-          pip install "playwright>=1.48" numpy "edge-tts>=7.2"
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-color-emoji fonts-inter fonts-montserrat fonts-open-sans fonts-lato fonts-roboto fonts-quicksand fonts-comfortaa fonts-bebas-neue fonts-lobster fonts-space-grotesk fonts-sora fonts-manrope fonts-ibm-plex fonts-jetbrains-mono
+          pip install "playwright>=1.48" numpy pillow "edge-tts>=7.2"
           playwright install --with-deps chromium
           npm install --prefix "$RUNNER_TEMP/libs" --no-audit --no-fund gsap@3
 
