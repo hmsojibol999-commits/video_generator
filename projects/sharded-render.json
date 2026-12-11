@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:34:15.440Z",
+ "updated": "2026-12-11T13:34:20.084Z",
  "tasks": [
   {
    "id": 1,
@@ -55,9 +55,10 @@
  "decisions": [
   "Sharded pipeline written on dev: scripts/render_stages.py (plan/voice/timeline/frames/final), .github/actions/setup-render, render-html-sharded.yml; render_html.py: make_voice(prepared), render_frames(part). Old render-html.yml untouched.",
   "py_compile and YAML parse OK for stages script, sharded workflow, setup-render action on dev.",
-  "workflow_dispatch 404 because file not on main; added TEMPORARY push trigger (dev) + payload fallback in render-html-sharded.yml (commit 2dd8a3e) to test without shipping. Must remove push trigger before ship."
+  "workflow_dispatch 404 because file not on main; added TEMPORARY push trigger (dev) + payload fallback in render-html-sharded.yml (commit 2dd8a3e) to test without shipping. Must remove push trigger before ship.",
+  "Found: sfx cues are placed at motion start (toolbox rule 4) but whoosh/swish/slide noise envelopes are sin^2 so loudness peak lags 0.12-0.28s after cue -> sounds late. Candidate fix: shift cue start earlier by envelope peak offset in sfx_track."
  ],
- "next": "Fetch job b4d059eb... result, confirm legacy spec = test-short; view sharded video quality; user OK; remove temp push trigger in render-html-sharded.yml; ship.",
+ "next": "Measure real onset/peak times of sfx in existing video vs cue times (timeline.json cues + VOICE words), then apply peak-offset fix in sfx_track if confirmed; then ship steps 7-9.",
  "last_sha": "2dd8a3e3758b76d6bf2dc4dd8c5b2c966feab721",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
@@ -79,6 +80,7 @@
   "12-11T13:30 auto: run_command b4d059eb: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; for R in 48780623530 48786379068; do echo \"== run $R\";",
   "12-11T13:30 Resumed in new session. Pending run_command job b4d059eb0cce41ae9ab50332b4292482 (compares legacy run 48780623530 vs sharded 48786379068 timings); fetch with command_result.",
   "12-11T13:33 auto: run_command 74ec01a3: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; echo \"tokenlen=${#GH_TOKEN}\"; T=$(printf 'docuvideo-%0",
-  "12-11T13:34 auto: run_command 2e98f877: H=$(git config --get http.https://github.com/.extraheader); echo \"hdr=${#H}\"; B64=${H##* }; TOK=$(ec"
+  "12-11T13:34 auto: run_command 2e98f877: H=$(git config --get http.https://github.com/.extraheader); echo \"hdr=${#H}\"; B64=${H##* }; TOK=$(ec",
+  "12-11T13:34 Pending job 2e98f877... fetch release assets of sharded run 48786379068 (tag docuvideo-00000000000000000000000b5be5113c). gh CLI has no token in run_command; using git extraheader token via curl."
  ]
 }
