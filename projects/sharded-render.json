@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:40:18.021Z",
+ "updated": "2026-12-11T13:40:21.489Z",
  "tasks": [
   {
    "id": 1,
@@ -57,10 +57,11 @@
   "py_compile and YAML parse OK for stages script, sharded workflow, setup-render action on dev.",
   "workflow_dispatch 404 because file not on main; added TEMPORARY push trigger (dev) + payload fallback in render-html-sharded.yml (commit 2dd8a3e) to test without shipping. Must remove push trigger before ship.",
   "Found: sfx cues are placed at motion start (toolbox rule 4) but whoosh/swish/slide noise envelopes are sin^2 so loudness peak lags 0.12-0.28s after cue -> sounds late. Candidate fix: shift cue start earlier by envelope peak offset in sfx_track.",
-  "Fixed sync by moving noise envelope peak earlier (whoosh 0.11s, swish/slide ~0.05s, highlight 0.06s) instead of shifting cues; patched scripts/render_html.py via run_command job 435d1400."
+  "Fixed sync by moving noise envelope peak earlier (whoosh 0.11s, swish/slide ~0.05s, highlight 0.06s) instead of shifting cues; patched scripts/render_html.py via run_command job 435d1400.",
+  "Sfx envelope fix committed on dev (f28837a). Removing stray __pycache__ pyc via job d1e303b6."
  ],
- "next": "Verify job 435d1400 committed to dev; add sync report in render_stages final; remove temp push trigger; test; ship.",
- "last_sha": "2dd8a3e3758b76d6bf2dc4dd8c5b2c966feab721",
+ "next": "Confirm job d1e303b6; add sync report to render_stages final; remove temp push trigger in render-html-sharded.yml; test-short run; ship; worker.ts + HTML_RENDER.md.",
+ "last_sha": "f28837a17103f5aaa3ec81f45a5cd9dd9084c797",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
   "12-11T12:46 auto: run_command c9afe505: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" >/dev/null 2>&1; python -m py_compile ",
@@ -87,6 +88,7 @@
   "12-11T13:35 Pending job c3d19a90b1ee46358c7536b4969572bc (effect peak table). run_command has no GH token: cannot download release video; measure inside pipeline.",
   "12-11T13:39 auto: run_command 435d1400: python3 - <<'EOF'",
   "12-11T13:39 Pending job 435d1400649741e19164ee4cb2b02c5b (sfx envelope patch)",
-  "12-11T13:40 auto: run_command d1e303b6: git rm -q --cached scripts/__pycache__/render_html.cpython-312.pyc; rm -rf scripts/__pycache__; grep"
+  "12-11T13:40 auto: run_command d1e303b6: git rm -q --cached scripts/__pycache__/render_html.cpython-312.pyc; rm -rf scripts/__pycache__; grep",
+  "12-11T13:40 Pending job d1e303b6c4f147699cfc44278259728f (pyc cleanup)"
  ]
 }
