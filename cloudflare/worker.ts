@@ -7,6 +7,7 @@ import { ImageStore, IMAGE_ID_RE } from "./images.js";
 import { TOOLBOX_DOC } from "./toolbox-doc.js";
 import { registerRepoTools } from "./repo-tools.js";
 import { registerDevTools } from "./dev-tools.js";
+import { registerAccountTools } from "./account-tools.js";
 import { registerProjectTools, autoLog, INSTRUCTIONS } from "./project-tools.js";
 
 export { ImageStore };
@@ -332,6 +333,7 @@ function buildServer(env: Env, origin: string): McpServer {
   registerRepoTools(server, env, (text) => autoLog(env, text));
   registerDevTools(server, env);
   registerProjectTools(server, env);
+  registerAccountTools(server, env);
 
   return server;
 }
