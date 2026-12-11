@@ -189,6 +189,9 @@ def sfx_track(cues, seconds, path):
         mix[i:i + len(seg)] += seg * min(1.0, max(0.0, volume))
         used += 1
     if used:
+        peak = float(np.max(np.abs(mix)))
+        if peak > 0.9:  # stacked effects must not hard-clip before the mix chain
+            mix = mix * (0.9 / peak)
         write_wav(path, mix)
     return used
 
