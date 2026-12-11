@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:29:48.798Z",
+ "updated": "2026-12-11T09:29:58.649Z",
  "tasks": [
   {
    "id": 1,
@@ -59,7 +59,7 @@
   {
    "id": 11,
    "title": "Re-make 'Stop Saying Very' with new engine; user approves",
-   "status": "todo"
+   "status": "doing"
   }
  ],
  "decisions": [
@@ -74,8 +74,8 @@
   "removeProject deletes projects/<slug>.json (+_active if same) on status done (a9d3925). Don't set status done on this project until user approves video; deleting loses state.",
   "py_compile OK; shipped dev->main 30437f8."
  ],
- "next": "Task 11: render Stop Saying Very full video (ref dev, repo: payload), user watches and approves",
- "last_sha": "a9d3925c85f8c98dfb293878aa1b21281b9200c5",
+ "next": "User messages -> check_render job d1f5e0a7c3b94e2f8a6d4c1b9e7f3a01; if done give video link; user approves, then set status done. If too slow, split render in parallel.",
+ "last_sha": "4fe2e4ea7bbb224001b9f69ca7a4fcdf13e25ed8",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
@@ -94,6 +94,7 @@
   "12-11T09:26 auto: commit a9d3925 to dev: project_checkpoint: delete state file when status becomes done",
   "12-11T09:28 auto: run_command 86639d37: python -m py_compile scripts/render_html.py scripts/voice_chatterbox.py && cd scripts && pip -q inst",
   "12-11T09:28 check PASS (typecheck/build/test) on dev a9d3925; py_compile job 86639d375f1f484993f5e92bc5edef4b pending (fetch with command_result)",
-  "12-11T09:29 auto: commit 4fe2e4e to dev: Stop Saying Very spec: final render (no preview), rate 0"
+  "12-11T09:29 auto: commit 4fe2e4e to dev: Stop Saying Very spec: final render (no preview), rate 0",
+  "12-11T09:29 Full render 'Stop Saying Very' started on dev (spec 4fe2e4e, job d1f5e0a7c3b94e2f8a6d4c1b9e7f3a01); main shipped 30437f8"
  ]
 }
