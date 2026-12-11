@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:18:42.071Z",
+ "updated": "2026-12-11T13:20:07.598Z",
  "tasks": [
   {
    "id": 1,
@@ -57,7 +57,7 @@
   "py_compile and YAML parse OK for stages script, sharded workflow, setup-render action on dev.",
   "workflow_dispatch 404 because file not on main; added TEMPORARY push trigger (dev) + payload fallback in render-html-sharded.yml (commit 2dd8a3e) to test without shipping. Must remove push trigger before ship."
  ],
- "next": "Poll actions run 48786379068 until done; then check release docuvideo-<hex of run id> report for timing vs legacy.",
+ "next": "Check legacy run 48780623530 release report is same spec/duration; view sharded video quality; then user OK, remove temp push trigger, ship.",
  "last_sha": "2dd8a3e3758b76d6bf2dc4dd8c5b2c966feab721",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
@@ -72,6 +72,7 @@
   "12-11T13:05 auto: run_command f674d8dd: git ls-remote --tags origin 2>&1 | grep -i docuvideo | tail -5; echo ---; printf 'expected: docuvide",
   "12-11T13:07 auto: run_command 186b60f5: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; for i in $(seq 1 40); do s=$(gh run view 48786379068 -",
   "12-11T13:17 auto: run_command 8acbd65d: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; R=48786379068; gh release view docuvideo-0000000000000",
-  "12-11T13:18 auto: run_command 2691500e: B=https://api.github.com/repos/hmsojibol999-commits/video_generator"
+  "12-11T13:18 auto: run_command 2691500e: B=https://api.github.com/repos/hmsojibol999-commits/video_generator",
+  "12-11T13:20 Run 48786379068 success: 16m43s, 22.63s video. Frames jobs 3.4/9/11 min. Legacy 48780623530=19m40s (spec not verified same)."
  ]
 }
