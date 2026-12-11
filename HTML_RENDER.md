@@ -10,6 +10,8 @@ Claude directs; GitHub Actions renders. `make_video` is unchanged.
 | `check_render` | Status; shows the preview picture or the MP4 link |
 
 Engine: `scripts/render_html.py`, `scripts/toolbox.js`, GSAP 3 (installed by the workflow).
+
+Workflows: final renders (`preview` not set) run `render-html-sharded.yml` (plan -> voice shards -> timeline -> frame shards -> join and mix -> release; stages in `scripts/render_stages.py`, shared setup in `.github/actions/setup-render`). Previews and any sharded dispatch failure use the legacy single-runner `render-html.yml`. Quality settings are the same in both.
 Example: `examples/lesson-jug.html` + `examples/lesson-jug.json`.
 
 ## Update steps
