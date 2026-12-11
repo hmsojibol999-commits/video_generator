@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:29:42.939Z",
+ "updated": "2026-12-11T11:29:53.235Z",
  "tasks": [
   {
    "id": 1,
@@ -77,10 +77,11 @@
   "User: quality/fps/sound good, but some lines have EXTRA words, some MISSING. Render took 1.5h. Plan: transcribe release video, diff vs spec, fix.",
   "Voice fix 240097a on dev: GOOD_SCORE 0.98, TAKES 5, trim spoken extras at edges via matched_heard, digits->words. NOT yet validated on a render.",
   "User: many element animations (boxes sliding in etc.) had no sound. Fixed in user-stop-saying-very.html (2cbcce4) + toolbox rule 4 (b348541). Voice fix 240097a.",
-  "Transcript confirms: extra babble at line edges ('with the how are Sue', 'The race they urged', 'He was not'), 'Furies' mispronounced. Cause = lax check (fixed in 240097a)."
+  "Transcript confirms: extra babble at line edges ('with the how are Sue', 'The race they urged', 'He was not'), 'Furies' mispronounced. Cause = lax check (fixed in 240097a).",
+  "Unit test OK: extras at edges detected+trimmed (score 0.75/0.72 -> retry), 4->four works. User wants ~18s test render. Job 47f7b1ee48f143d7b99bb55e267ee205 creates examples/html/test-short.{html,spec.json} on dev."
  ],
- "next": "Read unit test job 5b8f5f261c384e478ea913fcb987ed90; if ok start re-render from dev (spec user-stop-saying-very.spec.json), then user checks. Then voice cache + parallel frames.",
- "last_sha": "b348541d1ac632e3a0e61db75248418698a89666",
+ "next": "When commit job done: gh_run_workflow render-html.yml ref dev payload repo:examples/html/test-short.spec.json (new 32-hex job_id). User tests; then voice cache + parallel frames.",
+ "last_sha": "5407acdbe74f3cb2b124539cc13ca72baf81bdc5",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
