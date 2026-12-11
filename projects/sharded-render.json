@@ -1,0 +1,59 @@
+{
+ "slug": "sharded-render",
+ "name": "sharded-render",
+ "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
+ "status": "active",
+ "created": "2026-12-11T12:43:20.057Z",
+ "updated": "2026-12-11T12:43:20.057Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Read worker dispatch (render_html tool, findRun), ci.yml, run-name rules",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Refactor render_html.py: make_voice(prepared), chunk_plan/render_frames part+concat helpers",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "New scripts/render_stages.py: plan, voice, timeline, frames, final stages",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Composite action setup-render + render-html-sharded.yml",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "py_compile + unit checks + check on dev",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Test sharded render on dev with test-short spec; compare time and report",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Ship dev to main (ship tool) after user-visible success",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "worker.ts: dispatch sharded workflow for non-preview, legacy for preview; update docs HTML_RENDER.md",
+   "status": "todo"
+  },
+  {
+   "id": 9,
+   "title": "Final test on main, checkpoint",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Read worker dispatch (render_html tool, findRun), ci.yml, run-name rules",
+ "last_sha": "c9a451a092a1f7e4091c71093bf46babf0ebdd42",
+ "log": []
+}
