@@ -218,6 +218,29 @@ def stage_frames(k, count):
                      OUT / "silent.mp4", tl["draft"], part=(k, count))
 
 
+def sync_report(cues):
+    """Which sound starts when, and how long after its start the loudest part lands (lag vs the motion start)."""
+    import numpy as np
+    lags, lines = {}, []
+    for cue in sorted(cues, key=lambda c: float(c.get("at", 0)))[:300]:
+        name = str(cue.get("name"))
+        if name not in lags:
+            sound = rh.effect(name)
+            if sound is None:
+                lags[name] = None
+                continue
+            win = max(1, int(0.02 * rh.SR))
+            env = np.convolve(np.abs(sound), np.ones(win) / win, mode="same")
+            lags[name] = float(np.argmax(env)) / rh.SR
+        if lags[name] is not None and len(lines) < 40:
+            at = float(cue["at"])
+            lines.append(f"sfx {name:<9} start {at:6.2f}s  loudest {at + lags[name]:6.2f}s  lag {lags[name]:.2f}s")
+    if not lines:
+        return ""
+    worst = max(l for l in lags.values() if l is not None)
+    return "\n--- sound sync ---\n" + "\n".join(lines) + f"\nworst lag {worst:.2f}s (under 0.15s is in step)"
+
+
 def stage_final():
     spec = load()
     tl, html = read_timeline()
@@ -246,6 +269,7 @@ def stage_final():
     rh.mux(silent, OUT / "video.mp4", total, clips, music, spec["music_volume"], effects)
     print(f"Done: out/video.mp4 ({total:.2f}s)", flush=True)
     report = "\n".join(tl["report"])[:3000]
+    report += sync_report(tl["cues"])
     summary = rh.audio_report(OUT / "video.mp4")
     (OUT / "report.txt").write_text(report + ("\n" + summary if summary else ""), encoding="utf-8")
     if summary:
