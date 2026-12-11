@@ -51,7 +51,7 @@ export const HtmlSpecShape = {
     name: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}$/, "plain file name only"),
     url: httpsUrl,
     cutout: z.boolean().optional().describe('true: make a plain white background transparent; the name must end in .png'),
-  })).max(20).default([]).describe('Files the HTML loads as "assets/<name>"'),
+  })).max(40).default([]).describe('Files the HTML loads as "assets/<name>"'),
 };
 
 export const HtmlSpecSchema = z.object(HtmlSpecShape);
