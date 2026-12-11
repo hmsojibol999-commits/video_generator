@@ -7,3 +7,4 @@ output/
 .wrangler/
 .dev.vars
 cloudflare-env.d.ts
+__pycache__/
