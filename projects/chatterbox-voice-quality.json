@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:25:12.299Z",
+ "updated": "2026-12-11T11:25:34.256Z",
  "tasks": [
   {
    "id": 1,
@@ -103,6 +103,7 @@
   "12-11T11:19 auto: run_command 586c9987: pip -q install faster-whisper >/dev/null 2>&1; curl -sL -o v.mp4 https://github.com/hmsojibol999-com",
   "12-11T11:20 auto: run_command 1ad39ec5: pip -q install faster-whisper >/dev/null 2>&1; curl -sL -o v.mp4 https://github.com/hmsojibol999-com",
   "12-11T11:20 auto: commit 240097a to dev: Voice: strict take check (0.98, 5 takes), cut spoken extras at edges, digits to ",
-  "12-11T11:25 auto: run_command 5991cd12: sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip -q install faster-whisper >/dev/null 2>&1; c"
+  "12-11T11:25 auto: run_command 5991cd12: sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip -q install faster-whisper >/dev/null 2>&1; c",
+  "12-11T11:25 auto: commit 2cbcce4 to dev: Stop Saying Very: sound for every element entrance, strike, highlight, meter, sc"
  ]
 }
