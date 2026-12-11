@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:40:05.373Z",
+ "updated": "2026-12-11T07:40:55.068Z",
  "tasks": [
   {
    "id": 1,
@@ -73,6 +73,7 @@
   "12-11T07:36 Cut-out verified (corner alpha 0, center 255). Fonts: all OK except fonts-poppins (MISSING, not in workflow line).",
   "12-11T07:36 auto: commit 736e6f1 to dev: list_toolbox: document icons, cut-out pictures and the font pack",
   "12-11T07:37 typecheck/build/test PASS on dev 736e6f1",
-  "12-11T07:40 auto: commit 332a793 to dev: MCP instructions: checkpoint-every-step and out-of-limit recovery rules for all "
+  "12-11T07:40 auto: commit 332a793 to dev: MCP instructions: checkpoint-every-step and out-of-limit recovery rules for all ",
+  "12-11T07:40 auto: commit 7eff100 to dev: Previews: larger contact-sheet frames and a motion strip (motion.jpg, motion_at)"
  ]
 }
