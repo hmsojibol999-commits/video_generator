@@ -14,12 +14,12 @@ export interface RepoEnv {
 
 const API = "https://api.github.com";
 const API_VERSION = "2022-11-28";
-const EXEC_WORKFLOW = "claude-exec.yml";
+export const EXEC_WORKFLOW = "claude-exec.yml";
 const JOB_ID_RE = /^[a-f0-9]{32}$/;
 const MAX_OUT = 60_000;
 
-const ok = (text: string) => ({ content: [{ type: "text" as const, text: cut(text) }] });
-const fail = (error: unknown) => ({
+export const ok = (text: string) => ({ content: [{ type: "text" as const, text: cut(text) }] });
+export const fail = (error: unknown) => ({
   isError: true,
   content: [{ type: "text" as const, text: (error instanceof Error ? error.message : String(error)).slice(0, 800) }],
 });
@@ -27,7 +27,7 @@ function cut(text: string, max = MAX_OUT): string {
   return text.length > max ? `${text.slice(0, max)}\n…[cut ${text.length - max} chars]` : text;
 }
 
-function seg(path: string): string {
+export function seg(path: string): string {
   return path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
 }
 
@@ -40,7 +40,7 @@ function headers(env: RepoEnv, accept = "application/vnd.github+json"): Record<s
   };
 }
 
-async function gh(env: RepoEnv, endpoint: string, init: RequestInit = {}, accept?: string): Promise<Response> {
+export async function gh(env: RepoEnv, endpoint: string, init: RequestInit = {}, accept?: string): Promise<Response> {
   const response = await fetch(`${API}/repos/${encodeURIComponent(env.GH_OWNER)}/${encodeURIComponent(env.GH_REPO)}${endpoint}`, {
     ...init,
     headers: { ...headers(env, accept), ...(init.body ? { "Content-Type": "application/json" } : {}) },
@@ -54,23 +54,23 @@ async function gh(env: RepoEnv, endpoint: string, init: RequestInit = {}, accept
   return response;
 }
 
-async function ghJson<T>(env: RepoEnv, endpoint: string, init: RequestInit = {}): Promise<T> {
+export async function ghJson<T>(env: RepoEnv, endpoint: string, init: RequestInit = {}): Promise<T> {
   const text = await (await gh(env, endpoint, init)).text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-async function rawFile(env: RepoEnv, path: string, ref: string): Promise<string> {
+export async function rawFile(env: RepoEnv, path: string, ref: string): Promise<string> {
   return (await gh(env, `/contents/${seg(path)}?ref=${encodeURIComponent(ref)}`, {}, "application/vnd.github.raw")).text();
 }
 
-const defRef = (env: RepoEnv, ref?: string) => ref || env.GH_REF || "main";
+export const defRef = (env: RepoEnv, ref?: string) => ref || env.GH_REF || "main";
 
-async function headSha(env: RepoEnv, branch: string): Promise<string> {
+export async function headSha(env: RepoEnv, branch: string): Promise<string> {
   const ref = await ghJson<{ object: { sha: string } }>(env, `/git/ref/heads/${seg(branch)}`);
   return ref.object.sha;
 }
 
-async function resolveSha(env: RepoEnv, ref: string): Promise<string> {
+export async function resolveSha(env: RepoEnv, ref: string): Promise<string> {
   return (await ghJson<{ sha: string }>(env, `/commits/${encodeURIComponent(ref)}`)).sha;
 }
 
@@ -175,7 +175,7 @@ function patchSummary(files: Array<{ filename: string; status: string; additions
 
 type Run = { id: number; name?: string; display_title?: string; status: string; conclusion: string | null; html_url: string; created_at: string; head_branch?: string };
 
-async function findExecRun(env: RepoEnv, jobId: string): Promise<Run | null> {
+export async function findExecRun(env: RepoEnv, jobId: string): Promise<Run | null> {
   const data = await ghJson<{ workflow_runs?: Run[] }>(env, `/actions/workflows/${EXEC_WORKFLOW}/runs?event=workflow_dispatch&per_page=50`);
   return data.workflow_runs?.find((r) => r.display_title === `Claude exec ${jobId}`) ?? null;
 }
@@ -202,7 +202,7 @@ async function jobLogs(env: RepoEnv, runId: number, lines: number): Promise<stri
   return out.join("\n");
 }
 
-export function registerRepoTools(server: McpServer, env: RepoEnv): void {
+export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (text: string) => Promise<void>): void {
   const where = `${env.GH_OWNER}/${env.GH_REPO}`;
 
   server.registerTool("repo_tree", {
@@ -374,6 +374,7 @@ export function registerRepoTools(server: McpServer, env: RepoEnv): void {
       } catch (error) {
         throw new Error(`Branch ${b} moved while committing; nothing changed. Retry. (${error instanceof Error ? error.message : error})`);
       }
+      await onEvent?.(`commit ${commit.sha.slice(0, 7)} to ${b}: ${message.slice(0, 80)}`);
       return ok(`Committed ${commit.sha.slice(0, 7)} to ${b}\n${report.join("\n")}`);
     } catch (e) { return fail(e); }
   });
@@ -482,6 +483,7 @@ export function registerRepoTools(server: McpServer, env: RepoEnv): void {
           },
         }),
       });
+      await onEvent?.(`run_command ${jobId.slice(0, 8)}: ${command.split("\n")[0].slice(0, 100)}`);
       return ok(JSON.stringify({ job_id: jobId, status: "queued" }));
     } catch (e) { return fail(e); }
   });
