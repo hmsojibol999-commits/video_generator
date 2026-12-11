@@ -4,7 +4,7 @@
  "goal": "Speed up render without quality loss (voice cache, parallel frames, checkpoint/resume, draft mode) and add free-form picture support: no templates, no fixed rules; AI decides picture style/background/layout creatively each time; picture-mode video only when user asks, text-only otherwise. Remove restrictive rules from toolbox (e.g. white bg only, one picture per idea, sfx contradiction rule 5). User speaks Bangla; reply in Bangla, save tokens. Do not wait for renders; test render after fixes. Keep chatterbox-voice-quality project state (test render job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 pending).",
  "status": "active",
  "created": "2026-12-11T11:46:36.051Z",
- "updated": "2026-12-11T11:49:35.798Z",
+ "updated": "2026-12-11T11:49:39.595Z",
  "tasks": [
   {
    "id": 1,
@@ -61,6 +61,7 @@
  "log": [
   "12-11T11:47 auto: commit 6514457 to dev: Voice cache: reuse finished lines by hash of text, role, rate and settings; load",
   "12-11T11:48 auto: commit cd9986d to dev: Render: frames in parallel chunks with retry, per-chunk x264 encode and lossless",
-  "12-11T11:48 auto: commit b341b1b to dev: Toolbox: pictures are free and follow the user's request, remove restrictive pic"
+  "12-11T11:48 auto: commit b341b1b to dev: Toolbox: pictures are free and follow the user's request, remove restrictive pic",
+  "12-11T11:49 auto: run_command 8b5e6c7d: python -m py_compile scripts/render_html.py scripts/voice_chatterbox.py && echo COMPILE_OK && python"
  ]
 }
