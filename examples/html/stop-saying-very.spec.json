@@ -6,6 +6,7 @@
   "voice": "en-US-AriaNeural",
   "music": "default",
   "preview": true,
+  "preview_times": [3.8, 8.1, 11.3, 14.3, 22.9, 26.3, 29.3, 36.5, 41.6],
   "voiceover": [
     { "text": "Stop saying very. Here are four stronger words.", "pause": 0.6 },
     { "text": "Instead of very tired, say exhausted.", "pause": 0.6 },
