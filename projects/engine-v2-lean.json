@@ -4,7 +4,7 @@
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
  "status": "active",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:16:34.659Z",
+ "updated": "2026-12-11T16:17:21.355Z",
  "tasks": [
   {
    "id": 1,
@@ -24,12 +24,12 @@
   {
    "id": 4,
    "title": "Let render_html accept html_path (render from repo file) so HTML is not resent",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 5,
    "title": "Add engine/blocks.js optional block library (title, caption, lower-third, slide, chart, quote, transition, outro) + docs in toolbox-doc",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 6,
@@ -49,9 +49,10 @@
  ],
  "decisions": [
   "Audit: worker.ts has render_html/check_render/make_image; repo_* (repo-tools.ts) duplicates gh_* (account-tools.ts); repo_commit already has edits support (applyEdits) -> reuse for patch_html.",
-  "Commit 3f5b7cd on dev: wait_render (worker.ts) + render_html html_path/ref/edits. Not yet typechecked. patch_html = existing repo_commit edits (no new tool needed) + render_html edits in-memory. No merge to main."
+  "Commit 3f5b7cd on dev: wait_render (worker.ts) + render_html html_path/ref/edits. Not yet typechecked. patch_html = existing repo_commit edits (no new tool needed) + render_html edits in-memory. No merge to main.",
+  "typecheck PASS on dev after 3f5b7cd (wait_render, html_path)."
  ],
- "next": "Task 4 renders from html_path is done in 3f5b7cd; run check on dev to verify types, then task 5 engine/blocks.js + toolbox-doc.",
+ "next": "Read cloudflare/toolbox-doc.ts + scripts/toolbox.js outline; add optional blocks to scripts/toolbox.js (title, lowerThird, caption, quote, chart bar, slide) + doc lines. Keep custom HTML allowed.",
  "last_sha": "3f5b7cd375a973dcf6bc84dfccb4eec29a89166c",
  "log": [
   "12-11T16:16 auto: commit 3f5b7cd to dev: engine-v2: wait_render tool, render_html html_path+edits (no HTML resend)",
