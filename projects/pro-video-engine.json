@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:48:00.368Z",
+ "updated": "2026-12-11T07:48:30.758Z",
  "tasks": [
   {
    "id": 1,
@@ -85,6 +85,7 @@
   "12-11T07:44 auto: commit a50be48 to dev: list_toolbox: per-topic design guidance, no copying examples",
   "12-11T07:47 auto: commit 26b0b55 to dev: Task 7: Stop Saying Very reel ported to seek(t) as quality reference (examples/h",
   "12-11T07:47 auto: run_command 68867c40: set -e",
-  "12-11T07:48 pending job 68867c407c4142bc8ea5a6bfcd34ad66"
+  "12-11T07:48 pending job 68867c407c4142bc8ea5a6bfcd34ad66",
+  "12-11T07:48 auto: commit 5ce596a to dev: Branch-only test hook: render a spec stored under examples/ (repo: payload)"
  ]
 }
