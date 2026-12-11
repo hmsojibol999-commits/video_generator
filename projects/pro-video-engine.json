@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:29:07.173Z",
+ "updated": "2026-12-11T07:36:34.686Z",
  "tasks": [
   {
    "id": 1,
@@ -24,7 +24,7 @@
   {
    "id": 4,
    "title": "Pictures: transparent-background cut-outs, icon set, font pack (Bangla included)",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 5,
@@ -49,10 +49,11 @@
  ],
  "decisions": [
   "Runner test (synthetic voice+music+sfx): all-stems mix -18.4 LUFS, TP -1.4 dBTP; voice-only -17.1; no clipping. Found raw sfx peak +0.7 dBFS (hard clip before limiter), fixed by peak-normalizing sfx track.",
-  "Added to FX: scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish (grain+vignette), ease spring/expo/smooth. Documented in toolbox-doc.ts. Not yet render-tested in a real browser frame."
+  "Added to FX: scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish (grain+vignette), ease spring/expo/smooth. Documented in toolbox-doc.ts. Not yet render-tested in a real browser frame.",
+  "Workflow install line already excludes fonts-poppins; only bad name was in my ad-hoc batch. Font pack in workflow is valid. Lobster installs as 'Lobster Two'."
  ],
- "next": "Task 4: transparent-background cut-out pictures, icon set, font pack (Bangla). Inspect make_image and how fonts are loaded in render_html.py first.",
- "last_sha": "47013f51e5c0771871e6268982fb2415c440b296",
+ "next": "Task 4 remainder: add icon names (FX.icon), cutout usage and font list (incl. Bangla: Noto Sans Bengali) to list_toolbox doc (toolbox-doc.ts / worker.ts), then check (typecheck+build+test), checkpoint task 4 done. Then tasks 5-8.",
+ "last_sha": "6b54cc2ca4560bafe492497a182f2311f6027e9e",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
@@ -67,6 +68,7 @@
   "12-11T07:25 auto: run_command 4804741c: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji fonts-",
   "12-11T07:27 auto: run_command b06f56a3: cd $GITHUB_WORKSPACE 2>/dev/null || true; grep -n -i \"cutout\\|font\\|icon\" scripts/render_html.py | h",
   "12-11T07:28 auto: run_command 49f2aa99: pip install -q pillow numpy 2>&1 | tail -1; grep -n \"^import\\|^from\" scripts/render_html.py | head -",
-  "12-11T07:29 auto: run_command 48b36438: pip install -q pillow numpy 2>&1 | tail -0; cd scripts && python - <<'EOF'"
+  "12-11T07:29 auto: run_command 48b36438: pip install -q pillow numpy 2>&1 | tail -0; cd scripts && python - <<'EOF'",
+  "12-11T07:36 Cut-out verified (corner alpha 0, center 255). Fonts: all OK except fonts-poppins (MISSING, not in workflow line)."
  ]
 }
