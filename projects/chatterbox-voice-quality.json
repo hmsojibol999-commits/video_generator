@@ -1,0 +1,69 @@
+{
+ "slug": "chatterbox-voice-quality",
+ "name": "chatterbox-voice-quality",
+ "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
+ "status": "active",
+ "created": "2026-12-11T09:00:15.422Z",
+ "updated": "2026-12-11T09:00:15.422Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "scripts/voice_chatterbox.py: Chatterbox Multilingual, language en (user heard and liked it), pinned version, one fixed default voice, split long text into sentences",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Auto emotion presets by line role (exaggeration/cfg/pause): hook .7/.3, teach .6/.35, example .55/.4, tip+recap .45/.5, cta .65/.35. Engine infers role; optional override; user never tunes",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "faster-whisper: verify each clip says the script (retry if not) and produce word timings in existing VOICE[i].words format",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Wire into render_html.py, cloudflare/htmlspec.ts, render-html.yml (CPU torch, model cache, timeout). edge-tts fallback, stated in report; non-English stays edge-tts",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Short sample render on dev (gh_run_workflow ref dev, payload repo:<spec>), measure time, user listens and approves",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Sharp and smooth: 60fps default, 2x supersampling, lossless frames, better x264 settings; split render into parallel parts if too slow",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "SFX and mix: distinct sound for slide, strike, highlight, pop, reveal; cues on word timings; duck under voice",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "toolbox-doc.ts design rules: show only spoken text; drive every animation from VOICE word timings",
+   "status": "todo"
+  },
+  {
+   "id": 9,
+   "title": "cloudflare/project-tools.ts: when a project status becomes done, delete its state file so only unfinished work is kept",
+   "status": "todo"
+  },
+  {
+   "id": 10,
+   "title": "check passes, ship dev to main, tell user to refresh connector if tool schema changed",
+   "status": "todo"
+  },
+  {
+   "id": 11,
+   "title": "Re-make 'Stop Saying Very' with new engine; user approves",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "scripts/voice_chatterbox.py: Chatterbox Multilingual, language en (user heard and liked it), pinned version, one fixed default voice, split long text into sentences",
+ "last_sha": "71e4b19625a35662cd8651324439ab3dff0e588d",
+ "log": []
+}
