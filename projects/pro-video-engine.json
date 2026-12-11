@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:52:49.516Z",
+ "updated": "2026-12-11T07:52:58.471Z",
  "tasks": [
   {
    "id": 1,
@@ -55,10 +55,11 @@
   "Task 5 coded on dev 7eff100: bigger contact sheet (tiered sizes), new motion.jpg strip (8 frames, 0.2s apart, motion_at), worker returns both images, workflow uploads motion.jpg. typecheck/build/test PASS, py_compile OK. Added generic checkpoint+recovery rules to MCP INSTRUCTIONS (332a793).",
   "Task 5 verified on runner: motion.jpg 1372x1212, preview.jpg 1524x1074; release step attaches both previews, only video.mp4 for final. Task 6: DESIGN guidance added to toolbox-doc.ts (a50be48), check PASS.",
   "Task 7 file committed: examples/html/stop-saying-very.html (26b0b55), not yet render-verified. NOTE: deployed worker/render_html tool runs main (old toolbox), so verify via workflow dispatch with ref dev, not the render_html tool.",
-  "Added branch-only 'repo:' payload hook in render_html.py (ignored on main/master) + examples/html/stop-saying-very.spec.json, so dev renders can be tested via gh_run_workflow ref dev with payload 'repo:examples/html/stop-saying-very.spec.json' (5ce596a)."
+  "Added branch-only 'repo:' payload hook in render_html.py (ignored on main/master) + examples/html/stop-saying-very.spec.json, so dev renders can be tested via gh_run_workflow ref dev with payload 'repo:examples/html/stop-saying-very.spec.json' (5ce596a).",
+  "Dev render of Stop Saying Very works end to end (voice+timings+FX+icons+fonts+strike/mark all render). First preview was mid-animation; re-rendering with end-of-scene preview_times."
  ],
- "next": "Fetch check_render job 5a1c0de0000000000000000000000071 (dev preview render of Stop Saying Very, run 48739391299). Fix any layout/FX problems seen in the contact sheet, mark task 7 done, then task 8 ship to main (check, CI pass, ship).",
- "last_sha": "5ce596aefeb722c635d79718877707f479b9ca7c",
+ "next": "check_render job 5a1c0de0000000000000000000000073 (end-of-scene frames). Fix layout issues only if seen, then mark task 7 done and do task 8 (check, CI on dev head, ship). Poll with check wait_seconds as a delay: render takes ~5 min.",
+ "last_sha": "382bdf20cc9ba8c11565f7502356571bb37bd885",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
@@ -90,6 +91,7 @@
   "12-11T07:48 auto: commit 5ce596a to dev: Branch-only test hook: render a spec stored under examples/ (repo: payload)",
   "12-11T07:48 pending render job 5a1c0de0000000000000000000000071",
   "12-11T07:50 auto: commit a8021e3 to dev: Fix test hook: no Path import needed",
-  "12-11T07:52 auto: commit 382bdf2 to dev: Example spec: preview at the end of each scene"
+  "12-11T07:52 auto: commit 382bdf2 to dev: Example spec: preview at the end of each scene",
+  "12-11T07:52 pending render 5a1c0de0000000000000000000000073"
  ]
 }
