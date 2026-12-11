@@ -5,6 +5,7 @@ import { validateSpec } from "../src/spec.js";
 import { HTML_VOICES, HtmlSpecShape, packHtmlSpec } from "./htmlspec.js";
 import { ImageStore, IMAGE_ID_RE } from "./images.js";
 import { TOOLBOX_DOC } from "./toolbox-doc.js";
+import { agentPrompt } from "./agent-prompt.js";
 import { registerRepoTools, rawFile, applyEdits } from "./repo-tools.js";
 import { registerDevTools } from "./dev-tools.js";
 import { registerAccountTools } from "./account-tools.js";
@@ -261,6 +262,19 @@ function buildServer(env: Env, origin: string): McpServer {
     description: "How to write HTML for render_html: voice timings, motion helpers, sound effects, images. Read once before writing a video.",
     inputSchema: {},
   }, async () => ({ content: [{ type: "text" as const, text: TOOLBOX_DOC }] }));
+
+  server.registerTool("get_html_prompt", {
+    description: "Returns a ready prompt. Give it to any AI agent (ChatGPT, Gemini, another Claude); it will write the HTML page for render_html and show it in one code block with a Copy button (no download).",
+    inputSchema: { topic: z.string().max(4000).optional(), language: z.string().max(40).optional() },
+  }, async ({ topic, language }) => textResult(agentPrompt(topic, language)));
+
+  server.registerPrompt("html_video", {
+    title: "Write HTML for a DocuVideo video",
+    description: "Rules and toolbox for any AI agent to write the render_html page. Output is one copyable code block.",
+    argsSchema: { topic: z.string().optional(), language: z.string().optional() },
+  }, ({ topic, language }) => ({
+    messages: [{ role: "user" as const, content: { type: "text" as const, text: agentPrompt(topic, language) } }],
+  }));
 
   server.registerTool("make_image", {
     description:
