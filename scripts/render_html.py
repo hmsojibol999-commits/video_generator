@@ -36,12 +36,12 @@ def load_spec():
         rel = payload[5:].strip()
         if not rel.startswith("examples/") or ".." in rel:
             sys.exit("repo: payload must be a path under examples/")
-        spec = json.loads(Path(rel).read_text(encoding="utf-8"))
+        spec = json.loads(open(rel, encoding="utf-8").read())
         if spec.get("html_file"):
             html_rel = spec.pop("html_file")
             if not html_rel.startswith("examples/") or ".." in html_rel:
                 sys.exit("html_file must be a path under examples/")
-            spec["html"] = Path(html_rel).read_text(encoding="utf-8")
+            spec["html"] = open(html_rel, encoding="utf-8").read()
         for key, value in {"fps": 30, "music": "default", "music_volume": 0.35, "sfx": [], "assets": [],
                            "preview_times": [], "preview": False, "rate": 0, "voice": "en-US-AriaNeural"}.items():
             spec.setdefault(key, value)
