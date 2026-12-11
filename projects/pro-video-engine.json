@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:17:55.970Z",
+ "updated": "2026-12-11T07:19:11.642Z",
  "tasks": [
   {
    "id": 1,
@@ -19,7 +19,7 @@
   {
    "id": 3,
    "title": "Toolbox: scenes helper, split-text reveal, SVG draw, counter, wipes, spring ease, glow/grain/vignette",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 4,
@@ -48,10 +48,11 @@
   }
  ],
  "decisions": [
-  "Runner test (synthetic voice+music+sfx): all-stems mix -18.4 LUFS, TP -1.4 dBTP; voice-only -17.1; no clipping. Found raw sfx peak +0.7 dBFS (hard clip before limiter), fixed by peak-normalizing sfx track."
+  "Runner test (synthetic voice+music+sfx): all-stems mix -18.4 LUFS, TP -1.4 dBTP; voice-only -17.1; no clipping. Found raw sfx peak +0.7 dBFS (hard clip before limiter), fixed by peak-normalizing sfx track.",
+  "Added to FX: scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish (grain+vignette), ease spring/expo/smooth. Documented in toolbox-doc.ts. Not yet render-tested in a real browser frame."
  ],
- "next": "Task 3: toolbox helpers (scenes, split-text reveal, SVG draw, counter, wipes, spring ease, glow/grain/vignette) in toolbox.js",
- "last_sha": "c2ca7c5536a8260b0df0fe44efb24d791c8308a1",
+ "next": "Task 4: transparent-background cut-out pictures, icon set, font pack (Bangla). Inspect make_image and how fonts are loaded in render_html.py first.",
+ "last_sha": "47013f51e5c0771871e6268982fb2415c440b296",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
