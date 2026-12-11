@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:19:42.614Z",
+ "updated": "2026-12-11T11:19:49.385Z",
  "tasks": [
   {
    "id": 1,
@@ -73,9 +73,10 @@
   "Added sfx slide/strike/highlight/reveal (render_html.py effect + htmlspec SFX_NAMES); ducking already in mux. Toolbox doc rules added (commit 068cc94).",
   "removeProject deletes projects/<slug>.json (+_active if same) on status done (a9d3925). Don't set status done on this project until user approves video; deleting loses state.",
   "py_compile OK; shipped dev->main 30437f8.",
-  "Full render done: 83s, chatterbox, 1538s voice gen. Auto-check: short sentences l0/l2/l8 heard 72-84%. Awaiting user approval."
+  "Full render done: 83s, chatterbox, 1538s voice gen. Auto-check: short sentences l0/l2/l8 heard 72-84%. Awaiting user approval.",
+  "User: quality/fps/sound good, but some lines have EXTRA words, some MISSING. Render took 1.5h. Plan: transcribe release video, diff vs spec, fix."
  ],
- "next": "User reviews video. If short-sentence clarity bad: raise cfg_weight/regen those lines. If approved: set status done (deletes state).",
+ "next": "Fetch command_result 586c9987031a4004856545793bb70b75 (whisper transcript), diff vs spec, fix voice_chatterbox.py",
  "last_sha": "4fe2e4ea7bbb224001b9f69ca7a4fcdf13e25ed8",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
