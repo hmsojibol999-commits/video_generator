@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:25:55.500Z",
+ "updated": "2026-12-11T09:26:03.822Z",
  "tasks": [
   {
    "id": 1,
@@ -83,6 +83,7 @@
   "12-11T09:20 Measuring sample audio onsets: run_command job 430f067bd7bf42d89848935f33bd94d3.",
   "12-11T09:22 Handoff: no jobs pending. Sample video release docuvideo-c4a77e12b0f94d3e9a1c5e8d2f6b0a02. All work on dev (latest 20199e6); nothing shipped to main.",
   "12-11T09:25 auto: commit 7171dab to dev: Voice: pace ~135wpm, 0.7s sentence gaps, stronger emotion, real clip end timing",
-  "12-11T09:25 auto: commit e492c6b to dev: Render: 60fps default, 2x supersampling, lossless PNG frames, x264 slow crf15, 3"
+  "12-11T09:25 auto: commit e492c6b to dev: Render: 60fps default, 2x supersampling, lossless PNG frames, x264 slow crf15, 3",
+  "12-11T09:26 auto: commit 26d3417 to dev: Fix preview frame write line"
  ]
 }
