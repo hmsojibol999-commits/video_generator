@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:26:59.374Z",
+ "updated": "2026-12-11T09:27:04.099Z",
  "tasks": [
   {
    "id": 1,
@@ -49,7 +49,7 @@
   {
    "id": 9,
    "title": "cloudflare/project-tools.ts: when a project status becomes done, delete its state file so only unfinished work is kept",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 10,
@@ -70,10 +70,11 @@
   "User feedback on sample: voice too fast, sync loose, fps low. Wants ALL remaining tasks finished first, then he tests a full render himself (no more samples).",
   "Pace via PACE=0.84 atempo always; gap 0.7s; stronger presets; real clip end for wav (commit 7171dab)",
   "fps 60 default (htmlspec.ts + render_html.py), device_scale_factor 2 + lanczos downscale, PNG frames, x264 slow crf15, timeout 340min. Parallel split deferred: only if full render too slow. Commit 26d3417.",
-  "Added sfx slide/strike/highlight/reveal (render_html.py effect + htmlspec SFX_NAMES); ducking already in mux. Toolbox doc rules added (commit 068cc94)."
+  "Added sfx slide/strike/highlight/reveal (render_html.py effect + htmlspec SFX_NAMES); ducking already in mux. Toolbox doc rules added (commit 068cc94).",
+  "removeProject deletes projects/<slug>.json (+_active if same) on status done (a9d3925). Don't set status done on this project until user approves video; deleting loses state."
  ],
- "next": "Task 9: project-tools.ts delete state file when status becomes done",
- "last_sha": "068cc9432b4b65efd52e63770fd5a65103e4da93",
+ "next": "Task 10: run check on dev, verify Python syntax, ship to main",
+ "last_sha": "a9d3925c85f8c98dfb293878aa1b21281b9200c5",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
