@@ -16,19 +16,12 @@ on:
         description: gzip + base64 render_html request (do not include secrets)
         required: true
         type: string
-  # TEMPORARY dev test trigger (removed before shipping to main): renders examples/html/test-short.spec.json.
-  push:
-    branches: [dev]
-    paths:
-      - .github/workflows/render-html-sharded.yml
-      - .github/actions/setup-render/action.yml
-      - scripts/render_stages.py
 
 permissions:
   contents: read
 
 env:
-  HTML_PAYLOAD_VALUE: ${{ inputs.payload || 'repo:examples/html/test-short.spec.json' }}
+  HTML_PAYLOAD_VALUE: ${{ inputs.payload }}
 
 jobs:
   plan:
