@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:15:18.182Z",
+ "updated": "2026-12-11T14:17:17.754Z",
  "tasks": [
   {
    "id": 1,
@@ -70,7 +70,6 @@
  "next": "wait deploy, run final render_html test (non-preview) via make tool, confirm sharded workflow run on main, checkpoint task 9",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": [
-  "12-11T12:48 auto: run_command 55e2fa48: sudo apt-get -qq update >/dev/null 2>&1; sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip -q ",
   "12-11T12:50 auto: run_command a74ac3cf: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" 2>&1 | tail -2; python -m py_compile s",
   "12-11T12:52 auto: run_command 36040591: sleep 120; echo waited",
   "12-11T12:52 Run 48786379068 (sharded, dev, test-short) started 12:51; Plan ok, Voice 0 running.",
@@ -109,6 +108,7 @@
   "12-11T14:07 auto: run_command 4a253d9c: python3 - <<'EOF'",
   "12-11T14:07 Timing/sync report not readable: gh/curl have no token in run_command; run 48794883240 all jobs success. Pending job 4a253d9c edits .github/workflows/render-html-sharded.yml",
   "12-11T14:12 auto: run_command 7994b348: grep -n \"render-html\\|preview\\|workflow\" cloudflare/worker.ts | head -60; echo ----; grep -n -i \"ren",
-  "12-11T14:12 auto: commit 70c2dc5 to dev: Worker: dispatch sharded render workflow for final renders, legacy for preview/f"
+  "12-11T14:12 auto: commit 70c2dc5 to dev: Worker: dispatch sharded render workflow for final renders, legacy for preview/f",
+  "12-11T14:17 Final test render job 6fc7f41575114b3ca61a087382ed8326 on main (GH run 48800569610) pending; poll check_render"
  ]
 }
