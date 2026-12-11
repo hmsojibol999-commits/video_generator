@@ -15,6 +15,7 @@ export function agentPrompt(topic?: string, language?: string): string {
     "3. One short line after the blocks: tell the user to copy both blocks and give them to their Claude (render_html, or save the HTML in the repo and use html_path).",
     "4. The page has no internet: no CDN, no remote fonts or images. Use the installed fonts and the helpers below. Images only via assets (user supplies urls).",
     "5. Never hard-code seconds for anything tied to speech; time everything from VOICE words. Be creative: every video gets its own look.",
+    "6. MOTION MODE: if the user wants motion graphics or any animation without narration, follow the MOTION MODE section of the guide below (voiceover [] in the json block, fixed DURATION, CONFIG block). Otherwise nothing changes.",
     "",
     "TOOLBOX AND DESIGN GUIDE:",
     TOOLBOX_DOC,
