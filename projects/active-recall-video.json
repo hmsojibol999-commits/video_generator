@@ -4,7 +4,7 @@
  "goal": "English documentary-style 1920x1080 motion graphics video (~70s) from user's script \"You Understand English, But Why Can't You Speak It?\" (Active Recall). Fully English. First half (hook+problem) no images, pure motion graphics; second half (solution+ending) with AI images (make_image) only where explanation needs them, presented creatively (cutouts sliding in, framed cards, etc). Professional. User speaks Bangla; reply in Bangla, short.",
  "status": "active",
  "created": "2026-12-11T14:30:16.469Z",
- "updated": "2026-12-11T14:42:59.886Z",
+ "updated": "2026-12-11T14:45:31.362Z",
  "tasks": [
   {
    "id": 1,
@@ -41,6 +41,7 @@
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": [
   "12-11T14:39 Preview job_id d11a77ad82534cc68ff01035c1cf0c89 pending; HTML is in my last render_html call (not committed)",
-  "12-11T14:42 Preview job d11a77ad82534cc68ff01035c1cf0c89 unchecked. HTML NOT committed; may need rewrite."
+  "12-11T14:42 Preview job d11a77ad82534cc68ff01035c1cf0c89 unchecked. HTML NOT committed; may need rewrite.",
+  "12-11T14:45 auto: run_command b4b1f451: for id in 822f2fba 8d772a61 963b753c 6ad071c7; do for ext in jpg png; do echo \"$id.$ext $(curl -s -o"
  ]
 }
