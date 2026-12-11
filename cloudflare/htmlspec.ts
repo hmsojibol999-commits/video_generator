@@ -12,7 +12,7 @@ export const PAYLOAD_MAX_CHARS = 60_000;
 const httpsUrl = z.string().max(1000).regex(/^https:\/\/\S+$/, "must be an https:// URL");
 const even = (n: number) => n % 2 === 0;
 
-export const SFX_NAMES = ["whoosh", "swish", "pop", "click", "tick", "ding", "correct", "wrong", "riser"] as const;
+export const SFX_NAMES = ["whoosh", "swish", "pop", "click", "tick", "ding", "correct", "wrong", "riser", "slide", "strike", "highlight", "reveal"] as const;
 const rate = z.number().int().min(-50).max(50);
 
 export const HtmlSpecShape = {

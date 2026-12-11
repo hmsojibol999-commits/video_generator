@@ -26,7 +26,8 @@ FX.line(i) VOICE[i] with safe default    FX.rand(n) repeatable random
 FX.icon(name,{size,color,stroke,fill}) returns inline SVG line icon: el.innerHTML = FX.icon('check',{size:90,color:'#06d6a0'}). Animate it with FX.draw on its path or FX.show.
   names: check x plus minus arrow-right arrow-left arrow-up arrow-down star heart bulb clock book play sparkles target trophy flag bell mic speaker eye question warning sun cloud globe chat pencil flame bolt circle-check circle-x home user
 FX.sfx(at,name,volume) call once at load (not inside seek).
-  names: whoosh swish pop click tick ding correct wrong riser
+  names: whoosh swish pop click tick ding correct wrong riser slide strike highlight reveal
+  Match the sound to the motion, at the word's start in VOICE: slide = element glides in, strike = FX.strike, highlight = FX.mark, pop = icon or word pops, reveal = answer or new idea appears, whoosh = scene change. Voice is ducked-under automatically.
 
 GSAP: build one paused timeline at load, then in seek call tl.seek(t, false).
 Do not use CSS animations, setTimeout or requestAnimationFrame.
@@ -36,6 +37,9 @@ Transparent picture: ask make_image for the subject on a plain white background,
 Draw all text in HTML, never inside AI images.
 Layout: fill the viewport. Vertical video: width 1080, height 1920. Bangla font: "Noto Sans Bengali".
 Installed fonts (use exact names in font-family, add a fallback): Inter, Montserrat, Roboto, Open Sans, Lato, Quicksand, Comfortaa, Bebas Neue, Lobster Two, Space Grotesk, Sora, Manrope, IBM Plex Sans, IBM Plex Serif, JetBrains Mono, Noto Sans, Noto Sans Bengali, Noto Color Emoji (emoji). Poppins is NOT installed. Pick fonts to match the topic; do not use one font for every video.
+RULES (hard): 1. Show ONLY text that is spoken. No extra labels, titles, footers, hints or decoration text; every visible word must be in the voice line at that moment (karaoke captions count).
+2. Every animation, sound and highlight starts from a VOICE word time (VOICE[i].words[k].start), never from a guessed number. Do not use fixed seconds for anything tied to speech.
+3. The video is rendered at 60 fps with 2x supersampling: use thin lines and small details freely, but keep motion smooth (pure functions of t, no jumps).
 DESIGN (read before writing the page). Every video gets its own look; never reuse the palette, fonts or layout of an earlier video or of any example here.
 1. Brief first, in 4 lines: topic mood; 3-4 colors with roles (background, text, accent, warning); one heading font and one body font from the installed list; a layout motif (card, split, full-bleed, list, timeline) and a motion character (snappy, calm, playful, serious).
 2. Style follows the topic. Grammar or rules: calm, paper or grid background, mark/strike/underline to teach. Vocabulary or slang: bold saturated colors, pop and zoom, big words. Pronunciation: dark background, mic/speaker icons, large phonetic text. Common mistakes: red/green contrast, strike then correct, split before/after. Stories: warm tones, soft aurora or bokeh, slower reveal. Exams and business: navy or neutral, counters, clean lines. Kids: bright, rounded fonts (Quicksand, Comfortaa), icons and cut-out pictures.
