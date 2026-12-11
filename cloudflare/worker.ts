@@ -5,6 +5,7 @@ import { validateSpec } from "../src/spec.js";
 import { HTML_VOICES, HtmlSpecShape, packHtmlSpec } from "./htmlspec.js";
 import { ImageStore, IMAGE_ID_RE } from "./images.js";
 import { TOOLBOX_DOC } from "./toolbox-doc.js";
+import { registerRepoTools } from "./repo-tools.js";
 
 export { ImageStore };
 
@@ -170,7 +171,7 @@ async function readAsset(env: Env, apiUrl: string): Promise<Uint8Array> {
 }
 
 function buildServer(env: Env, origin: string): McpServer {
-  const server = new McpServer({ name: "docuvideo-remote", version: "1.3.0" });
+  const server = new McpServer({ name: "docuvideo-remote", version: "1.4.0" });
 
   server.registerTool("make_video", {
     description:
@@ -325,6 +326,8 @@ function buildServer(env: Env, origin: string): McpServer {
     voices: ["af_heart", "af_bella", "af_nicole", "am_michael", "am_fenrir", "bf_emma", "bm_george"],
     html_voices: HTML_VOICES,
   }));
+
+  registerRepoTools(server, env);
 
   return server;
 }

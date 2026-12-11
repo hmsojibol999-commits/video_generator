@@ -41,3 +41,15 @@ The patch source was reviewed against the current GitHub files and official Pixa
 6. Render a 2-scene, 10–20 second test.
 7. Confirm GitHub Actions succeeds and the Release contains `video.mp4` and `credits.txt`.
 8. Verify narration, captions, footage and attribution in the downloaded MP4/credits file.
+
+## Repository tools (MCP 1.4.0)
+
+`cloudflare/repo-tools.ts` adds GitHub tools to the Worker, registered from `buildServer()` in `cloudflare/worker.ts`:
+
+- `repo_tree`, `repo_read` (line ranges, up to 10 files), `repo_search` (whole repo via one tarball download)
+- `repo_commit` (many files in one commit: full content, find/replace edits, base64, delete, rename; nothing is committed if an edit does not match)
+- `repo_git` (branches, create/delete branch, log, show, diff, restore, merge)
+- `run_command` + `command_result` (bash on a GitHub runner via `.github/workflows/claude-exec.yml`; optional commit of resulting changes; output is a temporary pre-release `exec-<job_id>` that is deleted after it is read)
+- `actions` (recent runs, failed-job error lines and log tail, re-run, cancel)
+
+Required `GH_TOKEN` permissions on this repository: Contents read/write, Actions read/write, Workflows read/write (only needed to edit files in `.github/workflows`).
