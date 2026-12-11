@@ -4,7 +4,7 @@
  "goal": "Speed up render without quality loss (voice cache, parallel frames, checkpoint/resume, draft mode) and add free-form picture support: no templates, no fixed rules; AI decides picture style/background/layout creatively each time; picture-mode video only when user asks, text-only otherwise. Remove restrictive rules from toolbox (e.g. white bg only, one picture per idea, sfx contradiction rule 5). User speaks Bangla; reply in Bangla, save tokens. Do not wait for renders; test render after fixes. Keep chatterbox-voice-quality project state (test render job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 pending).",
  "status": "active",
  "created": "2026-12-11T11:46:36.051Z",
- "updated": "2026-12-11T12:15:18.937Z",
+ "updated": "2026-12-11T12:35:23.243Z",
  "tasks": [
   {
    "id": 1,
@@ -57,9 +57,10 @@
   "Toolbox b341b1b: pictures free, follow user request; rule5 sfx conflict fixed; assets max 40. No new FX picture helper needed (FX.show/camera/wipe work on img). make_image stays square (Workers AI). check PASS on dev.",
   "Unit test OK: voice cache hit path loads no model (CACHE_OK); py_compile OK. Test render dispatched on dev with new parallel+cache code: job 3f8a1c5d9e2b4a7086d1c4e5f7a92b30 (test-short spec). Older test job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 still running at that time.",
   "c9a451a dev: retake only on trimmed_score (edge extras cut), TAKES 3, voice time log, cache v2. Unit test OK. No workflow running; old test 7c2e done (voice 369s), new 3f8a cancelled.",
-  "Done on dev: voice cache 6514457, parallel chunks+retry+draft cd9986d, toolbox pictures free b341b1b, retake rule c9a451a. Nothing shipped to main yet (main=30437f8)."
+  "Done on dev: voice cache 6514457, parallel chunks+retry+draft cd9986d, toolbox pictures free b341b1b, retake rule c9a451a. Nothing shipped to main yet (main=30437f8).",
+  "Test a47d2e90 done: voice 288s (generate 246s, listen 20s, 8 takes/8 sentences, no retakes). Generation on CPU (~31s/sentence) is the bottleneck, not checking. Awaiting user listening verdict before ship."
  ],
- "next": "check_render a47d2e90c1b84f35b6e8d03f9c5a1e72: read report (voice time split, chunks). If voice+video OK, ship dev->main, then picture-mode short test. Keep quality (2x, crf15, 60fps) unchanged.",
+ "next": "User listens to video (link in release docuvideo-a47d2e90...). If words OK: ship dev->main. Next speed step: GPU for Chatterbox (needs paid runner/service, user decides) or accept cache. Add chunk/frame timing to report.",
  "last_sha": "c9a451a092a1f7e4091c71093bf46babf0ebdd42",
  "log": [
   "12-11T11:47 auto: commit 6514457 to dev: Voice cache: reuse finished lines by hash of text, role, rate and settings; load",
