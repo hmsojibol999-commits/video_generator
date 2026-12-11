@@ -1,5 +1,5 @@
 name: DocuVideo HTML Render (sharded)
-run-name: DocuVideo render ${{ inputs.job_id }}
+run-name: DocuVideo render ${{ inputs.job_id || github.run_id }}
 
 # Same inputs and result as render-html.yml, but the slow parts run on many runners at once:
 # plan -> voice shards -> timeline -> frame shards -> final (join + audio) -> publish.
@@ -16,9 +16,19 @@ on:
         description: gzip + base64 render_html request (do not include secrets)
         required: true
         type: string
+  # TEMPORARY dev test trigger (removed before shipping to main): renders examples/html/test-short.spec.json.
+  push:
+    branches: [dev]
+    paths:
+      - .github/workflows/render-html-sharded.yml
+      - .github/actions/setup-render/action.yml
+      - scripts/render_stages.py
 
 permissions:
   contents: read
+
+env:
+  HTML_PAYLOAD_VALUE: ${{ inputs.payload || 'repo:examples/html/test-short.spec.json' }}
 
 jobs:
   plan:
@@ -38,7 +48,7 @@ jobs:
       - name: Split the voice lines
         id: plan
         env:
-          HTML_PAYLOAD: ${{ inputs.payload }}
+          HTML_PAYLOAD: ${{ env.HTML_PAYLOAD_VALUE }}
         run: python scripts/render_stages.py plan
       - uses: actions/upload-artifact@v7
         with:
@@ -74,7 +84,7 @@ jobs:
           restore-keys: voice-lines-
       - name: Speak this shard's lines
         env:
-          HTML_PAYLOAD: ${{ inputs.payload }}
+          HTML_PAYLOAD: ${{ env.HTML_PAYLOAD_VALUE }}
         run: python scripts/render_stages.py voice ${{ matrix.shard }}
       - uses: actions/upload-artifact@v7
         with:
@@ -109,7 +119,7 @@ jobs:
       - name: Join voice, measure the page
         id: timeline
         env:
-          HTML_PAYLOAD: ${{ inputs.payload }}
+          HTML_PAYLOAD: ${{ env.HTML_PAYLOAD_VALUE }}
         run: python scripts/render_stages.py timeline
       - uses: actions/upload-artifact@v7
         with:
@@ -143,7 +153,7 @@ jobs:
           path: out
       - name: Render this shard's chunks
         env:
-          HTML_PAYLOAD: ${{ inputs.payload }}
+          HTML_PAYLOAD: ${{ env.HTML_PAYLOAD_VALUE }}
         run: python scripts/render_stages.py frames ${{ matrix.shard }} ${{ strategy.job-total }}
       - uses: actions/upload-artifact@v7
         with:
@@ -172,7 +182,7 @@ jobs:
           path: out/chunks
       - name: Join chunks, mix voice, effects and music
         env:
-          HTML_PAYLOAD: ${{ inputs.payload }}
+          HTML_PAYLOAD: ${{ env.HTML_PAYLOAD_VALUE }}
         run: python scripts/render_stages.py final
       - uses: actions/upload-artifact@v7
         with:
@@ -201,6 +211,7 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           set -euo pipefail
+          if [ -z "$JOB_ID" ]; then JOB_ID=$(printf '%032x' "$GITHUB_RUN_ID"); fi
           [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || { echo "Invalid job ID"; exit 1; }
           gh release create "docuvideo-${JOB_ID}" video.mp4 \
             --title "DocuVideo render ${JOB_ID}" \
