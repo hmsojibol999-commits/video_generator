@@ -148,16 +148,21 @@ def chatterbox_voice(lines, voice, rate):
     return {i: (job[3], w) for i, job, w in zip(picked, jobs, words)}
 
 
-def make_voice(lines, voice, rate, engine="chatterbox"):
+def make_voice(lines, voice, rate, engine="chatterbox", prepared=None):
     """Return clips [(path, start, tempo)], timings for the page and the time the last line ends.
 
     A line without "start" begins "pause" seconds after the previous one. Lines never overlap.
     """
     clips, timings, end = [], [], 0.0
-    ready = chatterbox_voice(lines, voice, rate) if engine == "chatterbox" else {}
+    if prepared is not None:  # sharded run: every line was already spoken, {i: (path, words, kind)}
+        ready = {i: (pathlib.Path(p), w) for i, (p, w, kind) in prepared.items() if kind == "cb"}
+    else:
+        ready = chatterbox_voice(lines, voice, rate) if engine == "chatterbox" else {}
     for i, line in enumerate(lines):
         if i in ready:
             path, words = ready[i]
+        elif prepared is not None:
+            path, words = pathlib.Path(prepared[i][0]), prepared[i][1]
         else:
             path = OUT / f"voice{i:03d}.mp3"
             line_rate = line.get("rate")
@@ -494,7 +499,7 @@ def _chunk_worker(job):
     return str(path)
 
 
-def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, silent, draft):
+def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, silent, draft, part=None):
     """Split the video into 10 s chunks, render them in parallel browsers (a failed chunk is retried) and
     join them without re-encoding. Chunks already on disk from the same render are reused."""
     cpus = os.cpu_count() or 2
@@ -512,6 +517,8 @@ def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, 
     chunks = []
     for idx, first in enumerate(range(0, frames, size)):
         chunks.append((idx, folder / f"{tag}_{idx:04d}.mp4", first, min(frames, first + size)))
+    if part is not None:  # sharded run: this runner renders chunk i when i % shards == shard, then stops
+        chunks = [c for c in chunks if c[0] % part[1] == part[0]]
     pending = [c for c in chunks if not c[1].exists()]
     print(f"Frames: {frames} in {len(chunks)} chunks, {len(chunks) - len(pending)} reused, {workers} workers", flush=True)
     libs_str = {k: str(v) for k, v in libs.items()}
@@ -535,6 +542,8 @@ def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, 
         pending = failed
     if pending:
         sys.exit(f"Chunks failed after 3 tries: {[c[0] + 1 for c in pending]}")
+    if part is not None:
+        return
     listing = folder / "list.txt"
     listing.write_text("".join(f"file '{c[1].resolve()}'\n" for c in chunks), encoding="utf-8")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
