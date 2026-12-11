@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:44:18.220Z",
+ "updated": "2026-12-11T07:45:16.122Z",
  "tasks": [
   {
    "id": 1,
@@ -29,12 +29,12 @@
   {
    "id": 5,
    "title": "Previews: larger frames and motion strip",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 6,
    "title": "Design guidance in list_toolbox: per-topic style, no copying examples",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 7,
@@ -52,10 +52,11 @@
   "Added to FX: scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish (grain+vignette), ease spring/expo/smooth. Documented in toolbox-doc.ts. Not yet render-tested in a real browser frame.",
   "Workflow install line already excludes fonts-poppins; only bad name was in my ad-hoc batch. Font pack in workflow is valid. Lobster installs as 'Lobster Two'.",
   "Task 4 done: cut-out verified on runner (corner alpha 0, center 255); icons, cutout and font list documented in toolbox-doc.ts; font pack valid (no Poppins).",
-  "Task 5 coded on dev 7eff100: bigger contact sheet (tiered sizes), new motion.jpg strip (8 frames, 0.2s apart, motion_at), worker returns both images, workflow uploads motion.jpg. typecheck/build/test PASS, py_compile OK. Added generic checkpoint+recovery rules to MCP INSTRUCTIONS (332a793)."
+  "Task 5 coded on dev 7eff100: bigger contact sheet (tiered sizes), new motion.jpg strip (8 frames, 0.2s apart, motion_at), worker returns both images, workflow uploads motion.jpg. typecheck/build/test PASS, py_compile OK. Added generic checkpoint+recovery rules to MCP INSTRUCTIONS (332a793).",
+  "Task 5 verified on runner: motion.jpg 1372x1212, preview.jpg 1524x1074; release step attaches both previews, only video.mp4 for final. Task 6: DESIGN guidance added to toolbox-doc.ts (a50be48), check PASS."
  ],
- "next": "Fetch command_result 0e52379431e846318aef54e499562254 (ffmpeg tile test + release shell logic with/without motion.jpg). If OK mark task 5 done, then task 6 (design guidance in list_toolbox).",
- "last_sha": "7eff100464ef0009ea7f08c6394b291e9dd19b6b",
+ "next": "Task 7: find the 'Stop Saying Very' reel source (repo_search 'very' in repo, html/examples), port to seek(t) page using FX helpers + VOICE timing as quality reference, render preview:true to verify. Then task 8: ship to main after CI passes.",
+ "last_sha": "a50be489b1e04fc0d9144beeacf23c375de9a01a",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
   "12-11T07:14 auto: run_command 6388537e: sudo apt-get install -y ffmpeg >/dev/null 2>&1; pip install numpy >/dev/null 2>&1; mkdir -p out && c",
