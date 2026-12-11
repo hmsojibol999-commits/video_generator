@@ -30,7 +30,23 @@ MUSIC_BASE_VOLUME = 0.35
 
 
 def load_spec():
-    raw = base64.b64decode(os.environ["HTML_PAYLOAD"], validate=True)
+    payload = os.environ["HTML_PAYLOAD"]
+    if payload.startswith("repo:") and os.environ.get("GITHUB_REF_NAME") not in ("main", "master"):
+        # Test hook for branch runs only: render a spec file stored under examples/ in the repo.
+        rel = payload[5:].strip()
+        if not rel.startswith("examples/") or ".." in rel:
+            sys.exit("repo: payload must be a path under examples/")
+        spec = json.loads(Path(rel).read_text(encoding="utf-8"))
+        if spec.get("html_file"):
+            html_rel = spec.pop("html_file")
+            if not html_rel.startswith("examples/") or ".." in html_rel:
+                sys.exit("html_file must be a path under examples/")
+            spec["html"] = Path(html_rel).read_text(encoding="utf-8")
+        for key, value in {"fps": 30, "music": "default", "music_volume": 0.35, "sfx": [], "assets": [],
+                           "preview_times": [], "preview": False, "rate": 0, "voice": "en-US-AriaNeural"}.items():
+            spec.setdefault(key, value)
+        return spec
+    raw = base64.b64decode(payload, validate=True)
     inflater = zlib.decompressobj(31)  # gzip
     data = inflater.decompress(raw, 4_000_000)
     if inflater.unconsumed_tail or not inflater.eof:
