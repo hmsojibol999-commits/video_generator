@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:48:45.037Z",
+ "updated": "2026-12-11T07:50:15.684Z",
  "tasks": [
   {
    "id": 1,
@@ -88,6 +88,7 @@
   "12-11T07:47 auto: run_command 68867c40: set -e",
   "12-11T07:48 pending job 68867c407c4142bc8ea5a6bfcd34ad66",
   "12-11T07:48 auto: commit 5ce596a to dev: Branch-only test hook: render a spec stored under examples/ (repo: payload)",
-  "12-11T07:48 pending render job 5a1c0de0000000000000000000000071"
+  "12-11T07:48 pending render job 5a1c0de0000000000000000000000071",
+  "12-11T07:50 auto: commit a8021e3 to dev: Fix test hook: no Path import needed"
  ]
 }
