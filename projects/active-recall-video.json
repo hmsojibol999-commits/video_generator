@@ -1,0 +1,39 @@
+{
+ "slug": "active-recall-video",
+ "name": "active-recall-video",
+ "goal": "English documentary-style 1920x1080 motion graphics video (~70s) from user's script \"You Understand English, But Why Can't You Speak It?\" (Active Recall). Fully English. First half (hook+problem) no images, pure motion graphics; second half (solution+ending) with AI images (make_image) only where explanation needs them, presented creatively (cutouts sliding in, framed cards, etc). Professional. User speaks Bangla; reply in Bangla, short.",
+ "status": "active",
+ "created": "2026-12-11T14:30:16.469Z",
+ "updated": "2026-12-11T14:30:16.469Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Read toolbox contract",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Generate and check images for second half",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Write HTML + voiceover + sfx",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Preview render and fix issues",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Final render and deliver link",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Read toolbox contract",
+ "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
+ "log": []
+}
