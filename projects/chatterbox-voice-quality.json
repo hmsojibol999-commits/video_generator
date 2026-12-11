@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:11:12.716Z",
+ "updated": "2026-12-11T09:11:17.322Z",
  "tasks": [
   {
    "id": 1,
@@ -66,13 +66,14 @@
   "User chose Chatterbox (MIT), not Pocket TTS/Gemini; Bangla later. No separate voice audition needed. Prefers fork of resemble-ai/chatterbox in their GitHub (ask user to press Fork if tools can't); install pinned, don't paste its source into engine.",
   "Tasks 1-4 coded on dev b7b7cc6 (scripts/voice_chatterbox.py, render_html.py, htmlspec.ts, render-html.yml); typecheck/build/test PASS. Not yet verified on runner. Uses model's built-in voice."
  ],
- "next": "When user messages: check_render that job (or gh_runs). Confirm report says 'voice engine: chatterbox' (if FAILED, read logs and fix), then user listens.",
- "last_sha": "b7b7cc6e8bbf59c16fe7f62f48c00a1636edb4cd",
+ "next": "When user messages: check_render c4a77e12b0f94d3e9a1c5e8d2f6b0a02; report must say 'voice engine: chatterbox'; then user listens.",
+ "last_sha": "20199e6737cd2afd6be0d60ad15585e793e4066a",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
   "12-11T09:00 auto: commit 03e9594 to claude-state: Remove finished project record pro-video-engine (user request)",
   "12-11T09:02 auto: commit b7b7cc6 to dev: Chatterbox voice: auto emotion, take checking, word timings (edge-tts fallback)\n",
   "12-11T09:03 Sample render running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a01, spec examples/html/voice-sample.spec.json, ref dev.",
-  "12-11T09:11 auto: commit 20199e6 to dev: Voice check: decode audio with ffmpeg (newer PyAV breaks faster-whisper's file r"
+  "12-11T09:11 auto: commit 20199e6 to dev: Voice check: decode audio with ffmpeg (newer PyAV breaks faster-whisper's file r",
+  "12-11T09:11 Run ...a01 fell back to edge-tts (PyAV 'metadata_errors'); fixed by feeding numpy to whisper. Retry running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a02."
  ]
 }
