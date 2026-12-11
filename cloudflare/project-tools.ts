@@ -10,6 +10,10 @@ export const INSTRUCTIONS = [
   "DocuVideo MCP: video tools plus GitHub repo tools for the video_generator repo.",
   "Code work: at the start call project_resume (goal, done/todo, next step, recent commits, CI). For a new big task call project_start with a task list; after each finished step call project_checkpoint (done ids, decision, next).",
   "Work on branch dev, never directly on main. To save tokens use repo_outline and repo_search before repo_read, repo_commit edits for small changes, check for typecheck+build+test in one call, and ship to merge dev into main when CI passes.",
+  "Applies to EVERY project and repository (gh_create_repo, gh_* tools included), not only video_generator: when the user starts any multi-step job, first call project_start (goal + ordered tasks, one per verifiable step), and never begin editing before it exists.",
+  "Checkpoint rule: call project_checkpoint immediately after EACH finished task or verified step (done ids, one-line decision, next step), before starting the next. Do not batch checkpoints at the end; the agent may run out of tool calls at any time and unsaved work is lost to the next agent.",
+  "Recovery rule: if project_resume shows 'Changed since last checkpoint' or auto-log lines after the last checkpoint, the previous agent ran out before saving. Verify those changes first (check, or read the files), then checkpoint them as done or doing before new work. Never redo work that the commits already contain.",
+  "Stay lean: give a checkpoint note that names the exact files and the job_id of any run still pending, so the next agent can fetch it with command_result instead of repeating it.",
 ].join(" ");
 
 type Task = { id: number; title: string; status: "todo" | "doing" | "done" | "blocked"; note?: string };
