@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:26:40.257Z",
+ "updated": "2026-12-11T09:26:59.374Z",
  "tasks": [
   {
    "id": 1,
@@ -88,6 +88,7 @@
   "12-11T09:25 auto: commit e492c6b to dev: Render: 60fps default, 2x supersampling, lossless PNG frames, x264 slow crf15, 3",
   "12-11T09:26 auto: commit 26d3417 to dev: Fix preview frame write line",
   "12-11T09:26 auto: commit cda905f to dev: SFX: distinct slide, strike, highlight, reveal sounds (ducking already in mux)",
-  "12-11T09:26 auto: commit 068cc94 to dev: Toolbox doc: spoken-text-only and voice-word-timing rules; new sfx names"
+  "12-11T09:26 auto: commit 068cc94 to dev: Toolbox doc: spoken-text-only and voice-word-timing rules; new sfx names",
+  "12-11T09:26 auto: commit a9d3925 to dev: project_checkpoint: delete state file when status becomes done"
  ]
 }
