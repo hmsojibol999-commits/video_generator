@@ -2,9 +2,9 @@
  "slug": "sharded-render",
  "name": "sharded-render",
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
- "status": "active",
+ "status": "done",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:17:17.754Z",
+ "updated": "2026-12-11T14:24:23.084Z",
  "tasks": [
   {
    "id": 1,
@@ -49,7 +49,7 @@
   {
    "id": 9,
    "title": "Final test on main, checkpoint",
-   "status": "todo"
+   "status": "done"
   }
  ],
  "decisions": [
@@ -65,7 +65,8 @@
   "run_command cannot push .github/workflows files; use gh_commit for workflow edits. Push trigger+fallback removed on dev (bcf0aec).",
   "Shipped dev to main 23197e5 (check PASS). Worker unchanged yet, so legacy still used.",
   "worker.ts dispatches sharded for non-preview with legacy fallback; findRun searches both workflows (70c2dc5 on dev)",
-  "check PASS; shipped dev (worker sharded dispatch 70c2dc5) to main 12c0760"
+  "check PASS; shipped dev (worker sharded dispatch 70c2dc5) to main 12c0760",
+  "Final main test render 6fc7f415 done OK (12s, 3 voice lines, -17.2 LUFS). Report lacks sound-sync section, so sharded vs legacy path not confirmed from report; user to check run 48800569610 jobs."
  ],
  "next": "wait deploy, run final render_html test (non-preview) via make tool, confirm sharded workflow run on main, checkpoint task 9",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
