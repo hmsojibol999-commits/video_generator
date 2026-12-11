@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:36:34.686Z",
+ "updated": "2026-12-11T07:36:56.826Z",
  "tasks": [
   {
    "id": 1,
@@ -69,6 +69,7 @@
   "12-11T07:27 auto: run_command b06f56a3: cd $GITHUB_WORKSPACE 2>/dev/null || true; grep -n -i \"cutout\\|font\\|icon\" scripts/render_html.py | h",
   "12-11T07:28 auto: run_command 49f2aa99: pip install -q pillow numpy 2>&1 | tail -1; grep -n \"^import\\|^from\" scripts/render_html.py | head -",
   "12-11T07:29 auto: run_command 48b36438: pip install -q pillow numpy 2>&1 | tail -0; cd scripts && python - <<'EOF'",
-  "12-11T07:36 Cut-out verified (corner alpha 0, center 255). Fonts: all OK except fonts-poppins (MISSING, not in workflow line)."
+  "12-11T07:36 Cut-out verified (corner alpha 0, center 255). Fonts: all OK except fonts-poppins (MISSING, not in workflow line).",
+  "12-11T07:36 auto: commit 736e6f1 to dev: list_toolbox: document icons, cut-out pictures and the font pack"
  ]
 }
