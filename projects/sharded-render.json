@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:06:25.852Z",
+ "updated": "2026-12-11T14:06:47.873Z",
  "tasks": [
   {
    "id": 1,
@@ -101,6 +101,7 @@
   "12-11T14:03 auto: run_command 6f5577b8: gh run view 48794883240 --json jobs,createdAt,updatedAt --jq '{start:.createdAt,end:.updatedAt,jobs:",
   "12-11T14:03 Run 48794883240 succeeded all jobs. Pending job 6f5577b8 reads timings + release report.txt (docuvideo-...b5c66d4a8) vs legacy 48780623530",
   "12-11T14:06 auto: run_command 2c816146: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-$(git config --get-regexp 'http.*extraheader' | sed 's/",
-  "12-11T14:06 Pending job 2c816146 (gh with GH_TOKEN fallback) reads timings+report.txt"
+  "12-11T14:06 Pending job 2c816146 (gh with GH_TOKEN fallback) reads timings+report.txt",
+  "12-11T14:06 auto: run_command 153caf5f: H=$(git config --get-all http.https://github.com/.extraheader | head -1 | sed 's/.*basic //'); T=$(p"
  ]
 }
