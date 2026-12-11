@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:43:40.986Z",
+ "updated": "2026-12-11T13:52:58.494Z",
  "tasks": [
   {
    "id": 1,
@@ -60,9 +60,10 @@
   "Fixed sync by moving noise envelope peak earlier (whoosh 0.11s, swish/slide ~0.05s, highlight 0.06s) instead of shifting cues; patched scripts/render_html.py via run_command job 435d1400.",
   "Sfx envelope fix committed on dev (f28837a). Removing stray __pycache__ pyc via job d1e303b6.",
   "Added sync_report() to render_stages.py final (report.txt); pyc cleanup done (c864761). Push to dev touching render_stages.py triggers the sharded test run.",
-  "run_command pushes don't trigger workflows (GITHUB_TOKEN rule); used gh_commit 7dcc8e7 (comment-only on setup-render action.yml) to trigger the dev test render. Sync report commit eb3c70d done."
+  "run_command pushes don't trigger workflows (GITHUB_TOKEN rule); used gh_commit 7dcc8e7 (comment-only on setup-render action.yml) to trigger the dev test render. Sync report commit eb3c70d done.",
+  "Sfx fix f28837a, pyc cleanup c864761, sync_report eb3c70d, trigger 7dcc8e7 on dev. Test render run 48794883240 in progress (Frames 0-2 running)."
  ],
- "next": "Find the new render run on dev (gh_runs), read report.txt sound-sync section; then remove temp push trigger, check, ship, worker.ts + HTML_RENDER.md.",
+ "next": "1) Read run 48794883240 report.txt sound-sync (worst lag <0.15s) + time vs legacy run 48780623530. 2) Remove temp push trigger (gh_commit). 3) check, ship. 4) worker.ts + HTML_RENDER.md. 5) Final test on main.",
  "last_sha": "7dcc8e753c84549034c6c5aa6fc041bd4968839f",
  "log": [
   "12-11T12:46 auto: commit 5d31755 to dev: Sharded render: stages script, composite setup action, sharded workflow; make_vo",
@@ -94,6 +95,7 @@
   "12-11T13:40 Pending job d1e303b6c4f147699cfc44278259728f (pyc cleanup)",
   "12-11T13:42 auto: run_command 70d85f42: python3 - <<'EOF'",
   "12-11T13:42 Pending job 70d85f4297b940bd934f5d7263a8a2dd",
-  "12-11T13:43 Test run triggered by 7dcc8e7; no pending job id"
+  "12-11T13:43 Test run triggered by 7dcc8e7; no pending job id",
+  "12-11T13:52 Pending run 48794883240. run_command pushes don't trigger workflows; use gh_commit. Reply in Bangla."
  ]
 }
