@@ -4,7 +4,7 @@
  "goal": "Lock main against direct tool writes (work on dev, ship only with passing CI), remove duplicate/stale files, update docs, add Worker tests, add an English vocabulary video template.",
  "status": "active",
  "created": "2026-12-11T04:50:50.221Z",
- "updated": "2026-12-11T04:51:17.219Z",
+ "updated": "2026-12-11T04:51:54.241Z",
  "tasks": [
   {
    "id": 1,
@@ -41,6 +41,7 @@
  "next": "Lock main in repo/dev tools and exec workflow",
  "last_sha": "5fc60d9e41d364a30ff4cf5c5b9f4d2f9f9d1b36",
  "log": [
-  "12-11T04:51 auto: run_command 460fcc8b: for f in Captions.tsx Overlays.tsx Root.tsx Scene.tsx types.ts index.ts; do cmp \"$f\" \"src/remotion/$"
+  "12-11T04:51 auto: run_command 460fcc8b: for f in Captions.tsx Overlays.tsx Root.tsx Scene.tsx types.ts index.ts; do cmp \"$f\" \"src/remotion/$",
+  "12-11T04:51 auto: commit 3803294 to dev: Lock main against direct writes, add tests, remove stray files, refresh docs"
  ]
 }
