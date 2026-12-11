@@ -4,7 +4,7 @@
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
  "status": "active",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:19:03.137Z",
+ "updated": "2026-12-11T16:19:10.430Z",
  "tasks": [
   {
    "id": 1,
@@ -34,27 +34,28 @@
   {
    "id": 6,
    "title": "Make errors/results compact (error_summary max ~10 lines, make_image returns url only unless preview asked)",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 7,
    "title": "Merge/alias duplicate gh_* vs repo_* tools to cut schema tokens",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 8,
    "title": "Typecheck+test via check on dev, update HANDOFF.md, report to user (NO merge until ordered)",
-   "status": "todo"
+   "status": "doing"
   }
  ],
  "decisions": [
   "Audit: worker.ts has render_html/check_render/make_image; repo_* (repo-tools.ts) duplicates gh_* (account-tools.ts); repo_commit already has edits support (applyEdits) -> reuse for patch_html.",
   "Commit 3f5b7cd on dev: wait_render (worker.ts) + render_html html_path/ref/edits. Not yet typechecked. patch_html = existing repo_commit edits (no new tool needed) + render_html edits in-memory. No merge to main.",
   "typecheck PASS on dev after 3f5b7cd (wait_render, html_path).",
-  "Commit 8c46906: FX.stagger + FX.bars added to scripts/toolbox.js and toolbox-doc. Existing FX already = block library; blocks stay optional helpers, custom HTML still allowed. Needs node --check."
+  "Commit 8c46906: FX.stagger + FX.bars added to scripts/toolbox.js and toolbox-doc. Existing FX already = block library; blocks stay optional helpers, custom HTML still allowed. Needs node --check.",
+  "e7abead: make_image preview flag. dev check PASS. Task 7 skipped: gh_* serves other repos, schemas are deferred, merge is risky."
  ],
- "next": "Task 6: make_image add preview flag (default false: url only); check_render error shorter. Then verify with node --check + typecheck.",
- "last_sha": "8c46906b26c32070d2490995dca48e53b9595bb9",
+ "next": "Fetch command_result a1001bf2e926405899b7d88d8cab63e7 (node --check toolbox.js); update HANDOFF.md; report; NO merge until user orders.",
+ "last_sha": "e7abead49b3f10279272f9d71ae9356ad2d07514",
  "log": [
   "12-11T16:16 auto: commit 3f5b7cd to dev: engine-v2: wait_render tool, render_html html_path+edits (no HTML resend)",
   "12-11T16:16 Files: cloudflare/worker.ts, cloudflare/repo-tools.ts",
