@@ -2,10 +2,10 @@
   "html_file": "examples/html/user-stop-saying-very.html",
   "width": 1080,
   "height": 1920,
-  "rate": -4,
+  "rate": 0,
   "voice": "en-US-AriaNeural",
   "music": "none",
-  "preview": true,
+  "preview": false,
   "voiceover": [
     { "text": "Stop saying very. Here are four stronger words.", "pause": 0.5 },
     { "text": "Instead of very tired, say exhausted. It means extremely tired.", "pause": 0.5 },

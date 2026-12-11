@@ -1,0 +1,31 @@
+{
+  "html_file": "examples/html/test-short.html",
+  "width": 1080,
+  "height": 1920,
+  "rate": 0,
+  "voice": "en-US-AriaNeural",
+  "music": "none",
+  "preview": false,
+  "voiceover": [
+    {
+      "text": "Stop saying very. Here is one stronger word.",
+      "pause": 0.5
+    },
+    {
+      "text": "Instead of very tired, say exhausted. It means extremely tired.",
+      "pause": 0.5
+    },
+    {
+      "text": "I was exhausted after the ten-hour flight. Do not say very exhausted.",
+      "pause": 0.5
+    },
+    {
+      "text": "Remember. very tired, exhausted.",
+      "pause": 0.5
+    },
+    {
+      "text": "Which word will you use today?",
+      "pause": 0.5
+    }
+  ]
+}

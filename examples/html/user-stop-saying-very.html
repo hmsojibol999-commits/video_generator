@@ -79,7 +79,11 @@ function add(i,html,mkUpd){
  const a=i===0?0:V[i].start-0.2,e=i<V.length-1?V[i+1].start-0.2:DUR;
  const el=document.createElement('div');el.className='sc';el.innerHTML=html;stage.insertBefore(el,fx);
  const s={el,a,e,last:i===V.length-1,es:[...el.querySelectorAll('.e')].map(x=>({x,d:+x.dataset.d}))};
- s.upd=mkUpd?mkUpd(el):null;scenes.push(s);FX.sfx(a+0.05,'whoosh',.25);return s;
+ s.upd=mkUpd?mkUpd(el):null;scenes.push(s);FX.sfx(a+0.05,'whoosh',.25);
+ const KIND={chip:'pop',big:'slide',card:'slide',line:'swish',sub:'tick',arr:'swish',word:'reveal',pr:'tick',def:'slide',rc:'pop'};
+ s.es.forEach(o=>{const c=[...o.x.classList].find(k=>KIND[k]);FX.sfx(a+o.d+.02,c?KIND[c]:'slide',.22);});
+ if(!s.last)FX.sfx(e-.38,'swish',.15);
+ return s;
 }
 const segsEl=document.getElementById('segs');
 segsEl.innerHTML=DATA.map(()=>'<div><i></i></div>').join('');
@@ -96,10 +100,12 @@ DATA.forEach((it,k)=>{
   el=>{const st=el.querySelector('.strk'),pa=el.querySelector('.arr path'),tk=el.querySelector('.tk i');
    return lt=>{st.style.setProperty('--sw',(100*eEase((lt-tV)/.5))+'%');pa.style.strokeDashoffset=200*(1-eEase((lt-tArr-.1)/.6));tk.style.width=(55+45*eEase((lt-tM-.7)/.8))+'%';};});
  s.tB=tW+.3;
+ FX.sfx(a+tV,'strike',.35);FX.sfx(a+tM+.7,'highlight',.2);
 
  const j=i+1,a2=V[j].start-0.2,tipN=it.tip.split(' ').length,ws=V[j].words;
  const tTip=ws.length>tipN?ws[ws.length-tipN].start-a2-.1:.8;
  const tMark=wt(j,new RegExp(it.word.slice(0,5),'i'))-a2;
+ FX.sfx(a2+tMark,'highlight',.35);
  const exHtml=it.ex.replace(it.word,'<mark>'+it.word+'</mark>');
  add(j,E('chip g',0,'IN A SENTENCE')+E('card x',.15,`<div class='lbl'>EXAMPLE</div><div class='txt' style='font-size:62px'>${exHtml}</div>`)+E('card t',tTip,`<div class='lbl'>REMEMBER</div><div class='txt' style='font-size:48px'>${it.tip}</div>`),
   el=>{const m=el.querySelector('mark');return lt=>{m.style.backgroundSize=(100*eEase((lt-tMark)/.7))+'% .5em';};});

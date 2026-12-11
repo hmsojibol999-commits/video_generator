@@ -1,8 +1,11 @@
 """Render a render_html request (env HTML_PAYLOAD) to out/video.mp4."""
 import asyncio
 import base64
+import concurrent.futures
+import hashlib
 import json
 import mimetypes
+import multiprocessing
 import os
 import pathlib
 import re
@@ -145,16 +148,21 @@ def chatterbox_voice(lines, voice, rate):
     return {i: (job[3], w) for i, job, w in zip(picked, jobs, words)}
 
 
-def make_voice(lines, voice, rate, engine="chatterbox"):
+def make_voice(lines, voice, rate, engine="chatterbox", prepared=None):
     """Return clips [(path, start, tempo)], timings for the page and the time the last line ends.
 
     A line without "start" begins "pause" seconds after the previous one. Lines never overlap.
     """
     clips, timings, end = [], [], 0.0
-    ready = chatterbox_voice(lines, voice, rate) if engine == "chatterbox" else {}
+    if prepared is not None:  # sharded run: every line was already spoken, {i: (path, words, kind)}
+        ready = {i: (pathlib.Path(p), w) for i, (p, w, kind) in prepared.items() if kind == "cb"}
+    else:
+        ready = chatterbox_voice(lines, voice, rate) if engine == "chatterbox" else {}
     for i, line in enumerate(lines):
         if i in ready:
             path, words = ready[i]
+        elif prepared is not None:
+            path, words = pathlib.Path(prepared[i][0]), prepared[i][1]
         else:
             path = OUT / f"voice{i:03d}.mp3"
             line_rate = line.get("rate")
@@ -194,7 +202,7 @@ def effect(name):
         t = np.arange(int(length * SR)) / SR
         return np.sin(2 * np.pi * freq * t) * np.exp(-decay * t) * np.minimum(1, t / 0.008)
 
-    def noise(length, low, high):
+    def noise(length, low, high, peak=0.5):
         n = int(length * SR)
         raw = np.random.default_rng(7).standard_normal(n + 400)
         out = np.zeros(n)
@@ -203,7 +211,10 @@ def effect(name):
         for i in range(n):  # one-pole low-pass with a moving cutoff
             value += smooth[i] * (raw[i] - value)
             out[i] = value
-        return out * np.sin(np.pi * np.arange(n) / n) ** 2
+        x = np.arange(n) / n  # envelope: rise to `peak` (fraction of length), then fall; peak=0.5 equals the old sin^2
+        rise = np.sin(0.5 * np.pi * np.minimum(x, peak) / peak) ** 2
+        fall = np.cos(0.5 * np.pi * np.clip((x - peak) / (1 - peak), 0, 1)) ** 2
+        return out * np.where(x < peak, rise, fall)
 
     def sweep(f0, f1, length, decay):
         t = np.arange(int(length * SR)) / SR
@@ -224,9 +235,9 @@ def effect(name):
         return x
 
     if name == "whoosh":  # low, airy swell
-        return noise(0.55, 0.02, 0.16) * 2.0
+        return noise(0.55, 0.02, 0.16, 0.2) * 2.0  # loudest at ~0.11 s, in step with the motion start
     if name == "swish":  # short, dark brush
-        return noise(0.3, 0.16, 0.035) * 2.0
+        return noise(0.3, 0.16, 0.035, 0.2) * 2.0
     if name == "pop":  # soft bubble
         return soften(sweep(380, 620, 0.14, 22)) * 0.5
     if name == "click":
@@ -242,11 +253,11 @@ def effect(name):
     if name == "riser":
         return soften(sweep(220, 900, 1.0, 0.3) * np.linspace(0, 0.2, SR), 0.1)
     if name == "slide":  # element glides in: short brush plus a rising glide
-        return join([noise(0.24, 0.05, 0.14) * 1.2, soften(sweep(180, 420, 0.22, 10)) * 0.3], 0)
+        return join([noise(0.24, 0.05, 0.14, 0.2) * 1.2, soften(sweep(180, 420, 0.22, 10)) * 0.3], 0)
     if name == "strike":  # strike-through: dull thud and a quick scratch
         return join([soften(sine(140, 0.14, 32)) * 0.5, noise(0.1, 0.22, 0.05) * 1.4], 0)
     if name == "highlight":  # marker swipe
-        return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1) * 0.8], 0)
+        return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1, 0.3) * 0.8], 0)
     if name == "reveal":  # soft high shimmer, brighter than "correct"
         return join([soften(sine(f, 0.5, 7)) * 0.22 for f in (659, 880, 1175)], 0.07)
     return None
@@ -445,6 +456,103 @@ def motion_strip(count, width, height):
                     "-frames:v", "1", "-q:v", "4", str(OUT / "motion.jpg")], check=True)
 
 
+def _chunk_worker(job):
+    """Render frames [first, last) in its own browser; lossless PNG goes straight into x264. seek(t) is pure,
+    so any chunk can start anywhere and the result equals a one-pass render."""
+    (html, libs, assets_dir, allowed, width, height, fps, duration, first, last, path, scale, enc, threads) = job
+    part = str(path) + ".part.mp4"
+
+    def route(r):
+        url = r.request.url.split("?")[0].split("#")[0]
+        if url == ORIGIN:
+            return r.fulfill(body=html, content_type="text/html; charset=utf-8")
+        rel = url[len(ORIGIN):] if url.startswith(ORIGIN) else ""
+        if rel in libs:
+            return r.fulfill(path=libs[rel], content_type="text/javascript; charset=utf-8")
+        if rel.startswith("assets/") and rel[7:] in allowed:
+            kind = mimetypes.guess_type(rel)[0] or "application/octet-stream"
+            return r.fulfill(path=str(pathlib.Path(assets_dir) / rel[7:]), content_type=kind)
+        return r.abort()
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--proxy-server=http://127.0.0.1:9",
+                                          "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"])
+        context = browser.new_context(viewport={"width": width, "height": height},
+                                      device_scale_factor=scale, service_workers="block")
+        context.route("**/*", route)
+        context.route_web_socket("**/*", lambda ws: ws.close())
+        page = context.new_page()
+        page.goto(ORIGIN, wait_until="load")
+        page.add_style_tag(content="[data-render-hide]{display:none!important}")
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+        ffmpeg = subprocess.Popen(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", str(fps), "-i", "-",
+             "-vf", f"scale={width}:{height}:flags=lanczos", "-threads", str(threads)] + enc + [part],
+            stdin=subprocess.PIPE)
+        try:
+            for n in range(first, last):
+                page.evaluate("t => seek(t)", min(n / fps, duration - 0.001))
+                ffmpeg.stdin.write(page.screenshot(type="png"))
+        finally:
+            ffmpeg.stdin.close()
+        if ffmpeg.wait():
+            raise RuntimeError("FFmpeg failed while encoding a chunk")
+        browser.close()
+    os.replace(part, path)
+    return str(path)
+
+
+def render_frames(html, libs, assets_dir, allowed, spec, frames, fps, duration, silent, draft, part=None):
+    """Split the video into 10 s chunks, render them in parallel browsers (a failed chunk is retried) and
+    join them without re-encoding. Chunks already on disk from the same render are reused."""
+    cpus = os.cpu_count() or 2
+    workers = max(1, int(os.environ.get("RENDER_WORKERS") or min(4, cpus)))
+    threads = max(2, cpus // workers)
+    if draft:
+        scale, enc = 1, ["-c:v", "libx264", "-crf", "22", "-preset", "veryfast", "-pix_fmt", "yuv420p"]
+    else:  # unchanged quality: 2x supersampling, lossless frames, x264 slow crf 15
+        scale, enc = 2, ["-c:v", "libx264", "-crf", "15", "-preset", "slow", "-profile:v", "high",
+                         "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p"]
+    folder = OUT / "chunks"
+    folder.mkdir(exist_ok=True)
+    tag = hashlib.sha1(f"{html}|{fps}|{spec['width']}|{spec['height']}|{draft}".encode()).hexdigest()[:10]
+    size = fps * 10
+    chunks = []
+    for idx, first in enumerate(range(0, frames, size)):
+        chunks.append((idx, folder / f"{tag}_{idx:04d}.mp4", first, min(frames, first + size)))
+    if part is not None:  # sharded run: this runner renders chunk i when i % shards == shard, then stops
+        chunks = [c for c in chunks if c[0] % part[1] == part[0]]
+    pending = [c for c in chunks if not c[1].exists()]
+    print(f"Frames: {frames} in {len(chunks)} chunks, {len(chunks) - len(pending)} reused, {workers} workers", flush=True)
+    libs_str = {k: str(v) for k, v in libs.items()}
+    for attempt in range(3):
+        if not pending:
+            break
+        failed = []
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers,
+                                                    mp_context=multiprocessing.get_context("spawn")) as pool:
+            futures = {pool.submit(_chunk_worker, (html, libs_str, str(assets_dir), sorted(allowed), spec["width"],
+                                                   spec["height"], fps, duration, c[2], c[3], str(c[1]), scale, enc,
+                                                   threads)): c for c in pending}
+            for future in concurrent.futures.as_completed(futures):
+                c = futures[future]
+                try:
+                    future.result()
+                    print(f"Chunk {c[0] + 1}/{len(chunks)} done", flush=True)
+                except Exception as error:
+                    failed.append(c)
+                    print(f"Chunk {c[0] + 1} failed (try {attempt + 1}/3): {str(error)[:200]}", flush=True)
+        pending = failed
+    if pending:
+        sys.exit(f"Chunks failed after 3 tries: {[c[0] + 1 for c in pending]}")
+    if part is not None:
+        return
+    listing = folder / "list.txt"
+    listing.write_text("".join(f"file '{c[1].resolve()}'\n" for c in chunks), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-c", "copy", str(silent)], check=True)
+
+
 def main():
     spec = load_spec()
     OUT.mkdir(exist_ok=True)
@@ -482,7 +590,8 @@ def main():
         blocked.append(url[:120])
         return r.abort()
 
-    fps = spec["fps"]
+    draft = bool(spec.get("draft"))  # quick check only: 30 fps, 1x, fast encode
+    fps = min(spec["fps"], 30) if draft else spec["fps"]
     preview = bool(spec.get("preview"))
     silent = OUT / "silent.mp4"
     errors = []
@@ -541,22 +650,10 @@ def main():
             contact_sheet(len(times), spec["width"], spec["height"])
             motion_strip(8, spec["width"], spec["height"])
         else:
-            ffmpeg = subprocess.Popen(
-                ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", str(fps), "-i", "-",
-                 "-vf", f"scale={spec['width']}:{spec['height']}:flags=lanczos",
-                 "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-profile:v", "high",
-                 "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p", str(silent)],
-                stdin=subprocess.PIPE)
+            browser.close()  # each worker opens its own browser
             frames = round(total * fps)
             total = frames / fps
-            for n in range(frames):
-                ffmpeg.stdin.write(frame(n / fps, full=True))
-                if n % (fps * 5) == 0:
-                    print(f"Frame {n}/{frames}", flush=True)
-            ffmpeg.stdin.close()
-            if ffmpeg.wait():
-                sys.exit("FFmpeg failed while encoding frames")
-            browser.close()
+            render_frames(html, libs, assets, allowed, spec, frames, fps, duration, silent, draft)
 
     report = [f"duration={total:.2f}s"]
     report += [f"voice[{i}] {v['start']:.2f}-{v['end']:.2f}s words={len(v['words'])}" for i, v in enumerate(timings)]

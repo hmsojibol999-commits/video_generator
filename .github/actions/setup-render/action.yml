@@ -1,0 +1,62 @@
+# Shared install steps for the sharded render workflow.
+name: Set up render tools
+description: Python packages, and optionally FFmpeg, fonts, Chromium with GSAP, and the Chatterbox voice stack.
+
+inputs:
+  ffmpeg:
+    description: Install FFmpeg
+    default: "true"
+  browser:
+    description: Install fonts, Chromium and GSAP (sets GSAP_JS)
+    default: "false"
+  voice:
+    description: Install Chatterbox, torch and faster-whisper
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: System packages
+      shell: bash
+      run: |
+        PKGS=""
+        if [ "${{ inputs.ffmpeg }}" = "true" ]; then PKGS="$PKGS ffmpeg"; fi
+        if [ "${{ inputs.browser }}" = "true" ]; then PKGS="$PKGS fonts-noto-core fonts-noto-color-emoji fonts-inter fonts-montserrat fonts-open-sans fonts-lato fonts-roboto fonts-quicksand fonts-comfortaa fonts-bebas-neue fonts-lobster fonts-space-grotesk fonts-sora fonts-manrope fonts-ibm-plex fonts-jetbrains-mono"; fi
+        if [ -n "$PKGS" ]; then sudo apt-get update && sudo apt-get install --yes $PKGS; fi
+
+    - name: Cache voice models
+      if: inputs.voice == 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/.cache/huggingface
+        key: voice-models-chatterbox-0.1.7-v1
+
+    - name: Cache pip downloads
+      if: inputs.voice == 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/.cache/pip
+        key: pip-voice-chatterbox-0.1.7-v1
+
+    - name: Python packages
+      shell: bash
+      run: pip install "playwright>=1.48" numpy pillow "edge-tts>=7.2"
+
+    - name: Chromium and GSAP
+      if: inputs.browser == 'true'
+      shell: bash
+      run: |
+        playwright install --with-deps chromium
+        npm install --prefix "$RUNNER_TEMP/libs" --no-audit --no-fund gsap@3
+        echo "GSAP_JS=$RUNNER_TEMP/libs/node_modules/gsap/dist/gsap.min.js" >> "$GITHUB_ENV"
+
+    - name: Chatterbox voice
+      if: inputs.voice == 'true'
+      shell: bash
+      run: |
+        pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+        pip install chatterbox-tts==0.1.7 faster-whisper "setuptools<81"
