@@ -4,7 +4,7 @@
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
  "status": "active",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:19:26.045Z",
+ "updated": "2026-12-11T16:21:50.017Z",
  "tasks": [
   {
    "id": 1,
@@ -64,6 +64,7 @@
   "12-11T16:18 auto: commit e7abead to dev: engine-v2: make_image preview flag (false = url only)",
   "12-11T16:19 auto: run_command a1001bf2: node --check scripts/toolbox.js && echo TOOLBOX_SYNTAX_OK",
   "12-11T16:19 auto: commit 70e6acb to dev: engine-v2: document token-saving tools in HANDOFF",
-  "12-11T16:19 Pending job a1001bf2e926405899b7d88d8cab63e7. Files: worker.ts, repo-tools.ts, toolbox.js, toolbox-doc.ts, HANDOFF.md"
+  "12-11T16:19 Pending job a1001bf2e926405899b7d88d8cab63e7. Files: worker.ts, repo-tools.ts, toolbox.js, toolbox-doc.ts, HANDOFF.md",
+  "12-11T16:21 auto: commit ba9bfa5 to dev: engine-v2: get_html_prompt tool + html_video prompt for any agent (copy block, n"
  ]
 }
