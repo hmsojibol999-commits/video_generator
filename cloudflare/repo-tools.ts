@@ -133,7 +133,7 @@ async function repoFiles(env: RepoEnv, ref: string): Promise<Array<{ path: strin
   return files;
 }
 
-type Change = {
+export type Change = {
   path: string;
   content?: string;
   base64?: string;
@@ -143,7 +143,7 @@ type Change = {
   executable?: boolean;
 };
 
-function applyEdits(path: string, text: string, edits: NonNullable<Change["edits"]>): string {
+export function applyEdits(path: string, text: string, edits: NonNullable<Change["edits"]>): string {
   for (const [i, e] of edits.entries()) {
     const count = e.old ? text.split(e.old).length - 1 : 0;
     if (count === 0) {

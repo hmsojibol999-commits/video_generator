@@ -5,7 +5,8 @@ import { validateSpec } from "../src/spec.js";
 import { HTML_VOICES, HtmlSpecShape, packHtmlSpec } from "./htmlspec.js";
 import { ImageStore, IMAGE_ID_RE } from "./images.js";
 import { TOOLBOX_DOC } from "./toolbox-doc.js";
-import { registerRepoTools } from "./repo-tools.js";
+import { agentPrompt } from "./agent-prompt.js";
+import { registerRepoTools, rawFile, applyEdits } from "./repo-tools.js";
 import { registerDevTools } from "./dev-tools.js";
 import { registerAccountTools } from "./account-tools.js";
 import { registerProjectTools, autoLog, INSTRUCTIONS } from "./project-tools.js";
@@ -43,6 +44,7 @@ type GitHubRelease = {
 
 const PRESETS = ["documentary-dark", "news-clean", "minimal-light"];
 const JOB_ID_RE = /^[a-f0-9]{32}$/;
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const SPEC_MAX_BYTES = 32_000;
 const API_VERSION = "2022-11-28";
 const HTML_WORKFLOW_FILE = "render-html.yml";
@@ -193,7 +195,7 @@ async function readAsset(env: Env, apiUrl: string): Promise<Uint8Array> {
 }
 
 function buildServer(env: Env, origin: string): McpServer {
-  const server = new McpServer({ name: "docuvideo-remote", version: "1.5.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "docuvideo-remote", version: "1.6.0" }, { instructions: INSTRUCTIONS });
 
   server.registerTool("make_video", {
     description:
@@ -221,10 +223,28 @@ function buildServer(env: Env, origin: string): McpServer {
 
   server.registerTool("render_html", {
     description:
-      "Render your own HTML animation to MP4 on GitHub Actions with synced voice-over (English default, Bangla optional), sound effects and music. Call list_toolbox first for the page contract and helpers. Use preview:true to check frames before the final render. The page has no internet access; pass files in assets. Max 500 KB. No secrets. Returns job_id; then use check_render.",
-    inputSchema: HtmlSpecShape,
-  }, async (args) => {
+      "Render your own HTML animation to MP4 on GitHub Actions with synced voice-over (English default, Bangla optional), sound effects and music. Call list_toolbox first for the page contract and helpers. Use preview:true to check frames before the final render. The page has no internet access; pass files in assets. Max 500 KB. No secrets. Prefer html_path (a file already in the repo) over resending html. Returns job_id; then use wait_render.",
+    inputSchema: {
+      ...HtmlSpecShape,
+      html: z.string().optional().describe("Complete self-contained HTML. Must define DURATION (seconds) and seek(t). Give html OR html_path."),
+      html_path: z.string().max(300).optional().describe("Render an HTML file already in the repo; saves tokens because the HTML is not resent. Branch: ref, default dev."),
+      ref: z.string().max(200).optional().describe("Branch for html_path. Default dev."),
+      edits: z.array(z.object({ old: z.string().min(1), new: z.string(), all: z.boolean().optional() })).max(50).optional()
+        .describe("Optional find/replace applied to html_path in memory before rendering (not committed). Save with repo_commit edits."),
+    },
+  }, async (input) => {
     try {
+      const { html_path, ref, edits, ...rest } = input;
+      let html = rest.html;
+      if (html_path) {
+        let text = await rawFile(env, html_path.replace(/^\/+/, ""), ref || "dev");
+        if (edits?.length) text = applyEdits(html_path, text, edits);
+        html = text;
+      } else if (edits?.length) {
+        throw new Error("edits need html_path.");
+      }
+      if (!html) throw new Error("Give html or html_path.");
+      const args = { ...rest, html };
       const payload = await packHtmlSpec(args);
       const jobId = crypto.randomUUID().replaceAll("-", "");
       await dispatchHtmlRender(env, jobId, payload, args.preview === true);
@@ -243,11 +263,28 @@ function buildServer(env: Env, origin: string): McpServer {
     inputSchema: {},
   }, async () => ({ content: [{ type: "text" as const, text: TOOLBOX_DOC }] }));
 
+  server.registerTool("get_html_prompt", {
+    description: "Returns a ready prompt. Give it to any AI agent (ChatGPT, Gemini, another Claude); it will write the HTML page for render_html and show it in one code block with a Copy button (no download).",
+    inputSchema: { topic: z.string().max(4000).optional(), language: z.string().max(40).optional() },
+  }, async ({ topic, language }) => textResult(agentPrompt(topic, language)));
+
+  server.registerPrompt("html_video", {
+    title: "Write HTML for a DocuVideo video",
+    description: "Rules and toolbox for any AI agent to write the render_html page. Output is one copyable code block.",
+    argsSchema: { topic: z.string().optional(), language: z.string().optional() },
+  }, ({ topic, language }) => ({
+    messages: [{ role: "user" as const, content: { type: "text" as const, text: agentPrompt(topic, language) } }],
+  }));
+
   server.registerTool("make_image", {
     description:
       "Create a square AI picture (Cloudflare Workers AI) for a video. Returns the picture so you can check it, plus an https url to pass in render_html assets. Kept for 7 days. Describe subject, style and background in English; ask for no text. For a cut-out, add 'isolated on a pure white background, no shadow' and pass the asset with cutout:true and a .png name.",
-    inputSchema: { prompt: z.string().min(3).max(1500), steps: z.number().int().min(1).max(8).default(6) },
-  }, async ({ prompt, steps }) => {
+    inputSchema: {
+      prompt: z.string().min(3).max(1500),
+      steps: z.number().int().min(1).max(8).default(6),
+      preview: z.boolean().default(true).describe("false = return only the url, no picture (saves tokens when you trust the prompt)"),
+    },
+  }, async ({ prompt, steps, preview }) => {
     try {
       if (!env.AI || !env.IMAGES) return errorResult("The Worker has no AI or IMAGES binding. Check wrangler.jsonc and redeploy.");
       const result = await env.AI.run(IMAGE_MODEL, { prompt, steps });
@@ -259,7 +296,7 @@ function buildServer(env: Env, origin: string): McpServer {
       if (!saved.ok) return errorResult("Could not store the image.");
       return {
         content: [
-          { type: "image" as const, data: result.image as string, mimeType: "image/jpeg" },
+          ...(preview ? [{ type: "image" as const, data: result.image as string, mimeType: "image/jpeg" }] : []),
           { type: "text" as const, text: JSON.stringify({ url: `${origin}/img/${id}.jpg` }) },
         ],
       };
@@ -338,6 +375,45 @@ function buildServer(env: Env, origin: string): McpServer {
       });
     } catch (error) {
       return errorResult(error instanceof Error ? error.message : "Could not read the GitHub Actions job status.");
+    }
+  });
+
+  server.registerTool("wait_render", {
+    description:
+      "Wait on the server (up to ~55 s) for a render job and return one compact status: running, error, preview_ready, or done with video_url. If still running, call wait_render again instead of polling check_render. For preview_ready call check_render once to see the images.",
+    inputSchema: {
+      job_id: z.string().regex(JOB_ID_RE, "job_id must come from make_video or render_html"),
+      seconds: z.number().int().min(5).max(55).default(40),
+    },
+  }, async ({ job_id, seconds }) => {
+    try {
+      const until = Date.now() + seconds * 1000;
+      let run = await findRun(env, job_id);
+      while ((!run || run.status !== "completed") && Date.now() + 6000 < until) {
+        await sleep(5000);
+        run = await findRun(env, job_id);
+      }
+      if (!run) return textResult({ job_id, status: "queued" });
+      if (run.status !== "completed") {
+        return textResult({ job_id, status: run.status === "in_progress" ? "running" : "queued", workflow_url: run.html_url });
+      }
+      if (run.conclusion !== "success") {
+        return textResult({ job_id, status: "error", conclusion: run.conclusion ?? "unknown", workflow_url: run.html_url });
+      }
+      let release = await findRelease(env, job_id);
+      for (let i = 0; !release && i < 3; i++) {
+        await sleep(3000);
+        release = await findRelease(env, job_id);
+      }
+      if (!release) return textResult({ job_id, status: "finalizing" });
+      if (release.assets.some((a) => a.name === "preview.jpg")) {
+        return textResult({ job_id, status: "preview_ready", note: "Call check_render once to see the images." });
+      }
+      const video = release.assets.find((a) => a.name === "video.mp4");
+      if (!video) return textResult({ job_id, status: "error", conclusion: "no video.mp4 in release", release_url: release.html_url });
+      return textResult({ job_id, status: "done", video_url: video.browser_download_url, video_bytes: video.size, report: release.body?.slice(0, 400) });
+    } catch (error) {
+      return errorResult(error instanceof Error ? error.message : "Could not wait for the render job.");
     }
   });
 

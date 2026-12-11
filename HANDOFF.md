@@ -15,6 +15,7 @@ The lock is in the tools, not in GitHub itself: the repository owner can still e
 ## Videos
 
 - `render_html` (HTML animation, edge-tts). English voices by default, Bangla optional. Templates are in `examples/`.
+- Token-saving (engine-v2, on dev, not yet shipped): `render_html` accepts `html_path` (+ optional in-memory `edits`) so HTML is never resent; save edits with `repo_commit` edits. `wait_render(job_id)` waits server-side up to 55 s (use instead of polling `check_render`). `make_image` has `preview:false` (url only). Optional helpers `FX.stagger` and `FX.bars` in `scripts/toolbox.js`. Custom HTML is still always allowed; helpers are optional.
 - `make_video` (stock footage from Pixabay, Kokoro voice, Remotion).
 
 ## Secrets

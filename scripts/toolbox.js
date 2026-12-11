@@ -349,8 +349,37 @@
     });
   }
 
+  // Children of box enter one by one at times[i] (use VOICE word starts). o = show() options.
+  function stagger(box, t, times, o = {}) {
+    [...box.children].forEach((el, i) => show(el, t, { ...o, at: times[Math.min(i, times.length - 1)] ?? 0 }));
+  }
+
+  // Animated horizontal bars. items: [{label, value, color}]. Builds its rows once, then is a pure function of t.
+  function bars(box, t, items, o = {}) {
+    const { at = 0, dur = 1, delay = 0.15, max = Math.max(...items.map((x) => x.value)), height = 56, size = 40,
+      color = "#4cc9f0", track = "rgba(255,255,255,.12)", valueFmt = (v) => String(Math.round(v)) } = o;
+    if (!box.dataset.bars) {
+      box.dataset.bars = "1";
+      box.replaceChildren(...items.map((it) => {
+        const row = document.createElement("div");
+        row.style.cssText = `display:flex;align-items:center;gap:20px;margin:22px 0;font-size:${size}px`;
+        row.innerHTML = `<span style="min-width:220px"></span><div style="flex:1;height:${height}px;background:${track};border-radius:${height / 2}px;overflow:hidden"><div style="height:100%;width:0;border-radius:${height / 2}px"></div></div><b style="min-width:90px;text-align:right"></b>`;
+        row.children[0].textContent = it.label;
+        return row;
+      }));
+    }
+    [...box.children].forEach((row, i) => {
+      const it = items[i];
+      const e = p(t, at + i * delay, dur);
+      const fill = row.children[1].firstChild;
+      fill.style.width = `${(it.value / max) * e * 100}%`;
+      fill.style.background = it.color || color;
+      row.children[2].textContent = valueFmt(it.value * e);
+    });
+  }
+
   const sfx = (at, name, volume = 0.8) => { (window.SFX = window.SFX || []).push({ at, name, volume }); };
 
   window.FX = { clamp, lerp, ease, p, rand, show, canvas, background, countdown, confetti, camera, shake, typewriter, line, captions, sfx,
-    scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish, icon };
+    scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish, icon, stagger, bars };
 })();
