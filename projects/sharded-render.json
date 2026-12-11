@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T14:12:56.007Z",
+ "updated": "2026-12-11T14:13:01.117Z",
  "tasks": [
   {
    "id": 1,
@@ -44,7 +44,7 @@
   {
    "id": 8,
    "title": "worker.ts: dispatch sharded workflow for non-preview, legacy for preview; update docs HTML_RENDER.md",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 9,
@@ -63,10 +63,11 @@
   "run_command pushes don't trigger workflows (GITHUB_TOKEN rule); used gh_commit 7dcc8e7 (comment-only on setup-render action.yml) to trigger the dev test render. Sync report commit eb3c70d done.",
   "Sfx fix f28837a, pyc cleanup c864761, sync_report eb3c70d, trigger 7dcc8e7 on dev. Test render run 48794883240 in progress (Frames 0-2 running).",
   "run_command cannot push .github/workflows files; use gh_commit for workflow edits. Push trigger+fallback removed on dev (bcf0aec).",
-  "Shipped dev to main 23197e5 (check PASS). Worker unchanged yet, so legacy still used."
+  "Shipped dev to main 23197e5 (check PASS). Worker unchanged yet, so legacy still used.",
+  "worker.ts dispatches sharded for non-preview with legacy fallback; findRun searches both workflows (70c2dc5 on dev)"
  ],
- "next": "command_result 7994b348 (grep worker.ts/HTML_RENDER.md for workflow dispatch), then edit worker.ts + docs via repo_commit edits",
- "last_sha": "bcf0aecb724899901d48c4bc23005b0f35a603f7",
+ "next": "check dev, ship, wait deploy, final render_html test on main via make tool, checkpoint (task 9)",
+ "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": [
   "12-11T12:48 auto: run_command 55e2fa48: sudo apt-get -qq update >/dev/null 2>&1; sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; pip -q ",
   "12-11T12:50 auto: run_command a74ac3cf: pip -q install playwright numpy pillow pyyaml \"edge-tts>=7.2\" 2>&1 | tail -2; python -m py_compile s",
