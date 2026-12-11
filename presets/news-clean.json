@@ -1,9 +1,0 @@
-{
-  "name": "news-clean",
-  "description": "Bright news look: white panels, red accent, boxed captions, hard cuts.",
-  "colors": { "background": "#111418", "text": "#ffffff", "accent": "#d62828", "muted": "#6b7280", "panel": "rgba(255,255,255,0.95)", "panelText": "#111418" },
-  "fonts": { "heading": "'Helvetica Neue', Arial, 'Segoe UI', sans-serif", "body": "'Helvetica Neue', Arial, 'Segoe UI', sans-serif" },
-  "captions": { "fontSize": 54, "color": "#ffffff", "highlight": "#ffd166", "stroke": "none", "background": "rgba(0,0,0,0.78)", "wordsPerPage": 5, "uppercase": false, "weight": 700 },
-  "transition": { "type": "cut", "frames": 8 },
-  "grade": { "darken": 0.12, "vignette": false, "zoom": 1.04 }
-}

@@ -1,9 +1,0 @@
-{
-  "name": "documentary-dark",
-  "description": "Cinematic dark grade, serif titles, warm gold accents, slow zoom and soft fades.",
-  "colors": { "background": "#0b0d10", "text": "#f2efe9", "accent": "#e0a43a", "muted": "#9aa3ad", "panel": "rgba(10,12,16,0.74)", "panelText": "#f2efe9" },
-  "fonts": { "heading": "Georgia, 'Times New Roman', serif", "body": "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
-  "captions": { "fontSize": 62, "color": "#ffffff", "highlight": "#f0b84b", "stroke": "#000000", "background": "transparent", "wordsPerPage": 4, "uppercase": false, "weight": 800 },
-  "transition": { "type": "fade", "frames": 12 },
-  "grade": { "darken": 0.38, "vignette": true, "zoom": 1.08 }
-}
