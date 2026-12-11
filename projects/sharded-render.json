@@ -4,7 +4,7 @@
  "goal": "Make long videos fast without quality loss: new workflow render-html-sharded.yml runs plan -> voice shards (matrix, Chatterbox lines split over runners) -> timeline (merge voice, page duration/sfx) -> frame shards (matrix, 10s chunks over runners) -> final (concat, mux, publish same as old). Install steps cached/shared via composite action. Old render-html.yml stays as fallback and for preview. Quality unchanged (2x, 60fps, crf15, chatterbox, trim rules). Test on dev, then ship to main, then worker.ts dispatches sharded for non-preview. User speaks Bangla; reply in Bangla, short. Do not break existing code.",
  "status": "active",
  "created": "2026-12-11T12:43:20.057Z",
- "updated": "2026-12-11T13:05:37.796Z",
+ "updated": "2026-12-11T13:07:08.288Z",
  "tasks": [
   {
    "id": 1,
@@ -69,6 +69,7 @@
   "12-11T12:52 auto: run_command 0e20b796: sleep 280; echo waited",
   "12-11T13:04 auto: run_command e4dbe2aa: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; gh run view 48786379068 --json status,conclusion,jobs ",
   "12-11T13:05 auto: run_command 2aa9ef50: git ls-remote --tags origin 2>&1 | tail -5; printf 'expected tag: docuvideo-%032x\\n' 48786379068",
-  "12-11T13:05 auto: run_command f674d8dd: git ls-remote --tags origin 2>&1 | grep -i docuvideo | tail -5; echo ---; printf 'expected: docuvide"
+  "12-11T13:05 auto: run_command f674d8dd: git ls-remote --tags origin 2>&1 | grep -i docuvideo | tail -5; echo ---; printf 'expected: docuvide",
+  "12-11T13:07 auto: run_command 186b60f5: export GH_TOKEN=\"${GH_TOKEN:-$GITHUB_TOKEN}\"; for i in $(seq 1 40); do s=$(gh run view 48786379068 -"
  ]
 }
