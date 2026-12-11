@@ -4,17 +4,17 @@
  "goal": "English documentary-style 1920x1080 motion graphics video (~70s) from user's script \"You Understand English, But Why Can't You Speak It?\" (Active Recall). Fully English. First half (hook+problem) no images, pure motion graphics; second half (solution+ending) with AI images (make_image) only where explanation needs them, presented creatively (cutouts sliding in, framed cards, etc). Professional. User speaks Bangla; reply in Bangla, short.",
  "status": "active",
  "created": "2026-12-11T14:30:16.469Z",
- "updated": "2026-12-11T14:30:16.469Z",
+ "updated": "2026-12-11T14:33:16.641Z",
  "tasks": [
   {
    "id": 1,
    "title": "Read toolbox contract",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
    "title": "Generate and check images for second half",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
@@ -32,8 +32,10 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Read toolbox contract",
+ "decisions": [
+  "Images: study.jpg=822f2fba (student pausing video, line 13-15), yawn.png cutout=8d772a61 (line 17-19), tired.jpg=963b753c (line 21, crop left to hide logo), talk.jpg=6ad071c7 (ending 23-25). URLs under https://video-generator.hmsojibol999.workers.dev/img/<id>.jpg. First half (lines 0-10) no images."
+ ],
+ "next": "Write HTML (Sora+IBM Plex, navy/teal first half grid bg, warm aurora second half), preview render",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": []
 }
