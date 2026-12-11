@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "done",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:55:16.300Z",
+ "updated": "2026-12-11T08:02:44.875Z",
  "tasks": [
   {
    "id": 1,
@@ -95,6 +95,7 @@
   "12-11T07:50 auto: commit a8021e3 to dev: Fix test hook: no Path import needed",
   "12-11T07:52 auto: commit 382bdf2 to dev: Example spec: preview at the end of each scene",
   "12-11T07:52 pending render 5a1c0de0000000000000000000000073",
-  "12-11T07:55 main 9e93bd2"
+  "12-11T07:55 main 9e93bd2",
+  "12-11T08:02 auto: commit 71e4b19 to dev: User video: seek(t) port of the uploaded Stop_Saying_Very page, with spec"
  ]
 }
