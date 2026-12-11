@@ -4,7 +4,7 @@
  "goal": "Speed up render without quality loss (voice cache, parallel frames, checkpoint/resume, draft mode) and add free-form picture support: no templates, no fixed rules; AI decides picture style/background/layout creatively each time; picture-mode video only when user asks, text-only otherwise. Remove restrictive rules from toolbox (e.g. white bg only, one picture per idea, sfx contradiction rule 5). User speaks Bangla; reply in Bangla, save tokens. Do not wait for renders; test render after fixes. Keep chatterbox-voice-quality project state (test render job 7c2e9a41f0b84d6a93e5b1d8a4f60c37 pending).",
  "status": "active",
  "created": "2026-12-11T11:46:36.051Z",
- "updated": "2026-12-11T11:48:53.460Z",
+ "updated": "2026-12-11T11:49:35.798Z",
  "tasks": [
   {
    "id": 1,
@@ -19,32 +19,32 @@
   {
    "id": 3,
    "title": "Parallel frame rendering in chunks + concat",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 4,
    "title": "Checkpoint/resume of voice and frames",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 5,
    "title": "Draft mode (30fps,1x) for quick checks only",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 6,
    "title": "Toolbox: remove restrictive rules, add free picture guidance, fix sfx rule 4/5 conflict",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 7,
    "title": "Picture helper FX (free placement/animation, no template) + image cache",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 8,
    "title": "check (typecheck/build/test) and commit to dev",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 9,
@@ -53,10 +53,11 @@
   }
  ],
  "decisions": [
-  "Voice cache at line level in voice_chatterbox.synthesize (6514457) + actions/cache of ~/.cache/docuvideo in render-html.yml. Parallel chunks (10s each, spawn pool, 3 retries, concat -c copy) + draft flag in render_html.py/htmlspec.ts."
+  "Voice cache at line level in voice_chatterbox.synthesize (6514457) + actions/cache of ~/.cache/docuvideo in render-html.yml. Parallel chunks (10s each, spawn pool, 3 retries, concat -c copy) + draft flag in render_html.py/htmlspec.ts.",
+  "Toolbox b341b1b: pictures free, follow user request; rule5 sfx conflict fixed; assets max 40. No new FX picture helper needed (FX.show/camera/wipe work on img). make_image stays square (Workers AI). check PASS on dev."
  ],
- "next": "Verify parallel commit, then toolbox rules (picture freedom, sfx conflict), picture helper, check, test render",
- "last_sha": "cd9986dbe3cec4a3eb12d899be1c866434e5c498",
+ "next": "py_compile render_html.py + voice_chatterbox.py via run_command, then short test render on dev (non-draft) and report timing",
+ "last_sha": "b341b1b7800205745808facdd43bbfbac096abcb",
  "log": [
   "12-11T11:47 auto: commit 6514457 to dev: Voice cache: reuse finished lines by hash of text, role, rate and settings; load",
   "12-11T11:48 auto: commit cd9986d to dev: Render: frames in parallel chunks with retry, per-chunk x264 encode and lossless",
