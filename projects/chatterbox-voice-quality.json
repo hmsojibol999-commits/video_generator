@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T11:27:40.484Z",
+ "updated": "2026-12-11T11:29:42.939Z",
  "tasks": [
   {
    "id": 1,
@@ -109,6 +109,7 @@
   "12-11T11:25 auto: commit 2cbcce4 to dev: Stop Saying Very: sound for every element entrance, strike, highlight, meter, sc",
   "12-11T11:25 auto: commit b348541 to dev: Toolbox: every motion needs a sound rule",
   "12-11T11:25 auto: run_command 05673e03: pip -q install faster-whisper imageio-ffmpeg >/dev/null 2>&1; curl -sL -o v.mp4 https://github.com/h",
-  "12-11T11:27 auto: run_command 5b8f5f26: pip -q install numpy >/dev/null 2>&1; cd scripts && python - <<'EOF'"
+  "12-11T11:27 auto: run_command 5b8f5f26: pip -q install numpy >/dev/null 2>&1; cd scripts && python - <<'EOF'",
+  "12-11T11:29 auto: run_command 47f7b1ee: python - <<'EOF'"
  ]
 }
