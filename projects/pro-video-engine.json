@@ -4,7 +4,7 @@
  "goal": "Make render_html produce professional, varied English-learning videos. Fix audio first (soft, natural sound effects; per-stem mixing so voice, music and effects sit at a medium level; measured loudness report). Then grow the motion toolbox, add transparent-background pictures, fonts and icons, larger previews, and design guidance that stops every video from looking the same. Work on dev; ship to main only after CI passes.",
  "status": "active",
  "created": "2026-12-11T07:03:35.498Z",
- "updated": "2026-12-11T07:52:58.471Z",
+ "updated": "2026-12-11T07:55:04.965Z",
  "tasks": [
   {
    "id": 1,
@@ -39,7 +39,7 @@
   {
    "id": 7,
    "title": "Port Stop Saying Very reel to seek(t) as quality reference",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 8,
@@ -56,9 +56,10 @@
   "Task 5 verified on runner: motion.jpg 1372x1212, preview.jpg 1524x1074; release step attaches both previews, only video.mp4 for final. Task 6: DESIGN guidance added to toolbox-doc.ts (a50be48), check PASS.",
   "Task 7 file committed: examples/html/stop-saying-very.html (26b0b55), not yet render-verified. NOTE: deployed worker/render_html tool runs main (old toolbox), so verify via workflow dispatch with ref dev, not the render_html tool.",
   "Added branch-only 'repo:' payload hook in render_html.py (ignored on main/master) + examples/html/stop-saying-very.spec.json, so dev renders can be tested via gh_run_workflow ref dev with payload 'repo:examples/html/stop-saying-very.spec.json' (5ce596a).",
-  "Dev render of Stop Saying Very works end to end (voice+timings+FX+icons+fonts+strike/mark all render). First preview was mid-animation; re-rendering with end-of-scene preview_times."
+  "Dev render of Stop Saying Very works end to end (voice+timings+FX+icons+fonts+strike/mark all render). First preview was mid-animation; re-rendering with end-of-scene preview_times.",
+  "Task 7 verified on dev: Stop Saying Very reference renders cleanly (strike, glow, mark, icons, per-word accent, recap rows). examples/html/stop-saying-very.html is the quality reference."
  ],
- "next": "check_render job 5a1c0de0000000000000000000000073 (end-of-scene frames). Fix layout issues only if seen, then mark task 7 done and do task 8 (check, CI on dev head, ship). Poll with check wait_seconds as a delay: render takes ~5 min.",
+ "next": "Task 8: confirm CI success on dev head, call ship (merge dev into main), confirm main CI/deploy, final checkpoint status done.",
  "last_sha": "382bdf20cc9ba8c11565f7502356571bb37bd885",
  "log": [
   "12-11T07:05 auto: commit c2ca7c5 to dev: Audio: soft effects, per-stem mix (voice/music/effects), ducking, limiter, loudn",
