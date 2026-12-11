@@ -148,7 +148,10 @@ def synthesize(jobs, log=print):
     ear = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
 
     def listen(path):
-        segments, _ = ear.transcribe(str(path), language="en", word_timestamps=True, beam_size=5,
+        # Hand over samples: faster-whisper's own file reader breaks with newer PyAV releases.
+        pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-ac", "1",
+                              "-ar", "16000", "-"], check=True, capture_output=True).stdout
+        segments, _ = ear.transcribe(np.frombuffer(pcm, np.float32), language="en", word_timestamps=True, beam_size=5,
                                      condition_on_previous_text=False)
         return [{"text": w.word.strip(), "start": float(w.start), "end": float(w.end)}
                 for s in segments for w in (s.words or [])]
