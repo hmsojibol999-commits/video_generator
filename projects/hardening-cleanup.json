@@ -1,0 +1,44 @@
+{
+ "slug": "hardening-cleanup",
+ "name": "hardening-cleanup",
+ "goal": "Lock main against direct tool writes (work on dev, ship only with passing CI), remove duplicate/stale files, update docs, add Worker tests, add an English vocabulary video template.",
+ "status": "active",
+ "created": "2026-12-11T04:50:50.221Z",
+ "updated": "2026-12-11T04:50:50.221Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Lock main in repo/dev tools and exec workflow",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Remove stray duplicate files",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Update HANDOFF/REPORT/README",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Add tests for the lock",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Add English vocabulary template",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "check CI and ship",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Lock main in repo/dev tools and exec workflow",
+ "last_sha": "5fc60d9e41d364a30ff4cf5c5b9f4d2f9f9d1b36",
+ "log": []
+}
