@@ -2,9 +2,9 @@
  "slug": "active-recall-video",
  "name": "active-recall-video",
  "goal": "English documentary-style 1920x1080 motion graphics video (~70s) from user's script \"You Understand English, But Why Can't You Speak It?\" (Active Recall). Fully English. First half (hook+problem) no images, pure motion graphics; second half (solution+ending) with AI images (make_image) only where explanation needs them, presented creatively (cutouts sliding in, framed cards, etc). Professional. User speaks Bangla; reply in Bangla, short.",
- "status": "active",
+ "status": "paused",
  "created": "2026-12-11T14:30:16.469Z",
- "updated": "2026-12-11T14:48:25.766Z",
+ "updated": "2026-12-11T16:15:20.202Z",
  "tasks": [
   {
    "id": 1,
@@ -39,7 +39,7 @@
   "404 cause: old image ids were saved truncated (8 chars) and/or expired (7 days). Regenerating; full ids. study=e796c4a5d8bc4141b546773d3274b98f.jpg",
   "New full image ids (img/<id>.jpg): study e796c4a5d8bc4141b546773d3274b98f, yawn(cutout, pass as .png cutout:true) 13338f53ecf84cfca3c536773fa211b2, tired a1612afd89084a99acf9efe877ce2e04, talk 8c9159b55c2a490199a8d00a1133dd1f"
  ],
- "next": "When user says done: check_render 3db87b2d7a4e4430887315d6db29f931, review contact sheet, fix, then final render (preview:false).",
+ "next": "PAUSED. Only pending: user says preview done -> check_render 3db87b2d7a4e4430887315d6db29f931, review, final render. Old image ids/logs obsolete; use decisions line with full ids only.",
  "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
  "log": [
   "12-11T14:39 Preview job_id d11a77ad82534cc68ff01035c1cf0c89 pending; HTML is in my last render_html call (not committed)",
@@ -47,6 +47,7 @@
   "12-11T14:45 auto: run_command b4b1f451: for id in 822f2fba 8d772a61 963b753c 6ad071c7; do for ext in jpg png; do echo \"$id.$ext $(curl -s -o",
   "12-11T14:45 Preview d11a77ad failed: render_html.py download() HTTP 404 on an image asset URL. Checking which of 4 image ids 404s (jpg/png).",
   "12-11T14:46 Resumed. Old 8-char image ids unusable; study regenerated e796c4a5d8bc4141b546773d3274b98f. Regenerating yawn, tired, talk.",
-  "12-11T14:48 HTML rewritten (not committed). Preview job_id 3db87b2d7a4e4430887315d6db29f931 queued; waiting for user."
+  "12-11T14:48 HTML rewritten (not committed). Preview job_id 3db87b2d7a4e4430887315d6db29f931 queued; waiting for user.",
+  "12-11T16:15 Paused by user for engine-v2-lean work. Old 8-char ids/failed d11a77ad job are garbage."
  ]
 }
