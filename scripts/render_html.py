@@ -43,7 +43,7 @@ def load_spec():
             if not html_rel.startswith("examples/") or ".." in html_rel:
                 sys.exit("html_file must be a path under examples/")
             spec["html"] = open(html_rel, encoding="utf-8").read()
-        for key, value in {"fps": 30, "music": "default", "music_volume": 0.35, "sfx": [], "assets": [],
+        for key, value in {"fps": 60, "music": "default", "music_volume": 0.35, "sfx": [], "assets": [],
                            "preview_times": [], "preview": False, "rate": 0, "voice": "en-US-AriaNeural"}.items():
             spec.setdefault(key, value)
         return spec
@@ -483,6 +483,7 @@ def main():
         browser = p.chromium.launch(args=["--proxy-server=http://127.0.0.1:9",
                                           "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"])
         context = browser.new_context(viewport={"width": spec["width"], "height": spec["height"]},
+                                      device_scale_factor=2,  # 2x supersampling, scaled down when encoding
                                       service_workers="block")
         context.route("**/*", route)
         context.route_web_socket("**/*", lambda ws: ws.close())
@@ -503,9 +504,11 @@ def main():
         if total > MAX_SECONDS:
             sys.exit("Voice-over makes the video longer than the limit")
 
-        def frame(at):
+        def frame(at, full=False):
             page.evaluate("t => seek(t)", min(at, duration - 0.001))
-            return page.screenshot(type="jpeg", quality=92)
+            if full:  # lossless 2x frame for the video
+                return page.screenshot(type="png")
+            return page.screenshot(type="jpeg", quality=92, scale="css")
 
         if preview:
             times = preview_times(spec, timings, duration, total)
@@ -514,8 +517,7 @@ def main():
                     shot = frame(at)
                 except Exception as error:  # report it, still show the frame
                     errors.append(f"seek({at:.2f}): {str(error)[:200]}")
-                    shot = page.screenshot(type="jpeg", quality=92)
-                (OUT / f"p{n:02d}.jpg").write_bytes(shot)
+                    shot = page.screenshot(type="jpeg", quality=92, scale="css").write_bytes(shot)
             motion_at = spec.get("motion_at")
             if motion_at is None:
                 motion_at = max(0.0, timings[1]["start"] - 0.4) if len(timings) > 1 else 0.0
@@ -524,20 +526,22 @@ def main():
                 try:
                     shot = frame(at)
                 except Exception:
-                    shot = page.screenshot(type="jpeg", quality=85)
+                    shot = page.screenshot(type="jpeg", quality=85, scale="css")
                 (OUT / f"m{n:02d}.jpg").write_bytes(shot)
             browser.close()
             contact_sheet(len(times), spec["width"], spec["height"])
             motion_strip(8, spec["width"], spec["height"])
         else:
             ffmpeg = subprocess.Popen(
-                ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps), "-i", "-",
-                 "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(silent)],
+                ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", str(fps), "-i", "-",
+                 "-vf", f"scale={spec['width']}:{spec['height']}:flags=lanczos",
+                 "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-profile:v", "high",
+                 "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p", str(silent)],
                 stdin=subprocess.PIPE)
             frames = round(total * fps)
             total = frames / fps
             for n in range(frames):
-                ffmpeg.stdin.write(frame(n / fps))
+                ffmpeg.stdin.write(frame(n / fps, full=True))
                 if n % (fps * 5) == 0:
                     print(f"Frame {n}/{frames}", flush=True)
             ffmpeg.stdin.close()

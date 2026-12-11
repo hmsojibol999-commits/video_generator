@@ -42,7 +42,7 @@ export const HtmlSpecShape = {
     .describe("English by default. Use a bn-BD voice for Bangla text."),
   width: z.number().int().min(240).max(1920).refine(even, "must be even").default(1920),
   height: z.number().int().min(240).max(1920).refine(even, "must be even").default(1080),
-  fps: z.number().int().min(10).max(60).default(30),
+  fps: z.number().int().min(10).max(60).default(60),
   music: z.union([z.enum(["default", "none"]), httpsUrl]).default("default")
     .describe('"default", "none", or an https URL of an mp3/wav/ogg/m4a file'),
   music_volume: z.number().min(0).max(1).default(0.35),
