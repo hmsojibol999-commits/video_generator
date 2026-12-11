@@ -14,6 +14,14 @@ FX.confetti(canvas,t,{at,x,y,count}) (own canvas)
 FX.camera(el,t,{at,dur,from,to}) slow zoom   FX.shake(el,t,{at,dur,power})
 FX.typewriter(el,t,text,{at,cps})
 FX.captions(el,t,voiceIndex,{color,scale}) karaoke caption synced to speech
+FX.ease also has spring expo smooth. The helpers below are pure functions of t: call them in seek.
+FX.scene(el,t,{at,end,fade}) show only in [at,end); returns local time
+FX.reveal(el,t,{at,by,stagger,dur,from,dist}) word/char text reveal; by: word char (use word for Bangla); from: up down left right pop blur fade
+FX.wipe(el,t,{at,dur,dir,out}) clip reveal; dir: left right up down circle
+FX.curtain(el,t,{at,dur,dir,color}) full-screen transition panel; returns the moment to swap scenes
+FX.strike(el,t,{at,dur,color}) line struck through a word   FX.mark(el,t,{at,dur,color}) highlighter swipe
+FX.draw(svgNode,t,{at,dur}) draw a stroke (path, line, circle)   FX.counter(el,t,{at,dur,from,to,decimals,prefix,suffix})
+FX.glow(el,t,{at,color,size,pulse}) text glow   FX.finish(canvas,t,{grain,vignette}) film grain + vignette on a top canvas
 FX.line(i) VOICE[i] with safe default    FX.rand(n) repeatable random
 FX.sfx(at,name,volume) call once at load (not inside seek).
   names: whoosh swish pop click tick ding correct wrong riser
