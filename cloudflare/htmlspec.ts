@@ -1,0 +1,53 @@
+// Input schema for the render_html tool (used by the Cloudflare Worker).
+import { z } from "zod";
+
+export const HTML_VOICES = ["en-US-AriaNeural", "en-US-GuyNeural", "bn-BD-NabanitaNeural", "bn-BD-PradeepNeural"] as const;
+export const HTML_MAX_BYTES = 500_000;
+// GitHub limits workflow_dispatch inputs to 65,535 characters.
+export const PAYLOAD_MAX_CHARS = 60_000;
+
+const httpsUrl = z.string().max(1000).regex(/^https:\/\/\S+$/, "must be an https:// URL");
+const even = (n: number) => n % 2 === 0;
+
+export const HtmlSpecShape = {
+  html: z.string().min(1).describe("Complete self-contained HTML. Must define DURATION (seconds) and seek(t)."),
+  voiceover: z.array(z.object({
+    start: z.number().min(0).max(600),
+    text: z.string().trim().min(1).max(600),
+  })).max(100).default([]).describe("Spoken lines with their start time in seconds"),
+  voice: z.enum(HTML_VOICES).default("en-US-AriaNeural")
+    .describe("English by default. Use a bn-BD voice for Bangla text."),
+  width: z.number().int().min(240).max(1920).refine(even, "must be even").default(1920),
+  height: z.number().int().min(240).max(1920).refine(even, "must be even").default(1080),
+  fps: z.number().int().min(10).max(60).default(30),
+  music: z.union([z.enum(["default", "none"]), httpsUrl]).default("default")
+    .describe('"default", "none", or an https URL of an mp3/wav/ogg/m4a file'),
+  music_volume: z.number().min(0).max(1).default(0.35),
+  assets: z.array(z.object({
+    name: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}$/, "plain file name only"),
+    url: httpsUrl,
+  })).max(20).default([]).describe('Files the HTML loads as "assets/<name>"'),
+};
+
+export const HtmlSpecSchema = z.object(HtmlSpecShape);
+export type HtmlSpec = z.infer<typeof HtmlSpecSchema>;
+
+/** Validate, gzip and base64 the spec so it fits in a workflow_dispatch input. */
+export async function packHtmlSpec(input: unknown): Promise<string> {
+  const spec = HtmlSpecSchema.parse(input);
+  if (new TextEncoder().encode(spec.html).length > HTML_MAX_BYTES) {
+    throw new Error(`HTML is too large. Maximum is ${HTML_MAX_BYTES} bytes.`);
+  }
+  if (new Set(spec.assets.map((a) => a.name)).size !== spec.assets.length) {
+    throw new Error("Asset names must be unique.");
+  }
+  const stream = new Blob([JSON.stringify(spec)]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const payload = btoa(binary);
+  if (payload.length > PAYLOAD_MAX_CHARS) {
+    throw new Error(`Compressed request is ${payload.length} characters; GitHub allows about ${PAYLOAD_MAX_CHARS}. Move embedded images or fonts into assets.`);
+  }
+  return payload;
+}

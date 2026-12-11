@@ -1,0 +1,26 @@
+{
+  "title": "The Journey of Coffee",
+  "preset": "documentary-dark",
+  "aspect": "16:9",
+  "music": { "query": "calm ambient", "volume": 0.15 },
+  "scenes": [
+    {
+      "id": "intro",
+      "narration": "Every morning, billions of cups of coffee are poured around the world. But each one begins far away, on a small green plant.",
+      "footage_query": "coffee plantation",
+      "overlay": { "type": "title", "data": { "text": "The Journey of Coffee", "subtitle": "From farm to cup" } }
+    },
+    {
+      "id": "producers",
+      "narration": "Most of the world's coffee comes from just a few countries. Brazil alone grows more than a third of it.",
+      "footage_query": "coffee harvest",
+      "overlay": { "type": "bar_chart", "data": { "title": "Share of world coffee output (approx.)", "labels": ["Brazil", "Vietnam", "Colombia", "Indonesia", "Ethiopia"], "values": [37, 17, 7, 6, 5], "unit": "%" } }
+    },
+    {
+      "id": "roast",
+      "narration": "After harvest, the beans are dried, roasted and ground. Only then are they ready for your cup.",
+      "footage_query": "coffee roasting",
+      "overlay": { "type": "bullet_list", "data": { "title": "From farm to cup", "items": ["Harvest the cherries", "Dry and roast the beans", "Grind and brew"] } }
+    }
+  ]
+}

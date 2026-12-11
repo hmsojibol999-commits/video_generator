@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ছোট অভ্যাস</title>
+<style>
+html,body{margin:0;background:#000;height:100%;overflow:hidden;font-family:"Noto Sans Bengali","Hind Siliguri",FreeSans,sans-serif}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center;overflow:hidden;background:#10131f;color:#f6f1e7}
+.blob{position:absolute;border-radius:50%;opacity:.16}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;visibility:hidden}
+.kicker{font-size:48px;margin-bottom:28px;color:var(--c)}
+.line{font-size:132px;font-weight:700;line-height:1.35;white-space:nowrap}
+.word{display:inline-block;margin:0 18px}
+.accent{color:var(--c)}
+.bar{height:12px;border-radius:6px;background:var(--c);margin-top:44px}
+#progress{position:absolute;left:0;bottom:0;height:10px;background:#f6f1e7;opacity:.6}
+#play{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font:600 18px sans-serif;padding:12px 28px;border:0;border-radius:30px;background:#ffcc4d;color:#111;cursor:pointer}
+</style></head><body>
+<div id="stage"></div>
+<button id="play" data-render-hide>▶ চালু করুন (সাউন্ডসহ)</button>
+<script>
+const SCENES=[
+ {k:"একটা প্রশ্ন",a:"বড় পরিবর্তন",b:"কীভাবে আসে?",c:"#ffcc4d",v:"বড় পরিবর্তন কীভাবে আসে?"},
+ {k:"হঠাৎ করে নয়",a:"আসে ছোট ছোট",b:"অভ্যাস থেকে",c:"#4ddfc0",v:"হঠাৎ করে নয়। আসে ছোট ছোট অভ্যাস থেকে।"},
+ {k:"প্রতিদিন",a:"মাত্র ১০ পাতা",b:"বই পড়ুন",c:"#ff7a66",v:"প্রতিদিন মাত্র দশ পাতা বই পড়ুন।"},
+ {k:"এক বছরে",a:"৩,৬৫০ পাতা",b:"অনেকগুলো বই!",c:"#8fa8ff",v:"এক বছরে তিন হাজার ছয়শ পঞ্চাশ পাতা।"},
+ {k:"তাই",a:"আজই",b:"শুরু করুন",c:"#ffcc4d",v:"তাই আজই শুরু করুন।"}];
+const LEN=5, DURATION=SCENES.length*LEN;
+const stage=document.getElementById('stage');
+const blobs=[0,1,2].map(i=>{const d=document.createElement('div');d.className='blob';d.style.width=d.style.height=(520+i*180)+'px';stage.appendChild(d);return d});
+const words=s=>s.split(' ').map(w=>`<span class="word">${w}</span>`).join('');
+const els=SCENES.map(s=>{const d=document.createElement('div');d.className='scene';d.style.setProperty('--c',s.c);
+ d.innerHTML=`<div class="kicker">${s.k}</div><div class="line">${words(s.a)}</div><div class="line accent">${words(s.b)}</div><div class="bar"></div>`;stage.appendChild(d);return d});
+const prog=document.createElement('div');prog.id='progress';stage.appendChild(prog);
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-clamp(x),3);
+function seek(t){
+ const i=Math.min(SCENES.length-1,Math.floor(t/LEN)), u=t-i*LEN;
+ blobs.forEach((b,n)=>{b.style.background=SCENES[i].c;b.style.left=(200+n*620+Math.sin(t*.4+n*2)*220-300)+'px';b.style.top=(250+Math.cos(t*.5+n)*300-200)+'px'});
+ els.forEach((e,n)=>e.style.visibility=n===i?'visible':'hidden');
+ const e=els[i], out=i<SCENES.length-1?clamp((u-(LEN-.4))/.4):0;
+ e.style.opacity=1-out; e.style.transform=`translateY(${-60*out}px) scale(${1+u*.008})`;
+ const k=e.querySelector('.kicker'), kp=ease(u/.5); k.style.opacity=kp; k.style.transform=`translateY(${(1-kp)*-40}px)`;
+ e.querySelectorAll('.word').forEach((w,n)=>{const p=ease((u-.3-n*.22)/.6);w.style.opacity=p;w.style.transform=`translateY(${(1-p)*90}px) rotate(${(1-p)*6}deg)`});
+ e.querySelector('.bar').style.width=(520*ease((u-1.3)/.8))+'px';
+ prog.style.width=(1920*t/DURATION)+'px';
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();seek(2);
+let ac,raf;
+document.getElementById('play').onclick=function(){
+ if(ac)ac.close(); cancelAnimationFrame(raf); ac=new AudioContext(); const t0=ac.currentTime+.05;
+ const tone=(f,at,dur,vol,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(vol,t0+at+.04);g.gain.exponentialRampToValueAtTime(.001,t0+at+dur);
+  o.connect(g).connect(ac.destination);o.start(t0+at);o.stop(t0+at+dur)};
+ const chords=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6]];
+ chords.forEach((c,i)=>{c.forEach(f=>tone(f,i*LEN,LEN,.05));for(let n=0;n<10;n++)tone(c[n%3]*2,i*LEN+n*.5,.35,.05,'triangle');tone(880,i*LEN+.3,.6,.12)});
+ const tick=()=>{const t=Math.max(0,ac.currentTime-t0);seek(Math.min(t,DURATION-.001));if(t<DURATION)raf=requestAnimationFrame(tick);else this.style.display=''};
+ this.style.display='none';tick();
+};
+</script></body></html>

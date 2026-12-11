@@ -1,0 +1,9 @@
+{
+  "name": "minimal-light",
+  "description": "Calm and airy: light panels, blue accent, soft dip-to-white transitions.",
+  "colors": { "background": "#f5f3ef", "text": "#ffffff", "accent": "#2f6fed", "muted": "#6e6e73", "panel": "rgba(245,243,239,0.93)", "panelText": "#1d1d1f" },
+  "fonts": { "heading": "'Avenir Next', 'Segoe UI', Roboto, Arial, sans-serif", "body": "'Avenir Next', 'Segoe UI', Roboto, Arial, sans-serif" },
+  "captions": { "fontSize": 54, "color": "#1d1d1f", "highlight": "#2f6fed", "stroke": "none", "background": "rgba(255,255,255,0.9)", "wordsPerPage": 5, "uppercase": false, "weight": 700 },
+  "transition": { "type": "dip", "frames": 15 },
+  "grade": { "darken": 0.08, "vignette": false, "zoom": 1.05 }
+}
