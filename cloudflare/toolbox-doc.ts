@@ -23,6 +23,8 @@ FX.strike(el,t,{at,dur,color}) line struck through a word   FX.mark(el,t,{at,dur
 FX.draw(svgNode,t,{at,dur}) draw a stroke (path, line, circle)   FX.counter(el,t,{at,dur,from,to,decimals,prefix,suffix})
 FX.glow(el,t,{at,color,size,pulse}) text glow   FX.finish(canvas,t,{grain,vignette}) film grain + vignette on a top canvas
 FX.line(i) VOICE[i] with safe default    FX.rand(n) repeatable random
+FX.icon(name,{size,color,stroke,fill}) returns inline SVG line icon: el.innerHTML = FX.icon('check',{size:90,color:'#06d6a0'}). Animate it with FX.draw on its path or FX.show.
+  names: check x plus minus arrow-right arrow-left arrow-up arrow-down star heart bulb clock book play sparkles target trophy flag bell mic speaker eye question warning sun cloud globe chat pencil flame bolt circle-check circle-x home user
 FX.sfx(at,name,volume) call once at load (not inside seek).
   names: whoosh swish pop click tick ding correct wrong riser
 
@@ -30,6 +32,8 @@ GSAP: build one paused timeline at load, then in seek call tl.seek(t, false).
 Do not use CSS animations, setTimeout or requestAnimationFrame.
 
 Images: call make_image, then pass {name:"x.jpg",url} in assets and use <img src="assets/x.jpg">.
+Transparent picture: ask make_image for the subject on a plain white background, then pass {name:"x.png",url,cutout:true} (name must end in .png). The white becomes transparent so it can sit on any background, move and scale.
 Draw all text in HTML, never inside AI images.
 Layout: fill the viewport. Vertical video: width 1080, height 1920. Bangla font: "Noto Sans Bengali".
+Installed fonts (use exact names in font-family, add a fallback): Inter, Montserrat, Roboto, Open Sans, Lato, Quicksand, Comfortaa, Bebas Neue, Lobster Two, Space Grotesk, Sora, Manrope, IBM Plex Sans, IBM Plex Serif, JetBrains Mono, Noto Sans, Noto Sans Bengali, Noto Color Emoji (emoji). Poppins is NOT installed. Pick fonts to match the topic; do not use one font for every video.
 Workflow: render_html with preview:true -> check_render shows frames -> fix -> render with preview:false.`;
