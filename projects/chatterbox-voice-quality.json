@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:22:12.210Z",
+ "updated": "2026-12-11T09:24:56.671Z",
  "tasks": [
   {
    "id": 1,
@@ -66,9 +66,10 @@
   "User chose Chatterbox (MIT), not Pocket TTS/Gemini; Bangla later. No separate voice audition needed. Prefers fork of resemble-ai/chatterbox in their GitHub (ask user to press Fork if tools can't); install pinned, don't paste its source into engine.",
   "Tasks 1-4 coded on dev b7b7cc6 (scripts/voice_chatterbox.py, render_html.py, htmlspec.ts, render-html.yml); typecheck/build/test PASS. Not yet verified on runner. Uses model's built-in voice.",
   "External AI review of sample a02: emotion 4, naturalness 5, speed ~165+wpm too fast, pauses too short. User's own opinion not yet given. Its sync-lag claim looks wrong (it assumed speech starts at 0.0; engine says 0.35).",
-  "Measured a02: 30fps; line starts accurate (within 0.05s), so no global sync shift. But last-word end is early by up to 0.4s, shortening pauses: in make_voice use real clip length for chatterbox lines. Mid-line word timing not independently verified."
+  "Measured a02: 30fps; line starts accurate (within 0.05s), so no global sync shift. But last-word end is early by up to 0.4s, shortening pauses: in make_voice use real clip length for chatterbox lines. Mid-line word timing not independently verified.",
+  "User feedback on sample: voice too fast, sync loose, fps low. Wants ALL remaining tasks finished first, then he tests a full render himself (no more samples)."
  ],
- "next": "Ask user if they like the voice itself. Then fix pace (~135wpm), 0.6-0.8s sentence gaps (stop merging short sentences), end timing, stronger emotion; re-render voice-sample (ref dev); user listens.",
+ "next": "Fix pace ~135wpm, 0.6-0.8s gaps, real clip end timing in make_voice; then tasks 6-10; ship; task 11.",
  "last_sha": "20199e6737cd2afd6be0d60ad15585e793e4066a",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
