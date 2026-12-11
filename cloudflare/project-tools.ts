@@ -91,6 +91,20 @@ async function setActive(env: RepoEnv, slug: string): Promise<void> {
   await writeJson(env, "projects/_active.json", { slug }, cur?.sha, `active: ${slug}`);
 }
 
+/** A finished project is removed so only unfinished work stays in the state branch. */
+async function removeProject(env: RepoEnv, slug: string): Promise<void> {
+  const active = await readJson<{ slug: string }>(env, "projects/_active.json");
+  const paths = [`projects/${slug}.json`, ...(active?.data.slug === slug ? ["projects/_active.json"] : [])];
+  for (const path of paths) {
+    const cur = await readJson<unknown>(env, path);
+    if (!cur) continue;
+    await ghJson(env, `/contents/${seg(path)}`, {
+      method: "DELETE",
+      body: JSON.stringify({ message: `finished: ${slug}`, sha: cur.sha, branch: STATE_BRANCH }),
+    });
+  }
+}
+
 async function resolveSlug(env: RepoEnv, name?: string): Promise<string> {
   if (name) return slugify(name);
   const a = await readJson<{ slug: string }>(env, "projects/_active.json");
@@ -200,6 +214,10 @@ export function registerProjectTools(server: McpServer, env: RepoEnv): void {
         if (a.note) pushLog(st, a.note);
         if (sha) st.last_sha = sha;
       });
+      if (s.status === "done") {
+        await removeProject(env, slug);
+        return ok(`Finished ${slug}: state file deleted, only unfinished projects are kept.`);
+      }
       if (a.name) await setActive(env, slug).catch(() => undefined);
       const done = s.tasks.filter((t) => t.status === "done").length;
       return ok(`Saved ${slug}: ${done}/${s.tasks.length} done. Next: ${s.next || "(not set)"}${missing.length ? `. Unknown task ids ignored: ${missing.join(",")}` : ""}`);
