@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:28:13.096Z",
+ "updated": "2026-12-11T09:29:37.680Z",
  "tasks": [
   {
    "id": 1,
@@ -54,7 +54,7 @@
   {
    "id": 10,
    "title": "check passes, ship dev to main, tell user to refresh connector if tool schema changed",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 11,
@@ -71,9 +71,10 @@
   "Pace via PACE=0.84 atempo always; gap 0.7s; stronger presets; real clip end for wav (commit 7171dab)",
   "fps 60 default (htmlspec.ts + render_html.py), device_scale_factor 2 + lanczos downscale, PNG frames, x264 slow crf15, timeout 340min. Parallel split deferred: only if full render too slow. Commit 26d3417.",
   "Added sfx slide/strike/highlight/reveal (render_html.py effect + htmlspec SFX_NAMES); ducking already in mux. Toolbox doc rules added (commit 068cc94).",
-  "removeProject deletes projects/<slug>.json (+_active if same) on status done (a9d3925). Don't set status done on this project until user approves video; deleting loses state."
+  "removeProject deletes projects/<slug>.json (+_active if same) on status done (a9d3925). Don't set status done on this project until user approves video; deleting loses state.",
+  "py_compile OK; shipped dev->main 30437f8."
  ],
- "next": "Read py_compile job result; if OK ship dev->main, then task 11 (re-make Stop Saying Very, user approves)",
+ "next": "Task 11: render Stop Saying Very full video (ref dev, repo: payload), user watches and approves",
  "last_sha": "a9d3925c85f8c98dfb293878aa1b21281b9200c5",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
