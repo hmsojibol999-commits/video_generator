@@ -2,9 +2,9 @@
  "slug": "engine-v2-lean",
  "name": "engine-v2-lean",
  "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
- "status": "active",
+ "status": "done",
  "created": "2026-12-11T16:15:27.343Z",
- "updated": "2026-12-11T16:22:37.985Z",
+ "updated": "2026-12-11T16:22:44.028Z",
  "tasks": [
   {
    "id": 1,
@@ -54,9 +54,10 @@
   "Commit 8c46906: FX.stagger + FX.bars added to scripts/toolbox.js and toolbox-doc. Existing FX already = block library; blocks stay optional helpers, custom HTML still allowed. Needs node --check.",
   "e7abead: make_image preview flag. dev check PASS. Task 7 skipped: gh_* serves other repos, schemas are deferred, merge is risky.",
   "70e6acb: HANDOFF.md updated. All code on dev (3f5b7cd, 8c46906, e7abead, 70e6acb). Nothing merged to main.",
-  "ba9bfa5: get_html_prompt tool + html_video prompt + cloudflare/agent-prompt.ts. dev check PASS, toolbox syntax OK. User ordered merge: shipping now."
+  "ba9bfa5: get_html_prompt tool + html_video prompt + cloudflare/agent-prompt.ts. dev check PASS, toolbox syntax OK. User ordered merge: shipping now.",
+  "Shipped dev->main as 40e6d54. Cloudflare auto-deploys; user must refresh connector."
  ],
- "next": "Run ship (dev -> main). Then tell user to reconnect MCP and test get_html_prompt.",
+ "next": "Done. Optional: test get_html_prompt after connector refresh. Resume active-recall-video (paused) when user wants.",
  "last_sha": "ba9bfa5317ed439951a8c546ce1a43d1152fe714",
  "log": [
   "12-11T16:16 auto: commit 3f5b7cd to dev: engine-v2: wait_render tool, render_html html_path+edits (no HTML resend)",
