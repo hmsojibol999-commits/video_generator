@@ -4,7 +4,7 @@
  "goal": "English only. User just says \"make a video\": engine uses Chatterbox voice and picks emotion itself (no manual tuning). Words, animation, SFX synced; sharp 60fps; no unspoken text on screen. Render time not a concern. User speaks Bangla; reply in Bangla, save tokens. Don't wait on renders: say it's running, check when user messages.",
  "status": "active",
  "created": "2026-12-11T09:00:15.422Z",
- "updated": "2026-12-11T09:20:18.943Z",
+ "updated": "2026-12-11T09:20:27.303Z",
  "tasks": [
   {
    "id": 1,
@@ -64,9 +64,10 @@
  ],
  "decisions": [
   "User chose Chatterbox (MIT), not Pocket TTS/Gemini; Bangla later. No separate voice audition needed. Prefers fork of resemble-ai/chatterbox in their GitHub (ask user to press Fork if tools can't); install pinned, don't paste its source into engine.",
-  "Tasks 1-4 coded on dev b7b7cc6 (scripts/voice_chatterbox.py, render_html.py, htmlspec.ts, render-html.yml); typecheck/build/test PASS. Not yet verified on runner. Uses model's built-in voice."
+  "Tasks 1-4 coded on dev b7b7cc6 (scripts/voice_chatterbox.py, render_html.py, htmlspec.ts, render-html.yml); typecheck/build/test PASS. Not yet verified on runner. Uses model's built-in voice.",
+  "External AI review of sample a02: emotion 4, naturalness 5, speed ~165+wpm too fast, pauses too short. User's own opinion not yet given. Its sync-lag claim looks wrong (it assumed speech starts at 0.0; engine says 0.35)."
  ],
- "next": "When user messages: check_render c4a77e12b0f94d3e9a1c5e8d2f6b0a02; report must say 'voice engine: chatterbox'; then user listens.",
+ "next": "command_result that job; then in voice_chatterbox.py: slower pace (~130-140 wpm), 0.6-0.8s sentence gaps (don't merge short sentences away), stronger presets; new sample.",
  "last_sha": "20199e6737cd2afd6be0d60ad15585e793e4066a",
  "log": [
   "12-11T09:00 Upstream reported retired Aug 2026, so pin. Output is watermarked. CPU speed on our runner not yet measured.",
@@ -75,6 +76,7 @@
   "12-11T09:03 Sample render running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a01, spec examples/html/voice-sample.spec.json, ref dev.",
   "12-11T09:11 auto: commit 20199e6 to dev: Voice check: decode audio with ffmpeg (newer PyAV breaks faster-whisper's file r",
   "12-11T09:11 Run ...a01 fell back to edge-tts (PyAV 'metadata_errors'); fixed by feeding numpy to whisper. Retry running: job c4a77e12b0f94d3e9a1c5e8d2f6b0a02.",
-  "12-11T09:20 auto: run_command 430f067b: which ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get updat"
+  "12-11T09:20 auto: run_command 430f067b: which ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get updat",
+  "12-11T09:20 Measuring sample audio onsets: run_command job 430f067bd7bf42d89848935f33bd94d3."
  ]
 }
