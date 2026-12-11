@@ -1,0 +1,54 @@
+{
+ "slug": "engine-v2-lean",
+ "name": "engine-v2-lean",
+ "goal": "Make the DocuVideo MCP engine token-cheap for Claude without limiting creativity. Claude stays the brain; background does heavy work. Work ONLY on branch dev; NEVER merge to main until the user explicitly orders it. Keep creativity: blocks are optional helpers, custom HTML always still allowed. Checkpoint after each task.",
+ "status": "active",
+ "created": "2026-12-11T16:15:27.343Z",
+ "updated": "2026-12-11T16:15:27.343Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Audit: read cloudflare/worker.ts, repo-tools.ts, toolbox-doc.ts, project-tools.ts outlines; list duplicate tools and token-heavy outputs",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Add wait_render tool: server-side wait up to ~50s, returns compact done+url or short error",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Add patch_html tool: store html in repo path, apply old/new edits, no full resend",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Let render_html accept html_path (render from repo file) so HTML is not resent",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Add engine/blocks.js optional block library (title, caption, lower-third, slide, chart, quote, transition, outro) + docs in toolbox-doc",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Make errors/results compact (error_summary max ~10 lines, make_image returns url only unless preview asked)",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Merge/alias duplicate gh_* vs repo_* tools to cut schema tokens",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "Typecheck+test via check on dev, update HANDOFF.md, report to user (NO merge until ordered)",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Audit: read cloudflare/worker.ts, repo-tools.ts, toolbox-doc.ts, project-tools.ts outlines; list duplicate tools and token-heavy outputs",
+ "last_sha": "70c2dc5a66a2b0c24938bb4393689e3cd4ac1c09",
+ "log": []
+}
