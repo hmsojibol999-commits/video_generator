@@ -4,12 +4,12 @@
  "goal": "Clean garbage from video_generator (and list other repos) WITHOUT breaking anything. Audit first (read-only), show the user an exact delete list, delete only after user approval, work on dev, check must pass, ship after approval. Never delete: scripts/, cloudflare/, .github/workflows in use, examples referenced by tests, anything unclear.",
  "status": "active",
  "created": "2026-12-12T09:27:07.672Z",
- "updated": "2026-12-12T09:27:51.407Z",
+ "updated": "2026-12-12T09:28:08.842Z",
  "tasks": [
   {
    "id": 1,
    "title": "Audit repo tree on main/dev: find unused, duplicate, temp, huge or generated files; check which are referenced by code/tests/workflows",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
@@ -32,8 +32,10 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Audit repo tree on main/dev: find unused, duplicate, temp, huge or generated files; check which are referenced by code/tests/workflows",
+ "decisions": [
+  "Legacy Puppeteer set (render.mjs, mux.mjs, tts.py, content/script.json, engine/template.html, workflows/render.yml) unreferenced; kept in backup/pre-docuvideo. Other 14 repos untouched."
+ ],
+ "next": "command_result 226992e822374093ac7ec886ee1141ab (release audit), then show delete list to user and wait for approval. Delete nothing before approval.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-12T09:27 auto: run_command 226992e8: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-}}\"; echo \"token: ${GH_TOKEN:+present}\"; "
