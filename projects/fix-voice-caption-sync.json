@@ -4,27 +4,27 @@
  "goal": "video_generator: user reports in Test Video 2 (made before the 3D engine) that midway the voice stalls / says something else / drifts from subtitles, and the karaoke caption yellow word highlight is not in time with the speech. Find the root cause in TTS + word timing + FX.captions, fix it for all future videos, prove with a re-render of test video 2. Work on branch dev, ship after CI. Effects and visuals were fine. User is phone-only, replies in Bangla. Previous project engine-v4-3d-and-fx is finished and shipped (c4a528e).",
  "status": "active",
  "created": "2026-12-12T15:55:16.140Z",
- "updated": "2026-12-12T15:57:01.279Z",
+ "updated": "2026-12-12T15:57:17.788Z",
  "tasks": [
   {
    "id": 1,
    "title": "Locate test video 2 and its render job/report; note where voice and captions drift",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
    "title": "Find root cause in TTS generation, word timing and FX.captions code",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "Fix voice stall / wrong speech (TTS engine side)",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 4,
    "title": "Fix word-level highlight timing",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 5,
@@ -42,9 +42,11 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Locate test video 2 and its render job/report; note where voice and captions drift",
- "last_sha": "499961841e7f114cdc469d98863e189cbc2af226",
+ "decisions": [
+  "Cause: takes with long inner pauses/babble were accepted; caption times came from Whisper. Fix in scripts/voice_chatterbox.py (719234c): squeeze_silence, too_long, ctc_align, TAKES=5, cache v3."
+ ],
+ "next": "Check aligner test run_command 7881851c078740a8a2357d57cabc0bda, then ship, re-render examples/test-video-2.html from main with its LINES as voiceover.",
+ "last_sha": "719234c445ac905c60265190a5e5e310c6cffe66",
  "log": [
   "12-12T15:56 auto: commit 719234c to dev: voice: remove dead air, reject dragging takes, forced-align word timings for kar",
   "12-12T15:57 auto: run_command 7881851c: pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu && pi"
