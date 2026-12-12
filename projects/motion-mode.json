@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:56:24.548Z",
+ "updated": "2026-12-12T09:02:15.323Z",
  "tasks": [
   {
    "id": 1,
@@ -73,9 +73,10 @@
   "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then.",
   "Committed on dev: 69838dc sfx_library.py; 9295ce3 render_html.py (effect fallback + unknown-name warning) + htmlspec.ts SFX_NAMES; 83e4470 toolbox-doc lists + sound design text.",
   "SFX done on dev: 113 new sounds (sfx_library.py), wired in effect() fallback, unknown-name warning, SFX_NAMES + doc lists match (test passed), built-ins intact, check PASS. Added sfx-demo example (8363a01). User wants both merges together: ship next, then render sfx-demo + motion examples from main.",
-  "SHIPPED dev to main: 848262a (Motion Mode + FX + examples + SFX library + earlier speed-and-pictures commits). Cloudflare deploying."
+  "SHIPPED dev to main: 848262a (Motion Mode + FX + examples + SFX library + earlier speed-and-pictures commits). Cloudflare deploying.",
+  "Verified on main (848262a): route map draft renders with real toolbox (same 14375849 bytes as polyfill test), sfx-demo renders 239s OK. Project complete. Not done: custom mp3 sfx (FX.sfx with a file)."
  ],
- "next": "wait_render both; report video links and sound-sync report to user.",
+ "next": "Done. Optional later: custom mp3 sfx files; tune any sounds user dislikes after listening to examples/html/sfx-demo.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
