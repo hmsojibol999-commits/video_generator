@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T15:07:52.378Z",
+ "updated": "2026-12-12T15:07:56.215Z",
  "tasks": [
   {
    "id": 1,
@@ -39,27 +39,27 @@
   {
    "id": 7,
    "title": "Camera FX: shake, zoom, push-in, orbit, depth of field",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 8,
    "title": "Look FX: vignette, film grain, CRT, color grading, light rays, lens flare",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 9,
    "title": "Particle/scene FX: shatter/explosion, rain, lightning, water ripple",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 10,
    "title": "Text/UI FX: typewriter, mask reveal, bar chart race, progress ring",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 11,
    "title": "Transitions/layout: wipe, split-screen, lower-third",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 12,
@@ -94,10 +94,11 @@
   "Dev preview workaround: examples/test-video-3-dev.html (523fa41) inlines dev scripts/toolbox.js so FX.d3 exists on main-run renders. Temporary file, delete before ship.",
   "3D engine verified by preview e522bb42: all shapes render, no errors. Left: test-file issues only (title black, camera too close, title overlap).",
   "3D visual proof passed (preview 89daccca): white titles OK, all shapes render. Minor: scene sits high (orbit/camera target y should be positive, not negative); fix when test video 3 is rewritten with all new helpers.",
-  "3D engine merged to main (acf62ce) after visual proof. Temp dev file removed. Renders now see FX.d3 directly."
+  "3D engine merged to main (acf62ce) after visual proof. Temp dev file removed. Renders now see FX.d3 directly.",
+  "FX added in toolbox.js (c49d589): quake push focus vignette grain crt grade rays flare shatter explosion rain lightning ripple maskReveal barRace progressRing lowerThird splitScreen. Untested visually."
  ],
- "next": "Tasks 7-11: add camera/look/particle/text/transition FX to scripts/toolbox.js on dev, small commits.",
- "last_sha": "c5a70fd588fb2a3f5e6df57b33e4a99484dbecf4",
+ "next": "Syntax check job 9006d507; then rewrite examples/test-video-3.html to prove all helpers, sound hints (12), compact docs (13), preview, fix, final render, ship.",
+ "last_sha": "c49d58991bb795d67f2aa0dd3ad0a11f7a86c8d7",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
   "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)",
@@ -114,6 +115,7 @@
   "12-12T15:03 auto: commit c5a70fd to dev: test video 3: note 3D engine visually verified",
   "12-12T15:05 Shipped 3D engine; starting task 7.",
   "12-12T15:07 auto: commit c49d589 to dev: engine v4: camera, look, particle, text/UI and layout FX (tasks 7-11)",
-  "12-12T15:07 auto: run_command 9006d507: node --check scripts/toolbox.js && echo SYNTAX_OK; grep -c \"quake, push, focus\" scripts/toolbox.js; "
+  "12-12T15:07 auto: run_command 9006d507: node --check scripts/toolbox.js && echo SYNTAX_OK; grep -c \"quake, push, focus\" scripts/toolbox.js; ",
+  "12-12T15:07 Tasks 7-11 code written; proof video pending."
  ]
 }
