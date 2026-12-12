@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:55:21.714Z",
+ "updated": "2026-12-12T08:55:25.665Z",
  "tasks": [
   {
    "id": 1,
@@ -54,12 +54,12 @@
   {
    "id": 10,
    "title": "SFX: unknown sfx name must show a warning in report.txt (not silent skip); custom file FX.sfx(t,'assets/x.mp3') as a later step",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 11,
    "title": "SFX: prompt guidance for pro sound design in toolbox doc (additive)",
-   "status": "todo"
+   "status": "done"
   }
  ],
  "decisions": [
@@ -71,10 +71,11 @@
   "check on dev PASS (typecheck, build, test). FXCHECK_PASS: all 30 original FX keys + ease intact, 7 new are functions. Not shipped yet.",
   "Full draft MP4 (21s, voiceless, 11+ sfx mixed) rendered OK via polyfill. All checks green on dev. Waiting for user go-ahead to ship dev to main (ship also carries earlier speed-and-pictures commits).",
   "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then.",
-  "Committed on dev: 69838dc sfx_library.py; 9295ce3 render_html.py (effect fallback + unknown-name warning) + htmlspec.ts SFX_NAMES; 83e4470 toolbox-doc lists + sound design text."
+  "Committed on dev: 69838dc sfx_library.py; 9295ce3 render_html.py (effect fallback + unknown-name warning) + htmlspec.ts SFX_NAMES; 83e4470 toolbox-doc lists + sound design text.",
+  "SFX done on dev: 113 new sounds (sfx_library.py), wired in effect() fallback, unknown-name warning, SFX_NAMES + doc lists match (test passed), built-ins intact, check PASS. Added sfx-demo example (8363a01). User wants both merges together: ship next, then render sfx-demo + motion examples from main."
  ],
- "next": "Python test: every name builds (finite, length, peak), the 3 lists match (registry vs htmlspec.ts vs toolbox-doc.ts), built-ins not shadowed, sfx_track works with new+unknown names. Then check, then report to user and ask ship.",
- "last_sha": "83e4470f4a5d5d46be2c277ac95e2f1810fda24d",
+ "next": "Task 8: check dev (again after 8363a01), ship dev to main, wait deploy, render sfx-demo (draft) and motion-route-map (draft) from main to verify the real pipeline; report.",
+ "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
   "12-12T03:07 auto: commit 35463d8 to dev: Add Motion Mode examples: voiceless route map (day/night via CONFIG) and broadca",
