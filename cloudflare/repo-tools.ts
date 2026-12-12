@@ -203,7 +203,7 @@ async function jobLogs(env: RepoEnv, runId: number, lines: number): Promise<stri
   return out.join("\n");
 }
 
-export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (text: string) => Promise<void>): void {
+export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (text: string) => Promise<void>, afterCommit?: (branch: string) => Promise<string>): void {
   const where = `${env.GH_OWNER}/${env.GH_REPO}`;
 
   server.registerTool("repo_tree", {
@@ -314,8 +314,9 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
         rename_to: z.string().max(300).optional(),
         executable: z.boolean().optional(),
       })).min(1).max(40),
+      check: z.boolean().optional().describe("true = after committing also run typecheck+build+test and return the result (saves a call)"),
     },
-  }, async ({ message, branch, create_branch_from, changes }) => {
+  }, async ({ message, branch, create_branch_from, changes, check }) => {
     try {
       const b = shortBranch(branch || WORK_BRANCH);
       assertWritable(b, defRef(env));
@@ -377,7 +378,12 @@ export function registerRepoTools(server: McpServer, env: RepoEnv, onEvent?: (te
         throw new Error(`Branch ${b} moved while committing; nothing changed. Retry. (${error instanceof Error ? error.message : error})`);
       }
       await onEvent?.(`commit ${commit.sha.slice(0, 7)} to ${b}: ${message.slice(0, 80)}`);
-      return ok(`Committed ${commit.sha.slice(0, 7)} to ${b}\n${report.join("\n")}`);
+      let verdict = "";
+      if (check && afterCommit) {
+        try { verdict = `\n--- check ---\n${await afterCommit(b)}`; }
+        catch (error) { verdict = `\n--- check could not run: ${error instanceof Error ? error.message : error}`; }
+      }
+      return ok(`Committed ${commit.sha.slice(0, 7)} to ${b}\n${report.join("\n")}${verdict}`);
     } catch (e) { return fail(e); }
   });
 
