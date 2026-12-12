@@ -4,17 +4,17 @@
  "goal": "Reduce Claude token use per session without lowering video quality or tool power. NOT doing: template+JSON spec builder, and no cutting of quality rules/guidance in toolbox/agent prompts. Doing: measure, shrink tool schemas (move long lists to list_toolbox, keep server-side validation), macro tools to cut call count, token-budget CI test, docs. Work on dev, CI must pass, then ship.",
  "status": "active",
  "created": "2026-12-12T10:13:47.262Z",
- "updated": "2026-12-12T10:16:45.258Z",
+ "updated": "2026-12-12T10:16:50.240Z",
  "tasks": [
   {
    "id": 1,
    "title": "Measure baseline: per-tool schema/description size in cloudflare/*.ts",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 2,
    "title": "Shrink render_html schema: move sfx/voice lists out of schema, keep server validation",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
@@ -24,12 +24,12 @@
   {
    "id": 4,
    "title": "Add macro tools to cut call count (e.g. commit+check, render+wait)",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 5,
    "title": "Add token-budget test to CI (fail if schema size grows past limit)",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 6,
@@ -43,12 +43,14 @@
   }
  ],
  "decisions": [
-  "Budget test = source-text based (src/__tests__/budget.test.ts reads cloudflare/*.ts), no new deps. Voices/sfx become plain strings + server refine; sfx names must all appear in toolbox-doc."
+  "Budget test = source-text based (src/__tests__/budget.test.ts reads cloudflare/*.ts), no new deps. Voices/sfx become plain strings + server refine; sfx names must all appear in toolbox-doc.",
+  "Measured: 29 tools, ~14.8K chars tool text + ~3.7K render_html shape; sfx enum (126 names) moved to server-side refine. Macro = repo_commit check:true (via runCheck in dev-tools); wait_render default 55s. Budget test in src/__tests__/budget.test.ts."
  ],
- "next": "Read command_result for measure job 725198db..., then edit htmlspec.ts",
- "last_sha": "f04d1708d3b24a7cfa16727649660e585946adda",
+ "next": "Read command_result 63467ea7 (patch+commit), then run check on dev, adjust TOOL_TEXT_BUDGET to measured size + ~1500",
+ "last_sha": "4fb21e0e1b54df745c03105fac5cf559dde86967",
  "log": [
   "12-12T10:14 auto: run_command 725198db: cat > /tmp/m.mjs <<'EOF'",
-  "12-12T10:16 auto: run_command 63467ea7: python3 scripts/_tmp_patch.py && rm scripts/_tmp_patch.py && node -e '"
+  "12-12T10:16 auto: run_command 63467ea7: python3 scripts/_tmp_patch.py && rm scripts/_tmp_patch.py && node -e '",
+  "12-12T10:16 pending job 63467ea7d4b64a06be7d5f84ee316d63 applies scripts/_tmp_patch.py and deletes it"
  ]
 }
