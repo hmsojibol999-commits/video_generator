@@ -1,0 +1,49 @@
+{
+ "slug": "token-diet",
+ "name": "token-diet",
+ "goal": "Reduce Claude token use per session without lowering video quality or tool power. NOT doing: template+JSON spec builder, and no cutting of quality rules/guidance in toolbox/agent prompts. Doing: measure, shrink tool schemas (move long lists to list_toolbox, keep server-side validation), macro tools to cut call count, token-budget CI test, docs. Work on dev, CI must pass, then ship.",
+ "status": "active",
+ "created": "2026-12-12T10:13:47.262Z",
+ "updated": "2026-12-12T10:13:47.262Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Measure baseline: per-tool schema/description size in cloudflare/*.ts",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Shrink render_html schema: move sfx/voice lists out of schema, keep server validation",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Trim duplicated/verbose tool descriptions and server instructions (keep quality rules)",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Add macro tools to cut call count (e.g. commit+check, render+wait)",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Add token-budget test to CI (fail if schema size grows past limit)",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "check + draft render to verify, compare with before",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Update HANDOFF.md, ship to main",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Measure baseline: per-tool schema/description size in cloudflare/*.ts",
+ "last_sha": "f04d1708d3b24a7cfa16727649660e585946adda",
+ "log": []
+}
