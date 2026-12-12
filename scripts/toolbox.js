@@ -694,5 +694,214 @@
     v.style.opacity = e; v.style.filter = `blur(${(1 - e) * 18}px)`; v.style.transform = `scale(${0.9 + 0.1 * e})`;
   }
 
-  Object.assign(window.FX, { lineChart, pie: pieChart, donut: donutChart, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph });
+  // ===== 3D engine: software renderer on a 2D canvas (no libraries). Rebuild the object list inside seek(t): pure function of t.
+  const v3 = {
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+  const faceN = (P) => {
+    const n = [0, 0, 0];
+    for (let k = 1; k < P.length - 1; k++) { const c = v3.cross(v3.sub(P[k], P[0]), v3.sub(P[k + 1], P[0])); n[0] += c[0]; n[1] += c[1]; n[2] += c[2]; }
+    return n;
+  };
+  function mesh3(v, f, smooth) {
+    const g = { v, f, rad: Math.max(...v.map((q) => v3.len(q))) };
+    if (smooth) {
+      const n = v.map(() => [0, 0, 0]);
+      for (const face of f) { const nn = faceN(face.map((i) => v[i])); for (const i of face) { n[i][0] += nn[0]; n[i][1] += nn[1]; n[i][2] += nn[2]; } }
+      g.n = n.map(v3.norm);
+    }
+    return g;
+  }
+  // Shapes fit the cube -1..1 (grid: flat on y=0). Winding is counter-clockwise seen from outside.
+  const GEO = {
+    box: () => mesh3([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]], false),
+    plane: () => mesh3([[-1, 0, -1], [-1, 0, 1], [1, 0, 1], [1, 0, -1]], [[0, 1, 2, 3]], false),
+    sphere: (seg = 20) => {
+      const M = Math.max(6, seg), N = Math.max(4, M >> 1), v = [], f = [];
+      for (let i = 0; i <= N; i++) for (let j = 0; j < M; j++) { const th = (Math.PI * i) / N, ph = (2 * Math.PI * j) / M; v.push([Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]); }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; f.push([i * M + j, i * M + j2, (i + 1) * M + j2, (i + 1) * M + j]); }
+      return mesh3(v, f, true);
+    },
+    // cylinder(seg, top): top = top radius (1 same as bottom, 0 = cone)
+    cylinder: (seg = 24, top = 1) => {
+      const M = Math.max(3, seg), v = [], f = [], ring = (y, r) => { for (let j = 0; j < M; j++) { const a = (2 * Math.PI * j) / M; v.push([r * Math.cos(a), y, r * Math.sin(a)]); } };
+      ring(-1, 1); ring(1, top);
+      for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; f.push([j, M + j, M + j2, j2]); }
+      ring(-1, 1); f.push(Array.from({ length: M }, (_, j) => 2 * M + j));
+      if (top > 0) { ring(1, top); f.push(Array.from({ length: M }, (_, j) => 4 * M - 1 - j)); }
+      return mesh3(v, f, true);
+    },
+    cone: (seg = 24) => GEO.cylinder(seg, 0),
+    // torus(seg, tube): ring radius 1, tube radius `tube`
+    torus: (seg = 28, tube = 0.35) => {
+      const M = Math.max(6, seg), N = 12, v = [], f = [];
+      for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const u = (2 * Math.PI * i) / M, w = (2 * Math.PI * j) / N, rr = 1 + tube * Math.cos(w); v.push([rr * Math.cos(u), tube * Math.sin(w), rr * Math.sin(u)]); }
+      for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const i2 = (i + 1) % M, j2 = (j + 1) % N; f.push([i * N + j, i * N + j2, i2 * N + j2, i2 * N + j]); }
+      return mesh3(v, f, true);
+    },
+    // lathe(profile, seg): profile = [[radius, y], ...] bottom to top, spun around the Y axis (vases, bottles, chess pieces)
+    lathe: (profile, seg = 24) => {
+      const M = Math.max(3, seg), v = [], f = [];
+      for (const [r, y] of profile) for (let j = 0; j < M; j++) { const a = (2 * Math.PI * j) / M; v.push([r * Math.cos(a), y, r * Math.sin(a)]); }
+      for (let k = 0; k < profile.length - 1; k++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; f.push([k * M + j, (k + 1) * M + j, (k + 1) * M + j2, k * M + j2]); }
+      return mesh3(v, f, true);
+    },
+    // extrude(poly, depth): convex 2D polygon [[x,y],...] counter-clockwise, thickness 2*depth along z (stars, arrows, gears, logos)
+    extrude: (poly, depth = 0.4) => {
+      const n = poly.length, v = [...poly.map(([x, y]) => [x, y, -depth]), ...poly.map(([x, y]) => [x, y, depth])], f = [poly.map((_, i) => n + i), poly.map((_, i) => n - 1 - i)];
+      for (let i = 0; i < n; i++) { const i2 = (i + 1) % n; f.push([i, i2, n + i2, n + i]); }
+      return mesh3(v, f, false);
+    },
+    // grid(n): n x n lines on y=0 from -1 to 1 (floors, synthwave)
+    grid: (n = 10) => {
+      const v = [], l = [];
+      for (let i = 0; i <= n; i++) { const k = -1 + (2 * i) / n; v.push([k, 0, -1], [k, 0, 1], [-1, 0, k], [1, 0, k]); l.push([4 * i, 4 * i + 1], [4 * i + 2, 4 * i + 3]); }
+      return { v, f: [], l, rad: 1.4 };
+    },
+  };
+  const geoCache = new Map();
+  function geoOf(g) {
+    if (g && g.v) return g.rad ? g : Object.assign(g, mesh3(g.v, g.f || [], !!g.smooth));
+    const a = Array.isArray(g) ? g : [g], key = JSON.stringify(a);
+    let r = geoCache.get(key);
+    if (!r) { const fn = GEO[a[0]]; if (!fn) throw new Error("d3: unknown shape " + a[0] + ". Use " + Object.keys(GEO).join(", ")); r = fn(...a.slice(1)); geoCache.set(key, r); }
+    return r;
+  }
+  const mm3 = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const rotM = (r) => {
+    const [x, y, z] = r.map((d) => (d * Math.PI) / 180), cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+    return mm3([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], mm3([[1, 0, 0], [0, cx, -sx], [0, sx, cx]], [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]));
+  };
+  const local3 = (o) => {
+    const s = Array.isArray(o.scale) ? o.scale : [o.scale ?? 1, o.scale ?? 1, o.scale ?? 1];
+    return { R: rotM(o.rot || [0, 0, 0]).map((r) => r.map((x, j) => x * s[j])), T: o.pos || [0, 0, 0], s: Math.max(...s.map(Math.abs)) };
+  };
+  const compose3 = (P, C) => ({ R: mm3(P.R, C.R), T: [0, 1, 2].map((i) => P.R[i][0] * C.T[0] + P.R[i][1] * C.T[1] + P.R[i][2] * C.T[2] + P.T[i]), s: P.s * C.s });
+  const xf3 = (M, q) => [0, 1, 2].map((i) => M.R[i][0] * q[0] + M.R[i][1] * q[1] + M.R[i][2] * q[2] + M.T[i]);
+  const colC = new Map();
+  const rgb3 = (c) => {
+    if (Array.isArray(c)) return c;
+    let r = colC.get(c);
+    if (!r) { let h = String(c).replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); const n = parseInt(h, 16) || 0; r = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; colC.set(c, r); }
+    return r;
+  };
+
+  /* draw3(canvas, t, scene). scene = { camera:{pos,target,fov,roll}, lights:[{dir|pos,i,color}], ambient, fog:{near,far,color}, floor:{y,shadow}, objects:[...] }
+     object = { geo, pos:[x,y,z], rot:[degX,degY,degZ], scale:n|[x,y,z], mat, opacity, visible, children:[...] }
+     mat = { color:"#hex", metal:0-1, shine:0-1, gloss:40, emissive:0-1, glow:px, glass:true, alpha, wire:true, edge:"#hex", width, double, opacity, shadow:false }
+     Returns { project([x,y,z]) -> [screenX, screenY, depth] | null } to pin HTML text to a 3D point. */
+  function draw3(c, t, S = {}) {
+    const g = c.getContext("2d"), W = c.width, H = c.height;
+    g.clearRect(0, 0, W, H);
+    const cam = S.camera || {}, pos = cam.pos || [0, 1.5, 6], tgt = cam.target || [0, 0, 0], fov = cam.fov || 50;
+    const fw = v3.norm(v3.sub(tgt, pos));
+    let rt = v3.cross(fw, [0, 1, 0]);
+    rt = v3.len(rt) < 1e-4 ? [1, 0, 0] : v3.norm(rt);
+    const up = v3.cross(rt, fw), fp = H / 2 / Math.tan((fov * Math.PI) / 360), ro = ((cam.roll || 0) * Math.PI) / 180, cr = Math.cos(ro), sr = Math.sin(ro);
+    const view = (q) => { const d = v3.sub(q, pos); return [v3.dot(d, rt), v3.dot(d, up), v3.dot(d, fw)]; };
+    const proj = (q) => { const k = fp / q[2], x = q[0] * k, y = -q[1] * k; return [W / 2 + x * cr - y * sr, H / 2 + x * sr + y * cr]; };
+    const lights = S.lights || [{ dir: [-0.5, -1, -0.6], i: 1 }, { dir: [0.7, 0.2, 0.5], i: 0.3, color: "#9ab" }];
+    const amb = S.ambient ?? 0.3, fog = S.fog, items = [], shadows = [];
+    const walk = (o, PM) => {
+      if (!o || o.visible === false) return;
+      const M = compose3(PM, local3(o)), mat = typeof o.mat === "string" ? { color: o.mat } : o.mat || {};
+      if (o.geo) {
+        const G = geoOf(o.geo), base = rgb3(mat.color || "#cccccc"), op = (mat.opacity ?? 1) * (o.opacity ?? 1);
+        const Wd = G.v.map((q) => xf3(M, q)), Q = Wd.map(view), P = Q.map((q) => (q[2] > 0.05 ? proj(q) : null));
+        const WN = G.n ? G.n.map((n) => v3.norm([0, 1, 2].map((i) => M.R[i][0] * n[0] + M.R[i][1] * n[1] + M.R[i][2] * n[2]))) : null;
+        const fk = (z) => (fog ? Math.max(0, Math.min(1, (z - fog.near) / (fog.far - fog.near))) : 0);
+        const fogC = (z, col) => { if (!fog) return col; const k = fk(z), fc = rgb3(fog.color || "#000000"); return col.map((x, i) => x + (fc[i] - x) * k); };
+        if (mat.shadow !== false && G.f.length) shadows.push({ c: M.T, rad: G.rad * M.s, op });
+        for (const [a, b] of G.l || []) {
+          if (!P[a] || !P[b]) continue;
+          const z = (Q[a][2] + Q[b][2]) / 2;
+          items.push({ z, pts: [P[a], P[b]], col: fogC(z, base), a: op * (1 - fk(z) * 0.85), line: true, lw: mat.width ?? 2, glow: mat.glow });
+        }
+        for (const face of G.f) {
+          if (face.some((i) => !P[i])) continue;
+          const pts = face.map((i) => P[i]), wp = face.map((i) => Wd[i]);
+          let gn = v3.norm(faceN(wp)), sn = gn;
+          if (WN) sn = v3.norm(face.reduce((s, i) => [s[0] + WN[i][0], s[1] + WN[i][1], s[2] + WN[i][2]], [0, 0, 0]));
+          const ctr = wp.reduce((s, q) => [s[0] + q[0] / wp.length, s[1] + q[1] / wp.length, s[2] + q[2] / wp.length], [0, 0, 0]);
+          const z = face.reduce((s, i) => s + Q[i][2], 0) / face.length, V = v3.norm(v3.sub(pos, ctr));
+          if (v3.dot(gn, V) <= 0) {
+            if (!(mat.double || mat.glass || mat.wire)) continue;
+            gn = gn.map((x) => -x); sn = sn.map((x) => -x);
+          }
+          if (mat.wire) { items.push({ z, pts, col: fogC(z, base), a: op, wire: true, lw: mat.width ?? 1.5, glow: mat.glow }); continue; }
+          let dr = amb, dg = amb, db = amb, spec = 0;
+          for (const L of lights) {
+            let Ld, k = L.i ?? 1;
+            if (L.pos) { const d = v3.sub(L.pos, ctr); Ld = v3.norm(d); k /= 1 + 0.04 * v3.dot(d, d); } else Ld = v3.norm(L.dir.map((x) => -x));
+            const nl = Math.max(0, v3.dot(sn, Ld)) * k, lc = L.color ? rgb3(L.color).map((x) => x / 255) : [1, 1, 1];
+            dr += nl * lc[0]; dg += nl * lc[1]; db += nl * lc[2];
+            if (mat.shine || mat.glass) spec += Math.pow(Math.max(0, v3.dot(sn, v3.norm([Ld[0] + V[0], Ld[1] + V[1], Ld[2] + V[2]]))), mat.gloss || 40) * k * (mat.shine ?? 0.8);
+          }
+          let col = [base[0] * dr, base[1] * dg, base[2] * db], al = op;
+          if (mat.metal) {
+            const d = v3.dot(V, sn), R = [-V[0] + 2 * d * sn[0], -V[1] + 2 * d * sn[1], -V[2] + 2 * d * sn[2]];
+            const env = 0.15 + 0.85 * Math.pow(Math.max(0, Math.min(1, R[1] * 0.5 + 0.5)), 1.6) + 0.6 * Math.exp(-Math.pow(R[1] * 5, 2));
+            col = col.map((x, i) => x + (base[i] * env - x) * mat.metal);
+          }
+          if (mat.emissive) col = col.map((x, i) => x + (base[i] - x) * mat.emissive);
+          col = col.map((x) => x + spec * 255);
+          if (mat.glass) {
+            const rim = Math.pow(1 - Math.abs(v3.dot(sn, V)), 2);
+            al *= Math.min(1, (mat.alpha ?? 0.22) + rim * 0.45); col = col.map((x) => x + (255 - x) * rim * 0.5);
+          }
+          items.push({ z, pts, col: fogC(z, col.map((x) => Math.max(0, Math.min(255, x)))), a: al, edge: mat.edge, lw: mat.width ?? 1.5, glow: mat.glow });
+        }
+      }
+      (o.children || []).forEach((ch) => walk(ch, M));
+    };
+    const I = { R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], T: [0, 0, 0], s: 1 };
+    (S.objects || []).forEach((o) => walk(o, I));
+    if (S.floor) {
+      const fy = S.floor.y ?? -1.5, sa = S.floor.shadow ?? 0.35, tilt = Math.max(0.12, Math.min(1, Math.abs(v3.norm(v3.sub(pos, tgt))[1])));
+      for (const s of shadows) {
+        const h = s.c[1] - fy, q = view([s.c[0], fy, s.c[2]]);
+        if (h < -0.2 || q[2] < 0.1) continue;
+        const [x, y] = proj(q), rp = ((s.rad * fp) / q[2]) * (1 + h * 0.12), al = sa * Math.max(0, 1 - h / 8) * s.op;
+        if (al <= 0.01) continue;
+        g.save(); g.translate(x, y); g.scale(1, tilt); g.globalAlpha = al;
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rp); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rp, 0, 7); g.fill(); g.restore();
+      }
+    }
+    items.sort((a, b) => b.z - a.z);
+    g.lineJoin = "round";
+    for (const it of items) {
+      const cs = `rgb(${it.col[0] | 0},${it.col[1] | 0},${it.col[2] | 0})`;
+      g.globalAlpha = Math.max(0, Math.min(1, it.a));
+      g.beginPath();
+      it.pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
+      if (it.glow) { g.shadowColor = cs; g.shadowBlur = it.glow; }
+      if (it.line || it.wire) { if (it.wire) g.closePath(); g.strokeStyle = cs; g.lineWidth = it.lw; g.stroke(); }
+      else {
+        g.closePath(); g.fillStyle = cs; g.fill();
+        if (it.a >= 0.99) { g.strokeStyle = cs; g.lineWidth = 0.8; g.stroke(); }
+        if (it.edge) { g.strokeStyle = it.edge; g.lineWidth = it.lw; g.stroke(); }
+      }
+      g.shadowBlur = 0;
+    }
+    g.globalAlpha = 1;
+    return { project: (q) => { const w = view(q); return w[2] > 0.05 ? [...proj(w), w[2]] : null; } };
+  }
+  // Camera orbiting a target: returns { pos, target } for scene.camera. turns = full circles over dur (eased).
+  function orbit3(t, o = {}) {
+    const { at = 0, dur = 6, radius = 6, height = 1.5, from = 0, turns = 0.25, target = [0, 0, 0], kind = "inOut" } = o;
+    const a = ((from + turns * 360 * p(t, at, dur, kind)) * Math.PI) / 180;
+    return { pos: [target[0] + radius * Math.sin(a), target[1] + height, target[2] + radius * Math.cos(a)], target };
+  }
+  // Place n copies around a circle (carousel, ring of cards): fn(i, [x,y,z], angleDeg) returns an object.
+  function ring3(n, radius, fn, o = {}) {
+    const { y = 0, start = 0 } = o;
+    return Array.from({ length: n }, (_, i) => { const a = start + (360 * i) / n, r = (a * Math.PI) / 180; return fn(i, [radius * Math.sin(r), y, radius * Math.cos(r)], a); });
+  }
+
+  Object.assign(window.FX, { lineChart, pie: pieChart, donut: donutChart, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph, d3: { draw: draw3, orbit: orbit3, ring: ring3, shapes: Object.keys(GEO) } });
 })();
