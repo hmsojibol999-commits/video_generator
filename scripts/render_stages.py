@@ -141,7 +141,11 @@ def stage_timeline():
     cache = pathlib.Path(os.environ.get("VOICE_CACHE") or pathlib.Path.home() / ".cache" / "docuvideo" / "voice")
     cache.mkdir(parents=True, exist_ok=True)
     prepared, notes, seconds = {}, [], []
-    for part in sorted((OUT / "parts").glob("voice-*")):
+    parts_root = OUT / "parts"
+    part_dirs = sorted(parts_root.glob("voice-*"))
+    if not part_dirs and (parts_root / "shard.json").exists():  # a single artifact may be unpacked straight into parts/
+        part_dirs = [parts_root]
+    for part in part_dirs:
         info = json.loads((part / "shard.json").read_text(encoding="utf-8"))
         for i, m in info["lines"].items():
             prepared[int(i)] = (str(part / m["path"]), m["words"], m["kind"])
