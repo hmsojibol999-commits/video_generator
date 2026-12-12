@@ -382,4 +382,110 @@
 
   window.FX = { clamp, lerp, ease, p, rand, show, canvas, background, countdown, confetti, camera, shake, typewriter, line, captions, sfx,
     scene, split, reveal, draw, counter, wipe, curtain, strike, mark, glow, finish, icon, stagger, bars };
+
+  // ---- Motion Mode helpers (added; nothing above was changed). All are pure functions of t: call them inside seek(t). ----
+
+  // TV static on a canvas from FX.canvas(). Visible only in [at, at+dur]; clears otherwise.
+  const staticTile = document.createElement("canvas");
+  function noise(c, t, o = {}) {
+    const { at = 0, dur = 1, intensity = 0.6, fps = 24, scale = 6, bars = true } = o;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    if (t < at || t > at + dur) return;
+    const w = Math.max(1, Math.ceil(c.width / scale)), h = Math.max(1, Math.ceil(c.height / scale));
+    staticTile.width = w; staticTile.height = h;
+    const tg = staticTile.getContext("2d"), img = tg.createImageData(w, h);
+    const f = Math.floor((t - at) * fps);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = rand(i * 0.173 + f * 7919) * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    tg.putImageData(img, 0, 0);
+    const fade = Math.max(0, Math.min(p(t, at, 0.08, "linear"), 1 - p(t, at + dur - 0.12, 0.12, "linear")));
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = intensity * fade;
+    g.drawImage(staticTile, 0, 0, c.width, c.height);
+    if (bars) {
+      g.globalAlpha = intensity * 0.5 * fade; g.fillStyle = "#fff";
+      for (let k = 0; k < 3; k++) g.fillRect(0, rand(f * 3 + k) * c.height, c.width, 2 + rand(f + k * 11) * c.height * 0.01);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // CRT scanlines with a slow rolling band, on its own canvas (clear and redrawn each frame).
+  function scanlines(c, t, o = {}) {
+    const { opacity = 0.12, gap = 4, roll = 0.15, color = "0,0,0" } = o;
+    const g = c.getContext("2d"), w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = `rgba(${color},${opacity})`;
+    for (let y = 0; y < h; y += gap) g.fillRect(0, y, w, gap / 2);
+    if (roll > 0) {
+      const y = ((t * roll) % 1) * (h + 200) - 100;
+      const gr = g.createLinearGradient(0, y - 100, 0, y + 100);
+      gr.addColorStop(0, "rgba(255,255,255,0)");
+      gr.addColorStop(0.5, `rgba(255,255,255,${opacity * 0.6})`);
+      gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, y - 100, w, 200);
+    }
+  }
+
+  // RGB-split jitter inside [at, at+dur]. Use on a wrapper element, not on one controlled by FX.show.
+  function glitch(el, t, o = {}) {
+    const { at = 0, dur = 0.5, power = 12, fps = 30, color1 = "rgba(255,0,60,.8)", color2 = "rgba(0,220,255,.8)" } = o;
+    if (t < at || t > at + dur) {
+      if (el.dataset.glitch) { el.style.transform = ""; el.style.textShadow = ""; delete el.dataset.glitch; }
+      return;
+    }
+    const f = Math.floor((t - at) * fps), k = 0.3 + 0.7 * rand(f * 13);
+    el.dataset.glitch = "1";
+    el.style.transform = `translate(${(rand(f * 3 + 1) - 0.5) * 2 * power * k}px,${(rand(f * 5 + 2) - 0.5) * power * 0.3 * k}px) skewX(${(rand(f * 7 + 3) - 0.5) * 6 * k}deg)`;
+    el.style.textShadow = `${-power * 0.5}px 0 ${color1}, ${power * 0.5}px 0 ${color2}`;
+  }
+
+  // Random opacity dropouts inside [at, at+dur]. Use on a wrapper element.
+  function flicker(el, t, o = {}) {
+    const { at = 0, dur = 1, min = 0.25, fps = 20 } = o;
+    if (t < at || t > at + dur) {
+      if (el.dataset.flicker) { el.style.opacity = ""; delete el.dataset.flicker; }
+      return;
+    }
+    el.dataset.flicker = "1";
+    el.style.opacity = rand(Math.floor((t - at) * fps) * 11 + 5) < 0.35 ? min : 1;
+  }
+
+  // Clock text. Counts from `from` seconds at `rate`, stops at `freeze` (optional). format: hms (HH:MM:SS) or ms (MM:SS). Negative from = T-minus.
+  function clock(el, t, o = {}) {
+    const { at = 0, from = 0, rate = 1, freeze = null, prefix = "", format = "hms" } = o;
+    const s = from + Math.max(0, Math.min(t, freeze === null ? Infinity : freeze) - at) * rate;
+    const a = Math.abs(Math.trunc(s)), d = (n) => String(n).padStart(2, "0");
+    const body = format === "ms" ? `${d(Math.floor(a / 60))}:${d(a % 60)}` : `${d(Math.floor(a / 3600))}:${d(Math.floor(a / 60) % 60)}:${d(a % 60)}`;
+    el.textContent = `${prefix}${s < 0 ? "-" : ""}${body}`;
+  }
+
+  // Move an SVG node (transform attribute) or HTML element (px) along an SVG path. Returns progress 0..1.
+  function along(el, pathNode, t, o = {}) {
+    const { at = 0, dur = 1, kind = "inOut", rotate = false } = o;
+    const k = p(t, at, dur, kind), len = pathNode.getTotalLength();
+    const pt = pathNode.getPointAtLength(len * k);
+    let ang = 0;
+    if (rotate) {
+      const q = pathNode.getPointAtLength(Math.min(len, len * k + 1)), r = pathNode.getPointAtLength(Math.max(0, len * k - 1));
+      ang = Math.atan2(q.y - r.y, q.x - r.x) * 180 / Math.PI;
+    }
+    if (el instanceof SVGElement) el.setAttribute("transform", `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+    else el.style.transform = `translate(${pt.x}px,${pt.y}px) rotate(${ang}deg)`;
+    return k;
+  }
+
+  // Looping expanding ring (give it a circle or div): fades out as it grows. Hidden before `at` and after `end`.
+  function pulse(el, t, o = {}) {
+    const { at = 0, period = 1.2, from = 1, to = 2.2, end = Infinity } = o;
+    if (t < at || t > end) { el.style.opacity = "0"; return; }
+    const k = ((t - at) % period) / period;
+    el.style.opacity = String(0.7 * (1 - k));
+    el.style.transformOrigin = "center"; el.style.transformBox = "fill-box";
+    el.style.transform = `scale(${lerp(from, to, k)})`;
+  }
+
+  Object.assign(window.FX, { noise, scanlines, glitch, flicker, clock, along, pulse });
 })();

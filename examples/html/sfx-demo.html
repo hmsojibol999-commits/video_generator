@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>Sound library demo</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;color:#fff;font-family:Inter,sans-serif}
+#w{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#g{font:600 38px Inter,sans-serif;letter-spacing:12px;opacity:.6;text-transform:uppercase}
+#n{font:170px Bebas Neue,Inter,sans-serif;letter-spacing:8px;color:#ff7a1a}
+#c{font:700 38px JetBrains Mono,monospace;opacity:.7}
+#bar{position:fixed;left:0;bottom:0;height:10px;background:#ff7a1a}
+</style></head><body>
+<div id='w'><div id='g'></div><div id='n'></div><div id='c'></div></div>
+<div id='bar'></div>
+<script>
+// Plays every built-in sound once, in order, with its name on screen. Listen to it to judge the library.
+const GROUPS = [
+  ['original', 'whoosh swish pop click tick ding correct wrong riser slide strike highlight reveal'],
+  ['ui', 'blip beep double_beep lock unlock toggle notify success error swipe select back key typing camera scan ping sonar message'],
+  ['transition', 'whoosh_fast whoosh_long swoosh_up swoosh_down impact boom sub_drop reverse stinger rise_hit transition_hit glitch static tv_off power_up power_down rewind fast_forward teleport record_scratch'],
+  ['alert / sci-fi', 'alarm siren warning hum drone laser laser_charge zap beam engine hyperspace launch hud_on data countdown flatline heartbeat boing magic fill counter'],
+  ['nature', 'wind rain thunder waves crackle drip splash bubbles bubble'],
+  ['objects', 'knock door_close footstep footsteps stomp thud clap snap ticktock bell gong coin cash sparkle chime harp pluck page write stamp crumple glass explosion'],
+  ['music / sport / game', 'drumroll crash kick snare hat tom applause cheer air_horn buzzer whistle ball_bounce net levelup fail tada ding_dong swell pad tension riser_long']
+];
+const SLOT = {applause:3.6, bell:2.6, crackle:3.4, drone:3.6, engine:2.6, gong:3.6, hum:2.9, launch:3.6, pad:3.4, rain:3.4, riser_long:3.4, swell:2.6, tension:3.4, thunder:3.4, waves:4.2, wind:3.6, cheer:3.0, flatline:2.4, siren:2.2, boom:2.2, explosion:2.0, countdown:4.0, sub_drop:1.9, footsteps:2.1, ball_bounce:1.9, alarm:1.9};
+const $ = (id) => document.getElementById(id);
+const list = [];
+GROUPS.forEach(([g, s]) => s.split(' ').forEach((n) => list.push({g, n})));
+let at = 1;
+list.forEach((it) => { it.at = at; FX.sfx(at, it.n, 0.7); at += SLOT[it.n] || 1.6; });
+const DURATION = Math.ceil(at + 1);
+
+function seek(t) {
+  let cur = null, idx = 0;
+  list.forEach((it, i) => { if (t >= it.at) { cur = it; idx = i + 1; } });
+  $('g').textContent = cur ? cur.g : 'sound library';
+  $('n').textContent = cur ? cur.n.replace(/_/g, ' ') : list.length + ' sounds';
+  $('c').textContent = cur ? idx + ' / ' + list.length : 'listen with headphones';
+  $('bar').style.width = (100 * Math.min(1, t / DURATION)) + '%';
+}
+</script>
+</body></html>

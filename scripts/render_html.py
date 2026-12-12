@@ -260,7 +260,12 @@ def effect(name):
         return join([soften(sweep(600, 1100, 0.2, 9)) * 0.28, noise(0.2, 0.04, 0.1, 0.3) * 0.8], 0)
     if name == "reveal":  # soft high shimmer, brighter than "correct"
         return join([soften(sine(f, 0.5, 7)) * 0.22 for f in (659, 880, 1175)], 0.07)
-    return None
+    try:  # extra sounds: only names that are not built in above (see scripts/sfx_library.py)
+        import sfx_library
+        return sfx_library.make(name)
+    except Exception as error:  # a broken extra sound must never stop a render
+        print(f"sfx_library: {name}: {str(error)[:120]}", flush=True)
+        return None
 
 
 def sfx_track(cues, seconds, path):
@@ -273,8 +278,19 @@ def sfx_track(cues, seconds, path):
             continue
         if not 0 <= at < seconds:
             continue
-        sound = cache.setdefault(name, effect(name))
+        first = name not in cache
+        if first:
+            cache[name] = effect(name)
+        sound = cache[name]
         if sound is None:
+            if first:
+                note = f"sfx '{name}' is not a known sound: skipped (list_toolbox shows every name)"
+                print("WARNING " + note, flush=True)
+                try:
+                    with open(OUT / "report.txt", "a", encoding="utf-8") as handle:
+                        handle.write("\n" + note)
+                except OSError:
+                    pass
             continue
         i = int(at * SR)
         seg = sound[: len(mix) - i]
