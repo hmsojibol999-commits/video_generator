@@ -18,6 +18,7 @@ The lock is in the tools, not in GitHub itself: the repository owner can still e
 - `render_html` (HTML animation, edge-tts). English voices by default, Bangla optional. Templates are in `examples/`.
 - Token-saving (engine-v2): `render_html` accepts `html_path` (+ optional in-memory `edits`) so HTML is never resent; save edits with `repo_commit` edits. `wait_render(job_id)` waits server-side up to 55 s (default 55; use instead of polling `check_render`). `make_image` has `preview:false` (url only). Optional helpers `FX.stagger` and `FX.bars` in `scripts/toolbox.js`. Custom HTML is still always allowed; helpers are optional.
 - `make_video` (stock footage from Pixabay, Kokoro voice, Remotion).
+- Engine v3 (project `engine-fx-upgrade`): `FX.lineChart`, `FX.pie`, `FX.donut`, `FX.parallax`, `FX.snow`, `FX.fire`, `FX.smoke`, `FX.flip`, `FX.chroma`, `FX.motionBlur`, `FX.morph` in `scripts/toolbox.js`, documented in `cloudflare/toolbox-doc.ts`. Proof: Test Video 2 (see project log).
 
 ## Token budget (keep Claude's limit for thinking, not plumbing)
 
