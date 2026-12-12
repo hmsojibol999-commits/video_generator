@@ -27,7 +27,7 @@ function toolTextSize(): number {
 }
 
 // Raise these only on purpose, and only after trying to make the new tool smaller.
-const TOOL_TEXT_BUDGET = 21_000;
+const TOOL_TEXT_BUDGET = 19_000;
 const INSTRUCTIONS_BUDGET = 2_000;
 
 test("tool definitions stay within the token budget", () => {
