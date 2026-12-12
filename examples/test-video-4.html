@@ -24,10 +24,11 @@ const CARDS=['CAMERA','LOOK','LIGHT','BOOM','','','','',''];
 const BGS=[{style:'aurora',base:'#0c1024'},{style:'paper',base:'#e8e2d4'},{style:'aurora',base:'#120a24',colors:['#ff9966','#6c5ce7','#00cec9']},{style:'aurora',base:'#1a0a0a',colors:['#e17055','#d63031','#fdcb6e']},{style:'aurora',base:'#060a14',colors:['#2d3a5a','#1b2a49','#3d5a80']},{style:'aurora',base:'#03111f',colors:['#0a4d68','#088395','#05bfdb']},{style:'grid',base:'#08121c'},{style:'bokeh',base:'#0a1020'},{style:'aurora',base:'#101820'}];
 const ITEMS=[{name:'Spark',color:'#ff2e93',values:[20,45,60,90,120]},{name:'Wave',color:'#00e5ff',values:[60,55,80,85,100]},{name:'Bolt',color:'#ffd166',values:[90,80,70,60,95]},{name:'Pulse',color:'#06d6a0',values:[30,70,75,110,115]},{name:'Nova',color:'#9b5de5',values:[50,60,40,70,130]}];
 const LAB=['Week 1','Week 2','Week 3','Week 4','Week 5'];
+[[0,'swoosh_up'],[1.6,'impact'],[3,'glitch'],[6,'pad'],[6.9,'sparkle'],[9.2,'explosion'],[10.4,'glass'],[12,'rain'],[12.8,'thunder'],[13.9,'thunder'],[15.2,'drip'],[15.9,'drip'],[18.2,'swish'],[18.6,'fill'],[21.2,'counter'],[24.3,'slide'],[24.8,'whoosh']].forEach(([at,n])=>FX.sfx(at,n,.25));
 function seek(t){
   const k=Math.min(8,Math.floor(t/3)),s=t-k*3,S=k*3,OFF=1e9,c=P;
   FX.background(bg,t,BGS[k]);
-  T.textContent=TITLES[k];FX.show(T,s,{at:0,dur:.5,out:2.6});T.style.color=k===1?'#222':'#fff';
+  T.textContent=TITLES[k];FX.show(T,s,{at:0,dur:.5,out:2.6});T.style.color='#fff';
   P.getContext('2d').clearRect(0,0,P.width,P.height);P2.getContext('2d').clearRect(0,0,P2.width,P2.height);
   W.style.transform='';W.style.filter='';
   card.textContent=CARDS[k];card.style.display=(CARDS[k]&&!(k===3&&s>=1.4))?'flex':'none';
@@ -36,8 +37,8 @@ function seek(t){
   else FX.quake(Q,t,{at:OFF});
   /* look */
   if(k===1){FX.grade(W,t,{look:['noir','vintage','neon'][Math.min(2,Math.floor(s))],at:S+Math.floor(s),dur:.5});}
-  FX.vignette(V,t,(k===1||k===4)?{at:S,end:S+3,strength:.8}:{at:OFF});
-  FX.grain(G,t,k===1?{at:S,end:S+3,amount:.22}:{at:OFF});
+  FX.vignette(V,t,(k===1||k===4)?{at:S,end:S+3,strength:.5}:{at:OFF});
+  FX.grain(G,t,k===1?{at:S,end:S+3,amount:.14}:{at:OFF});
   FX.crt(C,t,k===1?{at:S,end:S+3}:{at:OFF});
   /* light */
   FX.rays(R,t,k===2?{at:S,end:S+3,x:c.width*.8,y:-60}:{at:OFF});
