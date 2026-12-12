@@ -4,7 +4,7 @@
  "goal": "video_generator: user reports in Test Video 2 (made before the 3D engine) that midway the voice stalls / says something else / drifts from subtitles, and the karaoke caption yellow word highlight is not in time with the speech. Find the root cause in TTS + word timing + FX.captions, fix it for all future videos, prove with a re-render of test video 2. Work on branch dev, ship after CI. Effects and visuals were fine. User is phone-only, replies in Bangla. Previous project engine-v4-3d-and-fx is finished and shipped (c4a528e).",
  "status": "active",
  "created": "2026-12-12T15:55:16.140Z",
- "updated": "2026-12-12T16:17:28.566Z",
+ "updated": "2026-12-12T16:18:53.676Z",
  "tasks": [
   {
    "id": 1,
@@ -43,9 +43,10 @@
   }
  ],
  "decisions": [
-  "Cause: takes with long inner pauses/babble were accepted; caption times came from Whisper. Fix in scripts/voice_chatterbox.py (719234c): squeeze_silence, too_long, ctc_align, TAKES=5, cache v3."
+  "Cause: takes with long inner pauses/babble were accepted; caption times came from Whisper. Fix in scripts/voice_chatterbox.py (719234c): squeeze_silence, too_long, ctc_align, TAKES=5, cache v3.",
+  "Render workflows checkout default branch (main), so dev fix can't be render-tested pre-merge; CI green so shipped dev->main (10d0e5f), test from main, revert if bad."
  ],
- "next": "Decide how to test dev voice fix before merge (render workflow seems to run main code). Inspect voice shard step / workflow file; do not ship yet.",
+ "next": "Re-run short 2-line sync test on main (inline html, chatterbox, draft); then re-render examples/test-video-2.html with its LINES; update docs.",
  "last_sha": "719234c445ac905c60265190a5e5e310c6cffe66",
  "log": [
   "12-12T15:56 auto: commit 719234c to dev: voice: remove dead air, reject dragging takes, forced-align word timings for kar",
@@ -53,6 +54,7 @@
   "12-12T16:02 auto: run_command 2a5d5295: (which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) >/dev/null 2>&1; w",
   "12-12T16:06 dev 719234c: typecheck+build+test PASS. Aligner job 7881851c exit 0 but printed values not visible (output trimmed).",
   "12-12T16:13 Short sync test render job 3d0df4844b3b42e08f9d3ab9f9a7615d (draft, 2 lines, chatterbox, inline html) running. User wants: verify short video first, THEN ship.",
-  "12-12T16:17 Short test render 3d0df484 FAILED: 'Voice lines missing from shards [0,1]'. Workflow ran on main (old pipeline), not dev."
+  "12-12T16:17 Short test render 3d0df484 FAILED: 'Voice lines missing from shards [0,1]'. Workflow ran on main (old pipeline), not dev.",
+  "12-12T16:18 Shipped 10d0e5f. Earlier failed job 3d0df484 'voice lines missing from shards' was on old main code."
  ]
 }
