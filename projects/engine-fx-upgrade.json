@@ -2,9 +2,9 @@
  "slug": "engine-fx-upgrade",
  "name": "engine-fx-upgrade",
  "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
- "status": "active",
+ "status": "done",
  "created": "2026-12-12T11:32:51.260Z",
- "updated": "2026-12-12T12:11:26.605Z",
+ "updated": "2026-12-12T12:34:22.141Z",
  "tasks": [
   {
    "id": 1,
@@ -54,7 +54,7 @@
   {
    "id": 10,
    "title": "Render Test Video 2 using every new helper plus glitch/noise/stagger/images/path",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 11,
@@ -68,9 +68,10 @@
   "Shipped dev to main (77a04a4) after tests passed, as the user authorised. Cloudflare deploys list_toolbox changes; the connector may need a refresh.",
   "Test Video 2 HTML committed as examples/test-video-2.html (80e448e on dev). Rendering with html_path + ref dev; preview job d40c6ecc6d1e49a2ad8dc667cdaa93d0 queued (edge voice, 9 preview frames).",
   "Preview 1 (job d40c6ecc) showed lineChart, parallax, fire, smoke, motion blur and captions all working. Fixed dot visibility (241ab72). Preview 2 queued to verify pie, donut, snow, flip, chroma, morph, glitch/noise/path and the ending.",
-  "Flip verified OK (blank frame was edge-on). render_html needs voiceover array passed explicitly (LINES in html line 14), else VOICE undefined and render fails."
+  "Flip verified OK (blank frame was edge-on). render_html needs voiceover array passed explicitly (LINES in html line 14), else VOICE undefined and render fails.",
+  "Test Video 2 final render done (41.1s, 1080x1920, job 54be3e33). All 6 FX proven; code already shipped on main 77a04a4."
  ],
- "next": "Final render: html_path examples/test-video-2.html, ref dev, width 1080 height 1920, preview false, with voiceover lines; then mark task 10 done",
+ "next": "Nothing left. Project complete.",
  "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
  "log": [
   "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet.",
