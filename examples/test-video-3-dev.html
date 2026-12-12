@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:#000}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',sans-serif;color:#fff}
-.t{position:absolute;left:60px;right:60px;top:150px;text-align:center;font:800 90px/1.05 'Montserrat',sans-serif;z-index:30;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.t{position:absolute;left:60px;right:60px;top:110px;text-align:center;color:#fff;font:800 68px/1.1 'Montserrat',sans-serif;z-index:30;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 </style></head><body><div id="stage"></div><script>/*dev toolbox inline*/
 /* DocuVideo motion toolbox. Every function is a pure function of time: call it inside seek(t). */
 (() => {
@@ -923,24 +923,24 @@ const hex=Array.from({length:6},(_,i)=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI
 const arrow=[[-1,-0.35],[0.2,-0.35],[0.2,-0.8],[1,0],[0.2,0.8],[0.2,0.35],[-1,0.35]];
 function scene(k,s,t){
   const a=t*50;
-  if(k===0)return{camera:{pos:[0,2.2,9],target:[0,0,0],fov:45},floor:{y:-1.6},objects:[
+  if(k===0)return{camera:{pos:[0,2.4,15],target:[0,-0.8,0],fov:45},floor:{y:-1.6},objects:[
     {geo:'box',pos:[-2.2,0,0],rot:[20,a,0],scale:1,mat:{color:'#c8d0e0',metal:1,shine:.6}},
     {geo:['torus',28,.3],pos:[0,0.2+Math.sin(t*2)*.3,0],rot:[70,a*1.3,0],scale:1.3,mat:{color:'#7fd6ff',glass:true,alpha:.25,shine:1}},
     {geo:['sphere',22],pos:[2.2,0,0],scale:.9,mat:{color:'#ff2e93',emissive:.85,glow:30}}]};
-  if(k===1)return{camera:FX.d3.orbit(t,{at:4,dur:4,radius:9,height:2.5,turns:.5,kind:'linear'}),floor:{y:-1.6},objects:[
+  if(k===1)return{camera:FX.d3.orbit(t,{at:4,dur:4,radius:14,height:3,lookY:-0.8,turns:.5,kind:'linear'}),floor:{y:-1.6},objects:[
     {geo:['lathe',vase,24],pos:[-2.4,0,0],rot:[0,a,0],mat:{color:'#e6b422',metal:.8,shine:.5}},
     {geo:['cone',24],pos:[0,0,0],rot:[0,-a,0],mat:'#2ec4b6'},
     {geo:['cylinder',24,.6],pos:[2.4,0,0],rot:[0,a*.5,0],mat:{color:'#ff7a59',shine:.4}}]};
-  if(k===2)return{camera:{pos:[0,0.5,10],target:[0,0,0],fov:45},objects:[
+  if(k===2)return{camera:{pos:[0,0.5,16],target:[0,-0.8,0],fov:45},objects:[
     {geo:['extrude',hex,.5],pos:[-2.2,0,0],rot:[a*.6,a,0],mat:{color:'#9b5de5',edge:'#ffffff'}},
     {geo:['extrude',arrow,.4],pos:[2.2,0,0],rot:[0,a,a*.4],mat:{color:'#00f5d4',shine:.5}},
     {geo:['sphere',14],pos:[0,0,0],scale:1.5,rot:[0,a,0],mat:{color:'#fee440',wire:true,glow:12}}]};
-  if(k===3){const z=(s*3)%1;return{camera:{pos:[0,1.6,8],target:[0,1.2,0],fov:55},fog:{near:6,far:30,color:'#12002a'},objects:[
+  if(k===3){const z=(s*3)%1;return{camera:{pos:[0,1.8,9],target:[0,0.6,0],fov:60},fog:{near:6,far:30,color:'#12002a'},objects:[
     {geo:['grid',20],pos:[0,0,-14+z*1.4],scale:[14,1,14],mat:{color:'#ff2e93',width:2,glow:10}},
     {geo:['sphere',28],pos:[0,4.2,-16],scale:4,mat:{color:'#ffb347',emissive:1,glow:40}}]};}
-  if(k===4)return{camera:{pos:[0,3,9],target:[0,0,0],fov:45},floor:{y:-1.4},objects:FX.d3.ring(6,3.2,(i,p,ang)=>({geo:'box',pos:p,rot:[0,ang+s*60,0],scale:[.9,.9,.2],mat:{color:['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5','#f78c6b'][i],shine:.4}}),{start:s*40})};
+  if(k===4)return{camera:{pos:[0,4,15],target:[0,-0.6,0],fov:45},floor:{y:-1.4},objects:FX.d3.ring(6,3.2,(i,p,ang)=>({geo:'box',pos:p,rot:[0,ang+s*60,0],scale:[.9,.9,.2],mat:{color:['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5','#f78c6b'][i],shine:.4}}),{start:s*40})};
   const sw=Math.sin(t*4)*35;
-  return{camera:{pos:[0,1.5,10],target:[0,0.5,0],fov:45},floor:{y:-2.2},objects:[{pos:[0,0,0],rot:[0,Math.sin(t*1.5)*25,0],children:[
+  return{camera:{pos:[0,1.5,13],target:[0,-0.2,0],fov:45},floor:{y:-2.2},objects:[{pos:[0,0,0],rot:[0,Math.sin(t*1.5)*25,0],children:[
     {geo:'box',pos:[0,-0.4,0],scale:[1,1.2,.6],mat:{color:'#8d99ae',metal:.9,shine:.5}},
     {geo:['sphere',18],pos:[0,1.2,0],scale:.6,mat:{color:'#edf2f4',shine:.6}},
     {geo:['sphere',10],pos:[-.25,1.3,.5],scale:.12,mat:{color:'#00e5ff',emissive:1,glow:14}},
