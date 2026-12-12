@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T15:09:53.284Z",
+ "updated": "2026-12-12T15:10:39.451Z",
  "tasks": [
   {
    "id": 1,
@@ -95,10 +95,11 @@
   "3D engine verified by preview e522bb42: all shapes render, no errors. Left: test-file issues only (title black, camera too close, title overlap).",
   "3D visual proof passed (preview 89daccca): white titles OK, all shapes render. Minor: scene sits high (orbit/camera target y should be positive, not negative); fix when test video 3 is rewritten with all new helpers.",
   "3D engine merged to main (acf62ce) after visual proof. Temp dev file removed. Renders now see FX.d3 directly.",
-  "FX added in toolbox.js (c49d589): quake push focus vignette grain crt grade rays flare shatter explosion rain lightning ripple maskReveal barRace progressRing lowerThird splitScreen. Untested visually."
+  "FX added in toolbox.js (c49d589): quake push focus vignette grain crt grade rays flare shatter explosion rain lightning ripple maskReveal barRace progressRing lowerThird splitScreen. Untested visually.",
+  "Proof video for new FX is examples/test-video-4.html (874bff2); temp examples/test-video-4-dev.html (a6bd4da) inlines dev toolbox for preview, delete before ship."
  ],
- "next": "Syntax check job 9006d507; then rewrite examples/test-video-3.html to prove all helpers, sound hints (12), compact docs (13), preview, fix, final render, ship.",
- "last_sha": "c49d58991bb795d67f2aa0dd3ad0a11f7a86c8d7",
+ "next": "Check preview 4bba0e1d7d614f1e912c84056a3dda98, fix visual bugs in toolbox.js, then sound hints (12), docs (13), final render, ship.",
+ "last_sha": "a6bd4daaf9792a335a99faa7831cbd5903aee1e4",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
   "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)",
@@ -118,6 +119,7 @@
   "12-12T15:07 auto: run_command 9006d507: node --check scripts/toolbox.js && echo SYNTAX_OK; grep -c \"quake, push, focus\" scripts/toolbox.js; ",
   "12-12T15:07 Tasks 7-11 code written; proof video pending.",
   "12-12T15:09 auto: commit 874bff2 to dev: add examples/test-video-4.html (engine v4 FX proof)",
-  "12-12T15:09 auto: run_command 5246d934: python3 - <<'EOF'"
+  "12-12T15:09 auto: run_command 5246d934: python3 - <<'EOF'",
+  "12-12T15:10 Preview job 4bba0e1d pending."
  ]
 }
