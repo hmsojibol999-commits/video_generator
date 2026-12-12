@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T13:53:34.890Z",
+ "updated": "2026-12-12T13:54:25.689Z",
  "tasks": [
   {
    "id": 1,
@@ -14,27 +14,27 @@
   {
    "id": 2,
    "title": "Design 3D engine API (scene, mesh, group, material, light, camera) as pure function of t; write short spec in repo",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "3D core: projection, camera, depth sorting/z-buffer on canvas, primitives box/sphere/cylinder/cone/torus/plane",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 4,
    "title": "3D custom geometry: lathe, extrude, vertex/face lists, group/parent transforms, animation by t",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 5,
    "title": "3D materials and lighting: matte, metal, glass, neon/emissive, wireframe, directional/point light, soft shadow",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 6,
    "title": "3D helpers: 3D grid floor, carousel, floating cards, text on 3D surface",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 7,
@@ -88,10 +88,11 @@
   }
  ],
  "decisions": [
-  "Budget 19000 counts only tool schemas, not TOOLBOX_DOC, so docs can grow (cost tokens per read). Put 3D docs in a topic section (list_toolbox topic param). Reuse existing shake/camera/typewriter/wipe/noise/scanlines."
+  "Budget 19000 counts only tool schemas, not TOOLBOX_DOC, so docs can grow (cost tokens per read). Put 3D docs in a topic section (list_toolbox topic param). Reuse existing shake/camera/typewriter/wipe/noise/scanlines.",
+  "3D engine committed 92f729a on dev (FX.d3.draw/orbit/ring, shapes box/plane/sphere/cylinder/cone/torus/lathe/extrude/grid, materials metal/glass/emissive/glow/wire, lights, fog, floor shadow). CI pass. Not yet visually tested or documented."
  ],
- "next": "Task 2: write 3D API spec in docs/3d-spec.md on dev (scene/mesh/material/light/camera, canvas renderer, pure fn of t); new code at END of scripts/toolbox.js under FX.d3; commit with check:true",
- "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
+ "next": "Visual test: write examples/test-video-3.html with 3D scenes (cube, sphere metal, glass torus, lathe vase, extrude star, grid floor, orbit), preview-render and fix bugs BEFORE docs. Then tasks 7-11 (camera/look/particle/text/transition FX).",
+ "last_sha": "92f729a4e01d628c7beddc476979219c4473ac77",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la"
  ]
