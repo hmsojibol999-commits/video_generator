@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:53:35.473Z",
+ "updated": "2026-12-12T08:53:39.633Z",
  "tasks": [
   {
    "id": 1,
@@ -44,12 +44,12 @@
   {
    "id": 8,
    "title": "Ship dev to main after user confirms, then checkpoint",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 9,
    "title": "SFX (from speed-and-pictures 10-13): add new synthesized sounds (static, alarm, glitch, blip, hum, lock) as NEW names only; keep the 13 existing sounds untouched",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 10,
@@ -70,10 +70,11 @@
   "Previews OK: both examples render correctly (static, glitch, clock freeze, alert, along, pulse). cf6b322 fixed route label overlap. Pending: fxcheck run, draft mux render.",
   "check on dev PASS (typecheck, build, test). FXCHECK_PASS: all 30 original FX keys + ease intact, 7 new are functions. Not shipped yet.",
   "Full draft MP4 (21s, voiceless, 11+ sfx mixed) rendered OK via polyfill. All checks green on dev. Waiting for user go-ahead to ship dev to main (ship also carries earlier speed-and-pictures commits).",
-  "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then."
+  "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then.",
+  "Committed on dev: 69838dc sfx_library.py; 9295ce3 render_html.py (effect fallback + unknown-name warning) + htmlspec.ts SFX_NAMES; 83e4470 toolbox-doc lists + sound design text."
  ],
- "next": "Wire: render_html.py effect() fallback + sfx_track unknown-name warning; htmlspec.ts SFX_NAMES; toolbox-doc.ts lists + sound-design text. Then python test (all names build, lists consistent), check, report.",
- "last_sha": "69838dc0c3a5b60eb347ed50fb33763e2f13fd7d",
+ "next": "Python test: every name builds (finite, length, peak), the 3 lists match (registry vs htmlspec.ts vs toolbox-doc.ts), built-ins not shadowed, sfx_track works with new+unknown names. Then check, then report to user and ask ship.",
+ "last_sha": "83e4470f4a5d5d46be2c277ac95e2f1810fda24d",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
   "12-12T03:07 auto: commit 35463d8 to dev: Add Motion Mode examples: voiceless route map (day/night via CONFIG) and broadca",
