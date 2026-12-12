@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T03:43:45.921Z",
+ "updated": "2026-12-12T08:53:01.662Z",
  "tasks": [
   {
    "id": 1,
@@ -81,6 +81,7 @@
   "12-12T03:14 auto: commit cf6b322 to dev: motion-route-map example: move route 80px down so pin label does not hit subtitl",
   "12-12T03:15 auto: run_command 728bea1d: cat > /tmp/fxcheck.js <<'EOF'",
   "12-12T03:15 Pending: run_command 728bea1dd25a42c1a59bfbf7fb04e17f, draft render d8f915b9f9cc4e218532ea7f8c3283d0",
-  "12-12T03:43 User asked about sound tasks; audit done: sfx are numpy-synthesized in render_html.py effect(); unknown names skipped silently. Awaiting user go for SFX work."
+  "12-12T03:43 User asked about sound tasks; audit done: sfx are numpy-synthesized in render_html.py effect(); unknown names skipped silently. Awaiting user go for SFX work.",
+  "12-12T08:53 auto: commit 69838dc to dev: SFX library: new scripts/sfx_library.py (~112 synthesized sounds, numpy only). N"
  ]
 }
