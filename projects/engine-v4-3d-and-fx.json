@@ -1,0 +1,94 @@
+{
+ "slug": "engine-v4-3d-and-fx",
+ "name": "engine-v4-3d-and-fx",
+ "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
+ "status": "active",
+ "created": "2026-12-12T13:32:25.947Z",
+ "updated": "2026-12-12T13:32:25.947Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Audit: read scripts/toolbox.js, toolbox-doc.ts, budget test; decide docs strategy for the 19000-char limit (terse docs or on-demand topic lookup)",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Design 3D engine API (scene, mesh, group, material, light, camera) as pure function of t; write short spec in repo",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "3D core: projection, camera, depth sorting/z-buffer on canvas, primitives box/sphere/cylinder/cone/torus/plane",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "3D custom geometry: lathe, extrude, vertex/face lists, group/parent transforms, animation by t",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "3D materials and lighting: matte, metal, glass, neon/emissive, wireframe, directional/point light, soft shadow",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "3D helpers: 3D grid floor, carousel, floating cards, text on 3D surface",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Camera FX: shake, zoom, push-in, orbit, depth of field",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "Look FX: vignette, film grain, CRT, color grading, light rays, lens flare",
+   "status": "todo"
+  },
+  {
+   "id": 9,
+   "title": "Particle/scene FX: shatter/explosion, rain, lightning, water ripple",
+   "status": "todo"
+  },
+  {
+   "id": 10,
+   "title": "Text/UI FX: typewriter, mask reveal, bar chart race, progress ring",
+   "status": "todo"
+  },
+  {
+   "id": 11,
+   "title": "Transitions/layout: wipe, split-screen, lower-third",
+   "status": "todo"
+  },
+  {
+   "id": 12,
+   "title": "Sound hints for every new helper",
+   "status": "todo"
+  },
+  {
+   "id": 13,
+   "title": "Compact docs in toolbox-doc.ts within budget; typecheck, build, test pass on dev",
+   "status": "todo"
+  },
+  {
+   "id": 14,
+   "title": "Test Video 3 HTML proving every new helper (examples/test-video-3.html)",
+   "status": "todo"
+  },
+  {
+   "id": 15,
+   "title": "Preview render, fix bugs, final render (pass voiceover array explicitly)",
+   "status": "todo"
+  },
+  {
+   "id": 16,
+   "title": "Ship dev to main after CI passes",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Audit: read scripts/toolbox.js, toolbox-doc.ts, budget test; decide docs strategy for the 19000-char limit (terse docs or on-demand topic lookup)",
+ "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
+ "log": []
+}
