@@ -488,4 +488,211 @@
   }
 
   Object.assign(window.FX, { noise, scanlines, glitch, flicker, clock, along, pulse });
+
+  // ---- Engine v3: charts, parallax, particles, 3D flip, chroma, motion blur, text morph. All pure functions of t: call inside seek(t). ----
+  const fade2 = (t, at, end) => clamp((t - at) / 0.4) * (end === Infinity ? 1 : clamp((end - t) / 0.4));
+  const PALETTE = ["#4cc9f0", "#f72585", "#ffd166", "#06d6a0", "#b5179e", "#ff9f1c"];
+
+  // Line chart on its own canvas (clears it). values: [..] or [[..],[..]] for several lines. Draws left to right. colors must be #rrggbb.
+  function lineChart(c, t, values, o = {}) {
+    const { at = 0, dur = 1.6, x = 80, y = 300, w = c.width - 160, h = 700, colors = PALETTE, width = 10, grid = true,
+      fill = true, dots = true, min = null, max = null, gridColor = "rgba(255,255,255,.18)", kind = "inOut" } = o;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    if (t < at) return;
+    const series = Array.isArray(values[0]) ? values : [values];
+    const all = series.flat();
+    const lo = min === null ? Math.min(0, ...all) : min, hi = max === null ? Math.max(...all) * 1.1 : max;
+    const e = p(t, at, dur, kind);
+    g.lineCap = "round"; g.lineJoin = "round";
+    if (grid) {
+      g.strokeStyle = gridColor; g.lineWidth = 2;
+      for (let k = 0; k <= 4; k++) { const gy = y + h - (h * k) / 4; g.beginPath(); g.moveTo(x, gy); g.lineTo(x + w, gy); g.stroke(); }
+    }
+    series.forEach((s, si) => {
+      const n = s.length, pos = e * (n - 1), i0 = Math.floor(pos);
+      const pts = s.map((v, i) => [x + (w * i) / Math.max(1, n - 1), y + h - ((v - lo) / (hi - lo || 1)) * h]);
+      const upto = pts.slice(0, Math.min(n, i0 + 1));
+      const f = pos - i0;
+      if (f > 0 && i0 + 1 < n) { const a = pts[i0], b = pts[i0 + 1]; upto.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]); }
+      if (upto.length < 2) return;
+      const col = colors[si % colors.length], last = upto[upto.length - 1];
+      if (fill) {
+        const gr = g.createLinearGradient(0, y, 0, y + h);
+        gr.addColorStop(0, col + "66"); gr.addColorStop(1, col + "00");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(upto[0][0], y + h);
+        upto.forEach((q) => g.lineTo(q[0], q[1]));
+        g.lineTo(last[0], y + h); g.closePath(); g.fill();
+      }
+      g.strokeStyle = col; g.lineWidth = width; g.beginPath();
+      upto.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+      if (dots) {
+        g.fillStyle = col;
+        upto.forEach((q, i) => { if (i < upto.length - 1) { g.beginPath(); g.arc(q[0], q[1], width * 0.9, 0, 7); g.fill(); } });
+        g.beginPath(); g.arc(last[0], last[1], width * 1.4, 0, 7); g.fill();
+      }
+    });
+  }
+
+  // Pie chart sweeping clockwise on its own canvas. donut 0..1 = inner hole ratio. center: text or fn(progress 0..1) for donuts.
+  function pieChart(c, t, values, o = {}) {
+    const { at = 0, dur = 1.4, x = c.width / 2, y = c.height / 2, r = 300, colors = PALETTE, donut = 0, gap = 0.02, kind = "inOut",
+      center = null, centerColor = "#ffffff", font = "Montserrat" } = o;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    if (t < at) return;
+    const sum = values.reduce((a, b) => a + b, 0) || 1, prog = p(t, at, dur, kind), e = prog * 2 * Math.PI;
+    let a0 = -Math.PI / 2, used = 0;
+    values.forEach((v, i) => {
+      const span = (v / sum) * 2 * Math.PI, sweep = clamp((e - used) / span) * span;
+      used += span;
+      if (sweep > 0.002) {
+        const gp = Math.min(gap, sweep / 3);
+        g.fillStyle = colors[i % colors.length]; g.beginPath();
+        if (donut > 0) { g.arc(x, y, r, a0 + gp / 2, a0 + sweep - gp / 2); g.arc(x, y, r * donut, a0 + sweep - gp / 2, a0 + gp / 2, true); }
+        else { g.moveTo(x, y); g.arc(x, y, r, a0 + gp / 2, a0 + sweep - gp / 2); }
+        g.closePath(); g.fill();
+      }
+      a0 += span;
+    });
+    if (center !== null && donut > 0) {
+      g.fillStyle = centerColor; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = `800 ${r * donut * 0.7}px ${font}, sans-serif`;
+      g.fillText(typeof center === "function" ? center(prog) : String(center), x, y);
+    }
+  }
+  const donutChart = (c, t, v, o = {}) => pieChart(c, t, v, { donut: 0.6, ...o });
+
+  // Parallax: move layers (back to front) by different amounts. Sets transform, so use wrapper divs. depths default 0.2..1.
+  function parallax(layers, t, o = {}) {
+    const { at = 0, dur = 4, dx = -160, dy = 0, zoom = 0, depths = null, kind = "inOut" } = o;
+    const k = p(t, at, dur, kind), n = layers.length;
+    layers.forEach((el, i) => {
+      const d = depths ? depths[i] : n === 1 ? 1 : 0.2 + (0.8 * i) / (n - 1);
+      el.style.transform = `translate(${dx * d * k}px,${dy * d * k}px) scale(${1 + zoom * d * k})`;
+    });
+  }
+
+  // Particle presets: each on its own canvas (cleared every call), visible in [at, end).
+  function snow(c, t, o = {}) {
+    const { at = 0, end = Infinity, count = 120, speed = 140, wind = 40, color = "255,255,255" } = o;
+    const g = c.getContext("2d"), w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    if (t < at || t >= end) return;
+    const k = fade2(t, at, end), s = t - at;
+    for (let i = 0; i < count; i++) {
+      const sz = 2 + rand(i + 3) * 6, v = speed * (0.4 + rand(i + 9) * 0.9) * (0.5 + sz / 10);
+      const px = (((rand(i) * w + Math.sin(s * 0.8 + i) * 35 + wind * s * (0.4 + rand(i + 4) * 0.6)) % w) + w) % w;
+      const py = (((rand(i + 50) * h + v * s) % (h + 20)) + h + 20) % (h + 20) - 10;
+      g.globalAlpha = k * (0.35 + rand(i + 7) * 0.55); g.fillStyle = `rgb(${color})`;
+      g.beginPath(); g.arc(px, py, sz, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function fire(c, t, o = {}) {
+    const { at = 0, end = Infinity, x = c.width / 2, y = c.height * 0.8, w = 260, height = 520, count = 110, life = 1.4, size = 46 } = o;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    if (t < at || t >= end) return;
+    const k = fade2(t, at, end), s = t - at;
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < count; i++) {
+      const ph = (((s / life + rand(i)) % 1) + 1) % 1;
+      const px = x + (rand(i + 1) - 0.5) * w * (1 - ph * 0.7) + Math.sin(s * 6 + i) * 22 * ph;
+      const py = y - ph * height * (0.6 + rand(i + 2) * 0.4);
+      const r = size * (1 - ph * 0.75) * (0.6 + rand(i + 3) * 0.7);
+      const col = ph < 0.3 ? "255,230,120" : ph < 0.65 ? "255,140,30" : "230,50,20";
+      const gr = g.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(${col},${0.55 * (1 - ph) * k})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+  function smoke(c, t, o = {}) {
+    const { at = 0, end = Infinity, x = c.width / 2, y = c.height * 0.85, w = 180, height = 800, count = 50, life = 5, size = 120, color = "190,195,205" } = o;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    if (t < at || t >= end) return;
+    const k = fade2(t, at, end), s = t - at;
+    for (let i = 0; i < count; i++) {
+      const ph = (((s / life + rand(i)) % 1) + 1) % 1;
+      const px = x + (rand(i + 1) - 0.5) * w + Math.sin(s * 0.9 + i * 1.7) * 60 * ph + ph * 40;
+      const py = y - ph * height;
+      const r = size * (0.4 + ph * 1.4) * (0.7 + rand(i + 3) * 0.6);
+      const gr = g.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(${color},${0.22 * Math.sin(Math.PI * ph) * k})`); gr.addColorStop(1, `rgba(${color},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+    }
+  }
+
+  // 3D card flip. a turns away; b (optional) turns in at the same spot (both position:absolute, wrappers only). Returns the swap moment.
+  function flip(a, b, t, o = {}) {
+    const { at = 0, dur = 0.8, axis = "y", kind = "inOut", persp = 1600 } = o;
+    const ang = p(t, at, dur, kind) * 180, A = axis === "x" ? "X" : "Y";
+    const set = (el, deg, vis) => {
+      if (!el) return;
+      el.style.backfaceVisibility = "hidden"; el.style.visibility = vis ? "visible" : "hidden";
+      el.style.transform = `perspective(${persp}px) rotate${A}(${deg}deg)`;
+    };
+    set(a, ang, ang < 90);
+    set(b, ang - 180, ang >= 90);
+    return at + dur / 2;
+  }
+
+  // Chromatic aberration: red/cyan split that rises and falls inside [at, at+dur] (hold:true keeps it). Sets filter: use on a wrapper.
+  function chroma(el, t, o = {}) {
+    const { at = 0, dur = 0.6, power = 14, angle = 0, hold = false, color1 = "rgba(255,0,60,.75)", color2 = "rgba(0,200,255,.75)" } = o;
+    const s = (t - at) / dur;
+    if (s < 0 || (s > 1 && !hold)) { if (el.dataset.chroma) { el.style.filter = ""; delete el.dataset.chroma; } return; }
+    const d = power * (s > 1 ? 1 : Math.sin(Math.PI * clamp(s))), a = (angle * Math.PI) / 180;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+    el.dataset.chroma = "1";
+    el.style.filter = `drop-shadow(${-dx}px ${-dy}px 0 ${color1}) drop-shadow(${dx}px ${dy}px 0 ${color2})`;
+  }
+
+  // Directional motion blur (SVG filter). mode: in (starts blurred, settles), out (sharp then blurs), pulse. dir: x or y. Sets filter: use on a wrapper.
+  let mbN = 0;
+  function motionBlur(el, t, o = {}) {
+    const { at = 0, dur = 0.5, dir = "x", power = 40, mode = "in", kind = "out" } = o;
+    if (!el._mb) {
+      const id = "fxmb" + mbN++;
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("width", "0"); s.setAttribute("height", "0"); s.style.position = "absolute";
+      s.innerHTML = `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0 0"/></filter>`;
+      document.body.appendChild(s);
+      el._mb = { id, node: s.querySelector("feGaussianBlur") };
+    }
+    const e = p(t, at, dur, kind);
+    const amt = mode === "out" ? power * e : mode === "pulse" ? power * Math.sin(Math.PI * e) : power * (1 - e);
+    el._mb.node.setAttribute("stdDeviation", dir === "y" ? `0 ${amt / 2}` : `${amt / 2} 0`);
+    el.style.filter = amt > 0.3 ? `url(#${el._mb.id})` : "";
+  }
+
+  // Text morph a -> b. style fade: blur cross-fade (any lengths). scramble: letters flicker then settle (use a monospace font).
+  function morph(el, t, a, b, o = {}) {
+    const { at = 0, dur = 0.9, style = "fade", stagger = 0.04, chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#%&@*" } = o;
+    if (style === "scramble") {
+      const A = Array.from(a), B = Array.from(b), n = Math.max(A.length, B.length), d = Math.max(0.2, dur - stagger * n);
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        const k = (t - at - i * stagger) / d;
+        if (k <= 0) out += A[i] ?? "";
+        else if (k >= 1) out += B[i] ?? "";
+        else out += A[i] === " " && B[i] === " " ? " " : chars[Math.floor(rand(Math.floor(t * 30) * 31 + i) * chars.length)];
+      }
+      el.textContent = out;
+      return;
+    }
+    const key = a + "\u0001" + b;
+    if (el.dataset.morph !== key) {
+      el.dataset.morph = key;
+      el.style.display = "inline-grid"; el.style.justifyItems = "center";
+      el.replaceChildren(...[a, b].map((s) => { const u = document.createElement("span"); u.textContent = s; u.style.gridArea = "1 / 1"; u.style.display = "inline-block"; return u; }));
+    }
+    const e = p(t, at, dur, "inOut"), [u, v] = el.children;
+    u.style.opacity = 1 - e; u.style.filter = `blur(${e * 18}px)`; u.style.transform = `scale(${1 - 0.1 * e})`;
+    v.style.opacity = e; v.style.filter = `blur(${(1 - e) * 18}px)`; v.style.transform = `scale(${0.9 + 0.1 * e})`;
+  }
+
+  Object.assign(window.FX, { lineChart, pie: pieChart, donut: donutChart, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph });
 })();

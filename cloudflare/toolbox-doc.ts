@@ -25,6 +25,12 @@ FX.glow(el,t,{at,color,size,pulse}) text glow   FX.finish(canvas,t,{grain,vignet
 FX.line(i) VOICE[i] with safe default    FX.rand(n) repeatable random
 FX.stagger(box,t,times,{from,dist,dur}) children of box enter one by one at times[i] (use VOICE word starts)
 FX.bars(box,t,[{label,value,color}],{at,dur,delay,max,size,color,track,valueFmt}) animated horizontal bar chart in an empty div; give each bar its own FX.sfx
+FX.lineChart(canvas,t,values,{at,dur,x,y,w,h,colors,width,fill,dots,grid,min,max}) line chart drawn left to right on its own canvas; values [..] or [[..],[..]] for several lines; colors must be #rrggbb. FX.pie(canvas,t,[values],{at,dur,x,y,r,colors,gap}) and FX.donut(...,{center: text or fn(progress)}) sweep in clockwise. Each chart needs its own FX.canvas. Sound: counter or tick.
+FX.parallax([backEl,...frontEl],t,{at,dur,dx,dy,zoom,depths}) layers move by different amounts (sets transform: use wrapper divs). Sound: swoosh_up or wind.
+FX.snow / FX.fire / FX.smoke (canvas,t,{at,end,...}) particle presets, each on its own canvas. snow {count,speed,wind,color}; fire {x,y,w,height,count,size}; smoke {x,y,w,height,count,size,color}. Sound: wind, crackle, hum at volume .1.
+FX.flip(a,b,t,{at,dur,axis}) 3D card flip: a turns away and b (optional) turns in at the same spot (position:absolute wrappers, not FX.scene elements); returns the swap moment. Sound: whoosh_fast.
+FX.chroma(el,t,{at,dur,power,angle,hold}) red/cyan colour-split pulse. FX.motionBlur(el,t,{at,dur,dir,power,mode}) directional blur; mode in (settles) out pulse. Both set filter: use on wrappers, not on FX.show elements. Sound: glitch, whoosh.
+FX.morph(el,t,from,to,{at,dur,style}) text morph; style fade (blur cross-fade, any length) or scramble (letters flicker then settle, best in JetBrains Mono); both texts must be spoken. Sound: magic or glitch.
 FX.icon(name,{size,color,stroke,fill}) returns inline SVG line icon: el.innerHTML = FX.icon('check',{size:90,color:'#06d6a0'}). Animate it with FX.draw on its path or FX.show.
   names: check x plus minus arrow-right arrow-left arrow-up arrow-down star heart bulb clock book play sparkles target trophy flag bell mic speaker eye question warning sun cloud globe chat pencil flame bolt circle-check circle-x home user
 FX.sfx(at,name,volume) call once at load (not inside seek).
