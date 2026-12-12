@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',sans-serif;color:#fff}
+.t{position:absolute;left:60px;right:60px;top:110px;text-align:center;color:#fff;font:800 68px/1.1 'Montserrat',sans-serif;z-index:30;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#Q,#W{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.card{position:absolute;left:140px;top:640px;width:800px;height:560px;border-radius:48px;background:linear-gradient(135deg,#6c5ce7,#00cec9);display:flex;align-items:center;justify-content:center;font:800 110px 'Montserrat',sans-serif;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#M{position:absolute;left:60px;right:60px;top:560px;text-align:center;font:800 120px/1.05 'Montserrat',sans-serif;display:none}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;align-items:center;justify-content:center;font:800 120px 'Montserrat',sans-serif;z-index:5}
+#LT{position:absolute;padding:22px 40px 22px 34px;background:rgba(0,0,0,.65);font:800 54px/1.15 'Montserrat',sans-serif;z-index:40;visibility:hidden}
+#LT small{display:block;font:600 36px 'Montserrat',sans-serif;color:#9fe8ff}
+</style></head><body><div id="stage"><div id="Q"><div id="W"><div class="card" id="card"></div></div></div>
+<div id="M">Soft mask reveal</div>
+<div class="L" id="A" style="background:linear-gradient(160deg,#ff2e93,#6a00ff)">LEFT</div>
+<div class="L" id="B" style="background:linear-gradient(160deg,#00e5ff,#0a2a66)">RIGHT</div>
+<div id="LT">Aisha Rahman<small>English teacher</small></div></div><script>
+/* Test Video 4: proves engine v4 FX (camera, look, particles, text/UI, layout). No voice-over; 9 scenes of 3 s. */
+var DURATION=27;
+const bg=FX.canvas(0),P=FX.canvas(10),P2=FX.canvas(11),L1=FX.canvas(12),L2=FX.canvas(13),R=FX.canvas(14),F=FX.canvas(15),V=FX.canvas(16),G=FX.canvas(17),C=FX.canvas(18);
+const T=document.createElement('div');T.className='t';document.body.appendChild(T);
+const Q=document.getElementById('Q'),W=document.getElementById('W'),card=document.getElementById('card'),M=document.getElementById('M'),A=document.getElementById('A'),B=document.getElementById('B'),LT=document.getElementById('LT');
+const TITLES=['Camera: shake, push-in, focus','Look: grade, vignette, grain, CRT','God rays and lens flare','Explosion and shatter','Rain and lightning','Water ripples','Mask reveal and progress rings','Bar chart race','Lower-third and split screen'];
+const CARDS=['CAMERA','LOOK','LIGHT','BOOM','','','','',''];
+const BGS=[{style:'aurora',base:'#0c1024'},{style:'paper',base:'#e8e2d4'},{style:'aurora',base:'#120a24',colors:['#ff9966','#6c5ce7','#00cec9']},{style:'aurora',base:'#1a0a0a',colors:['#e17055','#d63031','#fdcb6e']},{style:'aurora',base:'#060a14',colors:['#2d3a5a','#1b2a49','#3d5a80']},{style:'aurora',base:'#03111f',colors:['#0a4d68','#088395','#05bfdb']},{style:'grid',base:'#08121c'},{style:'bokeh',base:'#0a1020'},{style:'aurora',base:'#101820'}];
+const ITEMS=[{name:'Spark',color:'#ff2e93',values:[20,45,60,90,120]},{name:'Wave',color:'#00e5ff',values:[60,55,80,85,100]},{name:'Bolt',color:'#ffd166',values:[90,80,70,60,95]},{name:'Pulse',color:'#06d6a0',values:[30,70,75,110,115]},{name:'Nova',color:'#9b5de5',values:[50,60,40,70,130]}];
+const LAB=['Week 1','Week 2','Week 3','Week 4','Week 5'];
+function seek(t){
+  const k=Math.min(8,Math.floor(t/3)),s=t-k*3,S=k*3,OFF=1e9,c=P;
+  FX.background(bg,t,BGS[k]);
+  T.textContent=TITLES[k];FX.show(T,s,{at:0,dur:.5,out:2.6});T.style.color=k===1?'#222':'#fff';
+  P.getContext('2d').clearRect(0,0,P.width,P.height);P2.getContext('2d').clearRect(0,0,P2.width,P2.height);
+  W.style.transform='';W.style.filter='';
+  card.textContent=CARDS[k];card.style.display=(CARDS[k]&&!(k===3&&s>=1.4))?'flex':'none';
+  /* camera */
+  if(k===0){FX.push(W,t,{at:S,dur:3,from:1,to:1.25,x:50,y:45});FX.focus(W,t,{at:S,dur:1.2,from:18,to:0});FX.quake(Q,t,{at:S+1.6,dur:.7,power:30,rot:2});}
+  else FX.quake(Q,t,{at:OFF});
+  /* look */
+  if(k===1){FX.grade(W,t,{look:['noir','vintage','neon'][Math.min(2,Math.floor(s))],at:S+Math.floor(s),dur:.5});}
+  FX.vignette(V,t,(k===1||k===4)?{at:S,end:S+3,strength:.8}:{at:OFF});
+  FX.grain(G,t,k===1?{at:S,end:S+3,amount:.22}:{at:OFF});
+  FX.crt(C,t,k===1?{at:S,end:S+3}:{at:OFF});
+  /* light */
+  FX.rays(R,t,k===2?{at:S,end:S+3,x:c.width*.8,y:-60}:{at:OFF});
+  FX.flare(F,t,k===2?{at:S+.9,dur:1.4,x:c.width*.8,y:c.height*.18}:{at:OFF});
+  /* boom */
+  if(k===3){FX.explosion(P,t,{at:S+.2,x:c.width*.5,y:c.height*.3,size:380});FX.shatter(P2,t,{at:S+1.4,x:c.width*.5,y:c.height*.48,w:800,h:560,cols:9,rows:7,colors:['108,92,231','0,206,201','162,155,254']});}
+  /* storm */
+  if(k===4)FX.rain(P,t,{at:S,end:S+3});
+  FX.lightning(L1,t,k===4?{at:S+.8,dur:.5,seed:3,x:c.width*.62}:{at:OFF});
+  FX.lightning(L2,t,k===4?{at:S+1.9,dur:.5,seed:7,x:c.width*.3}:{at:OFF});
+  /* water */
+  if(k===5){FX.ripple(P,t,{at:S+.2,x:c.width*.35,y:c.height*.5,squash:.45,maxR:420});FX.ripple(P2,t,{at:S+.9,x:c.width*.65,y:c.height*.62,squash:.45,maxR:420});}
+  /* text / UI */
+  M.style.display=k===6?'block':'none';
+  if(k===6){FX.maskReveal(M,t,{at:S+.2,dur:1.2,dir:'left',soft:30});
+    FX.progressRing(P,t,{at:S+.6,dur:1.6,x:c.width*.25,y:c.height*.62,r:105,width:22,value:.92,color:'#00e5ff'});
+    FX.progressRing(P,t,{at:S+.6,dur:1.6,x:c.width*.5,y:c.height*.62,r:105,width:22,value:.64,color:'#ff2e93',clear:false});
+    FX.progressRing(P,t,{at:S+.6,dur:1.6,x:c.width*.75,y:c.height*.62,r:105,width:22,value:.35,color:'#ffd166',clear:false});}
+  if(k===7)FX.barRace(P,t,ITEMS,{at:S+.2,dur:2.5,y:420,rowH:100,labels:LAB});
+  /* layout */
+  A.style.display=B.style.display=k===8?'flex':'none';
+  if(k===8){FX.splitScreen(A,B,t,{at:S+.8,dur:.9});}
+  FX.lowerThird(LT,t,k===8?{at:S+.3,out:S+2.4,bottom:330,left:60,color:'#00e5ff'}:{at:OFF});
+}
+</script></body></html>
