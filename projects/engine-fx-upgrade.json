@@ -4,7 +4,7 @@
  "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
  "status": "active",
  "created": "2026-12-12T11:32:51.260Z",
- "updated": "2026-12-12T11:42:13.120Z",
+ "updated": "2026-12-12T11:42:22.673Z",
  "tasks": [
   {
    "id": 1,
@@ -59,18 +59,20 @@
   {
    "id": 11,
    "title": "Ship dev to main after CI passes",
-   "status": "todo"
+   "status": "done"
   }
  ],
  "decisions": [
   "New helpers go at the end of scripts/toolbox.js (FX.lineChart not FX.line, which already exists for VOICE). Docs go in cloudflare/toolbox-doc.ts before the FX.icon line.",
-  "Committed cd81532 to dev; typecheck, build and test PASS. FX.lineChart/pie/donut/parallax/snow/fire/smoke/flip/chroma/motionBlur/morph live in scripts/toolbox.js and are documented in toolbox-doc.ts."
+  "Committed cd81532 to dev; typecheck, build and test PASS. FX.lineChart/pie/donut/parallax/snow/fire/smoke/flip/chroma/motionBlur/morph live in scripts/toolbox.js and are documented in toolbox-doc.ts.",
+  "Shipped dev to main (77a04a4) after tests passed, as the user authorised. Cloudflare deploys list_toolbox changes; the connector may need a refresh."
  ],
- "next": "Render Test Video 2 with render_html (html_path on dev if committed, else inline html, preview first) using every new helper plus glitch/noise/stagger/make_image/along; then ship dev to main after CI passes.",
+ "next": "Task 10: render Test Video 2 using every new FX helper (lineChart, pie, donut, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph) plus glitch, noise, stagger, make_image, along. Preview first, then final. Fix bugs on dev and ship again.",
  "last_sha": "cd81532ab44690fd6b1bbcfef87caaa1b1bde852",
  "log": [
   "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet.",
   "12-12T11:41 auto: commit cd81532 to dev: engine v3: add charts, parallax, snow/fire/smoke, flip, chroma, motion blur, mor",
-  "12-12T11:42 Tasks 2-9 done. Remaining: 10 (Test Video 2), 11 (ship)."
+  "12-12T11:42 Tasks 2-9 done. Remaining: 10 (Test Video 2), 11 (ship).",
+  "12-12T11:42 Tasks 1-9 and 11 done; only the Test Video 2 proof render remains."
  ]
 }
