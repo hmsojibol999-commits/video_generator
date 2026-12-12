@@ -12,7 +12,13 @@ export const PAYLOAD_MAX_CHARS = 60_000;
 const httpsUrl = z.string().max(1000).regex(/^https:\/\/\S+$/, "must be an https:// URL");
 const even = (n: number) => n % 2 === 0;
 
-export const SFX_NAMES = ["whoosh", "swish", "pop", "click", "tick", "ding", "correct", "wrong", "riser", "slide", "strike", "highlight", "reveal"] as const;
+export const SFX_NAMES = ["whoosh", "swish", "pop", "click", "tick", "ding", "correct", "wrong", "riser", "slide", "strike", "highlight", "reveal",
+  "blip", "beep", "double_beep", "lock", "unlock", "toggle", "notify", "success", "error", "swipe", "select", "back", "key", "typing", "camera", "scan", "ping", "sonar", "message",
+  "whoosh_fast", "whoosh_long", "swoosh_up", "swoosh_down", "impact", "boom", "sub_drop", "reverse", "stinger", "rise_hit", "transition_hit", "glitch", "static", "tv_off", "power_up", "power_down", "rewind", "fast_forward", "teleport", "record_scratch",
+  "alarm", "siren", "warning", "hum", "drone", "laser", "laser_charge", "zap", "beam", "engine", "hyperspace", "launch", "hud_on", "data", "countdown", "flatline", "heartbeat", "boing", "magic", "fill", "counter",
+  "wind", "rain", "thunder", "waves", "crackle", "drip", "splash", "bubbles", "bubble",
+  "knock", "door_close", "footstep", "footsteps", "stomp", "thud", "clap", "snap", "ticktock", "bell", "gong", "coin", "cash", "sparkle", "chime", "harp", "pluck", "page", "write", "stamp", "crumple", "glass", "explosion",
+  "drumroll", "crash", "kick", "snare", "hat", "tom", "applause", "cheer", "air_horn", "buzzer", "whistle", "ball_bounce", "net", "levelup", "fail", "tada", "ding_dong", "swell", "pad", "tension", "riser_long"] as const;
 const rate = z.number().int().min(-50).max(50);
 
 export const HtmlSpecShape = {
