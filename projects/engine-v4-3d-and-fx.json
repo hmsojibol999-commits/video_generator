@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T15:17:52.670Z",
+ "updated": "2026-12-12T15:18:36.489Z",
  "tasks": [
   {
    "id": 1,
@@ -64,27 +64,27 @@
   {
    "id": 12,
    "title": "Sound hints for every new helper",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 13,
    "title": "Compact docs in toolbox-doc.ts within budget; typecheck, build, test pass on dev",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 14,
    "title": "Test Video 3 HTML proving every new helper (examples/test-video-3.html)",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 15,
    "title": "Preview render, fix bugs, final render (pass voiceover array explicitly)",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 16,
    "title": "Ship dev to main after CI passes",
-   "status": "todo"
+   "status": "done"
   }
  ],
  "decisions": [
@@ -96,10 +96,11 @@
   "3D visual proof passed (preview 89daccca): white titles OK, all shapes render. Minor: scene sits high (orbit/camera target y should be positive, not negative); fix when test video 3 is rewritten with all new helpers.",
   "3D engine merged to main (acf62ce) after visual proof. Temp dev file removed. Renders now see FX.d3 directly.",
   "FX added in toolbox.js (c49d589): quake push focus vignette grain crt grade rays flare shatter explosion rain lightning ripple maskReveal barRace progressRing lowerThird splitScreen. Untested visually.",
-  "Proof video for new FX is examples/test-video-4.html (874bff2); temp examples/test-video-4-dev.html (a6bd4da) inlines dev toolbox for preview, delete before ship."
+  "Proof video for new FX is examples/test-video-4.html (874bff2); temp examples/test-video-4-dev.html (a6bd4da) inlines dev toolbox for preview, delete before ship.",
+  "FX fixes verified by preview 081659af; docs+sfx in 4999618; shipped c4a528e. Proof video is examples/test-video-4.html."
  ],
- "next": "Check preview 4bba0e1d7d614f1e912c84056a3dda98, fix visual bugs in toolbox.js, then sound hints (12), docs (13), final render, ship.",
- "last_sha": "a6bd4daaf9792a335a99faa7831cbd5903aee1e4",
+ "next": "Final render of examples/test-video-4.html (1080x1920), then mark 15 done.",
+ "last_sha": "499961841e7f114cdc469d98863e189cbc2af226",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
   "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)",
