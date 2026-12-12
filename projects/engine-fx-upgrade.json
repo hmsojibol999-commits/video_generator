@@ -4,7 +4,7 @@
  "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
  "status": "active",
  "created": "2026-12-12T11:32:51.260Z",
- "updated": "2026-12-12T11:38:58.444Z",
+ "updated": "2026-12-12T11:41:37.879Z",
  "tasks": [
   {
    "id": 1,
@@ -68,6 +68,7 @@
  "next": "Commit the v3 code (charts, parallax, snow/fire/smoke, flip, chroma, motionBlur, morph) to dev with check:true; the first commit attempt timed out waiting for user approval.",
  "last_sha": "141e7470b8cd18faa7393570d71124838c610b1b",
  "log": [
-  "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet."
+  "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet.",
+  "12-12T11:41 auto: commit cd81532 to dev: engine v3: add charts, parallax, snow/fire/smoke, flip, chroma, motion blur, mor"
  ]
 }
