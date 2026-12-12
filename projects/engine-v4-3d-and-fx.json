@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T13:54:25.689Z",
+ "updated": "2026-12-12T13:54:55.822Z",
  "tasks": [
   {
    "id": 1,
@@ -94,6 +94,7 @@
  "next": "Visual test: write examples/test-video-3.html with 3D scenes (cube, sphere metal, glass torus, lathe vase, extrude star, grid floor, orbit), preview-render and fix bugs BEFORE docs. Then tasks 7-11 (camera/look/particle/text/transition FX).",
  "last_sha": "92f729a4e01d628c7beddc476979219c4473ac77",
  "log": [
-  "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la"
+  "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
+  "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)"
  ]
 }
