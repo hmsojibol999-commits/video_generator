@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-11T18:40:10.575Z",
+ "updated": "2026-12-12T03:04:45.185Z",
  "tasks": [
   {
    "id": 1,
@@ -14,12 +14,12 @@
   {
    "id": 2,
    "title": "Toolbox: add separate MOTION MODE section (opt-in, only when user asks for motion graphics / no voiceover); keep all existing rules untouched",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "Add optional FX blocks (static noise, glitch, flicker, scanlines) as new functions only; no existing FX edited",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 4,
@@ -29,7 +29,7 @@
   {
    "id": 5,
    "title": "Add CONFIG-block convention doc + motion-mode prompt for get_html_prompt (additive variant)",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 6,
@@ -48,10 +48,11 @@
   }
  ],
  "decisions": [
-  "Audit: voiceless render already works in render_html.py (empty voiceover skips voice model, mux handles music/sfx only, preview guards timings[1]). So Motion Mode needs NO Python/engine change; only toolbox.js additions (new functions), toolbox-doc.ts new section, examples, prompt variant."
+  "Audit: voiceless render already works in render_html.py (empty voiceover skips voice model, mux handles music/sfx only, preview guards timings[1]). So Motion Mode needs NO Python/engine change; only toolbox.js additions (new functions), toolbox-doc.ts new section, examples, prompt variant.",
+  "cfb98d2 dev: purely additive. New FX noise/scanlines/glitch/flicker/clock/along/pulse after original export; MOTION MODE doc section appended; one new prompt line. Originals untouched."
  ],
- "next": "Task 2: read toolbox.js head/tail + toolbox-doc.ts + agent-prompt.ts, then add additive MOTION MODE section.",
- "last_sha": "b62e0bd62a326725e3090b49a00d5688ffe2e229",
+ "next": "Task 6: voiceless example HTML + spec, draft render. Task 4: broadcast example.",
+ "last_sha": "cfb98d2829a065c946f3764d9b69e75ed2d4a696",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon"
  ]
