@@ -4,7 +4,7 @@
  "goal": "Reduce Claude token use per session without lowering video quality or tool power. NOT doing: template+JSON spec builder, and no cutting of quality rules/guidance in toolbox/agent prompts. Doing: measure, shrink tool schemas (move long lists to list_toolbox, keep server-side validation), macro tools to cut call count, token-budget CI test, docs. Work on dev, CI must pass, then ship.",
  "status": "active",
  "created": "2026-12-12T10:13:47.262Z",
- "updated": "2026-12-12T10:13:47.262Z",
+ "updated": "2026-12-12T10:14:38.410Z",
  "tasks": [
   {
    "id": 1,
@@ -45,5 +45,7 @@
  "decisions": [],
  "next": "Measure baseline: per-tool schema/description size in cloudflare/*.ts",
  "last_sha": "f04d1708d3b24a7cfa16727649660e585946adda",
- "log": []
+ "log": [
+  "12-12T10:14 auto: run_command 725198db: cat > /tmp/m.mjs <<'EOF'"
+ ]
 }
