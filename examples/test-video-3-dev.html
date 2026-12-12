@@ -927,7 +927,7 @@ function scene(k,s,t){
     {geo:'box',pos:[-2.2,0,0],rot:[20,a,0],scale:1,mat:{color:'#c8d0e0',metal:1,shine:.6}},
     {geo:['torus',28,.3],pos:[0,0.2+Math.sin(t*2)*.3,0],rot:[70,a*1.3,0],scale:1.3,mat:{color:'#7fd6ff',glass:true,alpha:.25,shine:1}},
     {geo:['sphere',22],pos:[2.2,0,0],scale:.9,mat:{color:'#ff2e93',emissive:.85,glow:30}}]};
-  if(k===1)return{camera:FX.d3.orbit(t,{at:4,dur:4,radius:14,height:3,lookY:-0.8,turns:.5,kind:'linear'}),floor:{y:-1.6},objects:[
+  if(k===1)return{camera:FX.d3.orbit(t,{at:4,dur:4,radius:14,height:3,target:[0,-0.8,0],turns:.5,kind:'linear'}),floor:{y:-1.6},objects:[
     {geo:['lathe',vase,24],pos:[-2.4,0,0],rot:[0,a,0],mat:{color:'#e6b422',metal:.8,shine:.5}},
     {geo:['cone',24],pos:[0,0,0],rot:[0,-a,0],mat:'#2ec4b6'},
     {geo:['cylinder',24,.6],pos:[2.4,0,0],rot:[0,a*.5,0],mat:{color:'#ff7a59',shine:.4}}]};
