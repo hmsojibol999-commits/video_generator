@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T15:14:10.599Z",
+ "updated": "2026-12-12T15:14:16.174Z",
  "tasks": [
   {
    "id": 1,
@@ -121,6 +121,7 @@
   "12-12T15:09 auto: commit 874bff2 to dev: add examples/test-video-4.html (engine v4 FX proof)",
   "12-12T15:09 auto: run_command 5246d934: python3 - <<'EOF'",
   "12-12T15:10 Preview job 4bba0e1d pending.",
-  "12-12T15:14 auto: commit efba71c to dev: fix engine v4 FX: grain overlay blend, clearer bar race swaps, test 4 layering"
+  "12-12T15:14 auto: commit efba71c to dev: fix engine v4 FX: grain overlay blend, clearer bar race swaps, test 4 layering",
+  "12-12T15:14 auto: run_command 0ed38a4d: python3 - <<'EOF'"
  ]
 }
