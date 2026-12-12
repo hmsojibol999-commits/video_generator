@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:53:01.662Z",
+ "updated": "2026-12-12T08:53:05.813Z",
  "tasks": [
   {
    "id": 1,
@@ -69,10 +69,11 @@
   "Finding: render_html worker dispatches on GH_REF=main, so renders use main's scripts. Testing dev FX via in-memory polyfill edits (not committed), guarded by if(!FX.along). Worker untouched.",
   "Previews OK: both examples render correctly (static, glitch, clock freeze, alert, along, pulse). cf6b322 fixed route label overlap. Pending: fxcheck run, draft mux render.",
   "check on dev PASS (typecheck, build, test). FXCHECK_PASS: all 30 original FX keys + ease intact, 7 new are functions. Not shipped yet.",
-  "Full draft MP4 (21s, voiceless, 11+ sfx mixed) rendered OK via polyfill. All checks green on dev. Waiting for user go-ahead to ship dev to main (ship also carries earlier speed-and-pictures commits)."
+  "Full draft MP4 (21s, voiceless, 11+ sfx mixed) rendered OK via polyfill. All checks green on dev. Waiting for user go-ahead to ship dev to main (ship also carries earlier speed-and-pictures commits).",
+  "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then."
  ],
- "next": "On user OK: ship dev to main (require_ci), then real render on main to confirm FX.along etc. exist, then checkpoint status done.",
- "last_sha": "cf6b3224645e909a9085c7b7a0f328e6d4722708",
+ "next": "Wire: render_html.py effect() fallback + sfx_track unknown-name warning; htmlspec.ts SFX_NAMES; toolbox-doc.ts lists + sound-design text. Then python test (all names build, lists consistent), check, report.",
+ "last_sha": "69838dc0c3a5b60eb347ed50fb33763e2f13fd7d",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
   "12-12T03:07 auto: commit 35463d8 to dev: Add Motion Mode examples: voiceless route map (day/night via CONFIG) and broadca",
