@@ -3,8 +3,9 @@ html,body{margin:0;background:#000}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',sans-serif;color:#fff}
 .t{position:absolute;left:60px;right:60px;top:110px;text-align:center;color:#fff;font:800 68px/1.1 'Montserrat',sans-serif;z-index:30;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 #Q,#W{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#Q{z-index:5}
 .card{position:absolute;left:140px;top:640px;width:800px;height:560px;border-radius:48px;background:linear-gradient(135deg,#6c5ce7,#00cec9);display:flex;align-items:center;justify-content:center;font:800 110px 'Montserrat',sans-serif;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-#M{position:absolute;left:60px;right:60px;top:560px;text-align:center;font:800 120px/1.05 'Montserrat',sans-serif;display:none}
+#M{position:absolute;left:60px;right:60px;top:560px;text-align:center;font:800 120px/1.05 'Montserrat',sans-serif;display:none;z-index:6}
 .L{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;align-items:center;justify-content:center;font:800 120px 'Montserrat',sans-serif;z-index:5}
 #LT{position:absolute;padding:22px 40px 22px 34px;background:rgba(0,0,0,.65);font:800 54px/1.15 'Montserrat',sans-serif;z-index:40;visibility:hidden}
 #LT small{display:block;font:600 36px 'Montserrat',sans-serif;color:#9fe8ff}
@@ -12,7 +13,7 @@ html,body{margin:0;background:#000}
 <div id="M">Soft mask reveal</div>
 <div class="L" id="A" style="background:linear-gradient(160deg,#ff2e93,#6a00ff)">LEFT</div>
 <div class="L" id="B" style="background:linear-gradient(160deg,#00e5ff,#0a2a66)">RIGHT</div>
-<div id="LT">Aisha Rahman<small>English teacher</small></div></div><script>/*dev toolbox inline*/
+<div id="LT">Aisha Rahman<small>English teacher</small></div></div><script>
 /* DocuVideo motion toolbox. Every function is a pure function of time: call it inside seek(t). */
 (() => {
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -961,6 +962,7 @@ html,body{margin:0;background:#000}
   function grain(c, t, o = {}) {
     const { at = 0, end = Infinity, amount = 0.14, fps = 18, scale = 3 } = o;
     const g = clr(c);
+    c.style.mixBlendMode = "overlay"; // keeps midtones; plain alpha noise washes the frame grey
     if (t < at || t >= end) return;
     const w = Math.max(1, Math.ceil(c.width / scale)), h = Math.max(1, Math.ceil(c.height / scale));
     grainTile.width = w; grainTile.height = h;
@@ -1158,14 +1160,15 @@ html,body{margin:0;background:#000}
     const { at = 0, dur = 6, x = 60, y = 300, rowH = 86, gap = 18, max = null, labels = null, font = "Montserrat", textColor = "#fff" } = o;
     const g = clr(c), w = o.w || c.width - 120, steps = items[0].values.length - 1;
     const pos = clamp((t - at) / dur) * steps, i0 = Math.min(Math.max(steps - 1, 0), Math.floor(pos)), f = steps ? ease.smooth(pos - i0) : 0;
+    const fr = steps ? ease.smooth(clamp((pos - i0 - 0.3) / 0.4)) : 0; // quick rank swap, short overlap
     const at2 = (i) => items.map((it) => it.values[Math.min(i, steps)]);
     const rank = (vs) => vs.map((v, i) => vs.filter((u, j) => u > v || (u === v && j < i)).length);
     const v0 = at2(i0), v1 = at2(i0 + 1), r0 = rank(v0), r1 = rank(v1);
     const maxV = max || Math.max(...items.flatMap((it) => it.values)), a = p(t, at, 0.5, "out");
     g.globalAlpha = a; g.textBaseline = "middle";
     if (labels) { g.font = `800 190px ${font}`; g.fillStyle = "rgba(255,255,255,.14)"; g.textAlign = "right"; g.fillText(labels[Math.min(labels.length - 1, Math.round(pos))], c.width - 50, c.height - 260); }
-    items.forEach((it, i) => {
-      const v = lerp(v0[i], v1[i], f), ry = y + lerp(r0[i], r1[i], f) * (rowH + gap), bw = Math.max(6, (w * 0.62) * v / maxV);
+    items.map((_, i) => i).sort((i, j) => (r0[i] - r1[i]) - (r0[j] - r1[j])).forEach((i) => { // rising bars on top
+      const it = items[i], v = lerp(v0[i], v1[i], f), ry = y + lerp(r0[i], r1[i], fr) * (rowH + gap), bw = Math.max(6, (w * 0.62) * v / maxV);
       g.fillStyle = it.color || "#6c5ce7"; g.beginPath(); g.roundRect(x, ry, bw, rowH, 18); g.fill();
       g.fillStyle = textColor; g.textAlign = "left"; g.font = `700 38px ${font}`; g.fillText(it.name, x + 22, ry + rowH / 2);
       g.textAlign = "left"; g.font = `800 40px ${font}`; g.fillText(Math.round(v).toLocaleString("en-US"), x + bw + 18, ry + rowH / 2);
