@@ -76,6 +76,19 @@ function checkScript(steps: string[]): string {
   ].join("\n");
 }
 
+/** Typecheck/build/test on a branch. Shared by the check tool and repo_commit with check:true. */
+export async function runCheck(env: RepoEnv, ref: string, steps: string[], waitSeconds: number): Promise<string> {
+  const list = ["typecheck", "build", "test"].filter((s) => steps.includes(s) || (s === "build" && steps.includes("test")));
+  const jobId = await startExec(env, checkScript(list), ref);
+  const deadline = Date.now() + waitSeconds * 1000;
+  while (Date.now() < deadline) {
+    await sleep(5000);
+    const text = await execResult(env, jobId);
+    if (text !== null) return text;
+  }
+  return JSON.stringify({ job_id: jobId, status: "running", hint: "call command_result with this job_id in about 30 s" });
+}
+
 export function registerDevTools(server: McpServer, env: RepoEnv): void {
   server.registerTool("repo_outline", {
     description:
@@ -103,17 +116,7 @@ export function registerDevTools(server: McpServer, env: RepoEnv): void {
       wait_seconds: z.number().int().min(0).max(120).default(60),
     },
   }, async ({ ref, steps, wait_seconds }) => {
-    try {
-      const list = ["typecheck", "build", "test"].filter((s) => steps.includes(s as "typecheck") || (s === "build" && steps.includes("test")));
-      const jobId = await startExec(env, checkScript(list), ref);
-      const deadline = Date.now() + wait_seconds * 1000;
-      while (Date.now() < deadline) {
-        await sleep(5000);
-        const text = await execResult(env, jobId);
-        if (text !== null) return ok(text);
-      }
-      return ok(JSON.stringify({ job_id: jobId, status: "running", hint: "call command_result with this job_id in about 30 s" }));
-    } catch (e) { return fail(e); }
+    try { return ok(await runCheck(env, ref, steps, wait_seconds)); } catch (e) { return fail(e); }
   });
 
   server.registerTool("ship", {

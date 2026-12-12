@@ -7,7 +7,7 @@ import { ImageStore, IMAGE_ID_RE } from "./images.js";
 import { TOOLBOX_DOC } from "./toolbox-doc.js";
 import { agentPrompt } from "./agent-prompt.js";
 import { registerRepoTools, rawFile, applyEdits } from "./repo-tools.js";
-import { registerDevTools } from "./dev-tools.js";
+import { registerDevTools, runCheck } from "./dev-tools.js";
 import { registerAccountTools } from "./account-tools.js";
 import { registerProjectTools, autoLog, INSTRUCTIONS } from "./project-tools.js";
 
@@ -383,7 +383,7 @@ function buildServer(env: Env, origin: string): McpServer {
       "Wait on the server (up to ~55 s) for a render job and return one compact status: running, error, preview_ready, or done with video_url. If still running, call wait_render again instead of polling check_render. For preview_ready call check_render once to see the images.",
     inputSchema: {
       job_id: z.string().regex(JOB_ID_RE, "job_id must come from make_video or render_html"),
-      seconds: z.number().int().min(5).max(55).default(40),
+      seconds: z.number().int().min(5).max(55).default(55),
     },
   }, async ({ job_id, seconds }) => {
     try {
@@ -427,7 +427,7 @@ function buildServer(env: Env, origin: string): McpServer {
     html_voices: HTML_VOICES,
   }));
 
-  registerRepoTools(server, env, (text) => autoLog(env, text));
+  registerRepoTools(server, env, (text) => autoLog(env, text), (branch) => runCheck(env, branch, ["typecheck", "build", "test"], 90));
   registerDevTools(server, env);
   registerProjectTools(server, env);
   registerAccountTools(server, env);

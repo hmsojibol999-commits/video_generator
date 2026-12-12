@@ -15,7 +15,7 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
     "sample": "node scripts/run-sample.mjs",
-    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js dist/__tests__/guard.test.js",
+    "test": "node --test dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js dist/__tests__/guard.test.js dist/__tests__/budget.test.js",
     "render:workflow": "node scripts/run-workflow-job.mjs",
     "deploy:worker": "wrangler deploy",
     "dev:worker": "wrangler dev",
