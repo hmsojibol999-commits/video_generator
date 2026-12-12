@@ -135,6 +135,7 @@ function seek(t){
  FX.glitch(gl,t,{at:glAt,dur:.9,power:26});
  FX.noise(cvN,t,{at:nzAt,dur:.8,intensity:.45});
  FX.draw(pth,t,{at:pathAt,dur:1.3});
+ dot.style.opacity=t>=pathAt-.02?1:0;
  FX.along(dot,pth,t,{at:pathAt,dur:1.3});
  // finish
  FX.stagger(box,t,fT,{from:'pop',dur:.5});
