@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T14:07:02.447Z",
+ "updated": "2026-12-12T14:07:37.712Z",
  "tasks": [
   {
    "id": 1,
@@ -103,6 +103,7 @@
   "12-12T14:00 Preview d473c116 done: FX.d3 undefined on main toolbox. test-video-3.html e3f00e0 untested visually.",
   "12-12T14:02 auto: run_command d922183e: python3 - <<'EOF'",
   "12-12T14:03 toolbox.js syntax OK on dev. Preview job e522bb42 pending.",
-  "12-12T14:07 Delete examples/test-video-3-dev.html (temp) before ship."
+  "12-12T14:07 Delete examples/test-video-3-dev.html (temp) before ship.",
+  "12-12T14:07 auto: run_command 3db891f6: python3 - <<'EOF'"
  ]
 }
