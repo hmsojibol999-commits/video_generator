@@ -4,7 +4,7 @@
  "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
  "status": "active",
  "created": "2026-12-12T11:32:51.260Z",
- "updated": "2026-12-12T11:49:08.030Z",
+ "updated": "2026-12-12T12:02:23.607Z",
  "tasks": [
   {
    "id": 1,
@@ -69,7 +69,7 @@
   "Test Video 2 HTML committed as examples/test-video-2.html (80e448e on dev). Rendering with html_path + ref dev; preview job d40c6ecc6d1e49a2ad8dc667cdaa93d0 queued (edge voice, 9 preview frames).",
   "Preview 1 (job d40c6ecc) showed lineChart, parallax, fire, smoke, motion blur and captions all working. Fixed dot visibility (241ab72). Preview 2 queued to verify pie, donut, snow, flip, chroma, morph, glitch/noise/path and the ending."
  ],
- "next": "wait_render job 7227e10f6eb5442299d0181b28b2b8b3, then check_render for the frames; fix any bug on dev, then render final (preview:false, default chatterbox, html_path examples/test-video-2.html, ref dev), then ship.",
+ "next": "wait_render c55dd25c8d0646eb9dc6b7d0cb5451bc, check_render; if flip fine, final render (preview:false, chatterbox, html_path examples/test-video-2.html, ref dev), then mark task 10 done",
  "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
  "log": [
   "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet.",
@@ -78,6 +78,7 @@
   "12-12T11:42 Tasks 1-9 and 11 done; only the Test Video 2 proof render remains.",
   "12-12T11:44 auto: commit 80e448e to dev: add examples/test-video-2.html (engine v3 proof video)",
   "12-12T11:44 Only the proof render remains; code is shipped on main (77a04a4).",
-  "12-12T11:48 auto: commit 241ab72 to dev: test video 2: hide path dot until the path starts"
+  "12-12T11:48 auto: commit 241ab72 to dev: test video 2: hide path dot until the path starts",
+  "12-12T12:02 Preview 2 ok except flip frame blank at 19.9s; flip check preview job c55dd25c (first try 5ff0924a failed, no detail)"
  ]
 }
