@@ -4,7 +4,7 @@
  "goal": "Clean garbage from video_generator (and list other repos) WITHOUT breaking anything. Audit first (read-only), show the user an exact delete list, delete only after user approval, work on dev, check must pass, ship after approval. Never delete: scripts/, cloudflare/, .github/workflows in use, examples referenced by tests, anything unclear.",
  "status": "active",
  "created": "2026-12-12T09:27:07.672Z",
- "updated": "2026-12-12T09:28:19.298Z",
+ "updated": "2026-12-12T09:29:30.807Z",
  "tasks": [
   {
    "id": 1,
@@ -14,12 +14,12 @@
   {
    "id": 2,
    "title": "Audit git state: stale branches, tags, old GitHub releases (rendered mp4 assets), old workflow runs",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 3,
    "title": "Present exact delete list (with reason + risk) to user and wait for approval",
-   "status": "todo"
+   "status": "doing"
   },
   {
    "id": 4,
@@ -33,9 +33,10 @@
   }
  ],
  "decisions": [
-  "Legacy Puppeteer set (render.mjs, mux.mjs, tts.py, content/script.json, engine/template.html, workflows/render.yml) unreferenced; kept in backup/pre-docuvideo. Other 14 repos untouched."
+  "Legacy Puppeteer set (render.mjs, mux.mjs, tts.py, content/script.json, engine/template.html, workflows/render.yml) unreferenced; kept in backup/pre-docuvideo. Other 14 repos untouched.",
+  "Audit done. Releases: 48 (19 videos 216.6MB, 15 preview 2.1MB, 14 exec ~0MB); no token to delete releases via tools. Proposed delete list A (6 legacy files) + optional B (old examples) shown to user. Nothing deleted."
  ],
- "next": "command_result 226992e822374093ac7ec886ee1141ab (release audit), then show delete list to user and wait for approval. Delete nothing before approval.",
+ "next": "Wait for user approval of list A/B. Then delete on dev, update HANDOFF.md stale line, run check + one render, ship after OK.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-12T09:27 auto: run_command 226992e8: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-}}\"; echo \"token: ${GH_TOKEN:+present}\"; ",
