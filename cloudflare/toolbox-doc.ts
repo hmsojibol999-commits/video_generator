@@ -30,6 +30,14 @@ FX.icon(name,{size,color,stroke,fill}) returns inline SVG line icon: el.innerHTM
 FX.sfx(at,name,volume) call once at load (not inside seek).
   names: whoosh swish pop click tick ding correct wrong riser slide strike highlight reveal
   Match the sound to the motion, at the word's start in VOICE: slide = element glides in, strike = FX.strike, highlight = FX.mark, pop = icon or word pops, reveal = answer or new idea appears, whoosh = scene change. Voice is ducked-under automatically.
+More sounds, all built in (same FX.sfx call or sfx list; soft and synthesized, nothing to upload). Names by group:
+ui: blip beep double_beep lock unlock toggle notify success error swipe select back key typing camera scan ping sonar message
+transition: whoosh_fast whoosh_long swoosh_up swoosh_down impact boom sub_drop reverse stinger rise_hit transition_hit glitch static tv_off power_up power_down rewind fast_forward teleport record_scratch
+alert-scifi: alarm siren warning hum drone laser laser_charge zap beam engine hyperspace launch hud_on data countdown flatline heartbeat boing magic fill counter
+nature: wind rain thunder waves crackle drip splash bubbles bubble
+object: knock door_close footstep footsteps stomp thud clap snap ticktock bell gong coin cash sparkle chime harp pluck page write stamp crumple glass explosion
+music-sport-game: drumroll crash kick snare hat tom applause cheer air_horn buzzer whistle ball_bounce net levelup fail tada ding_dong swell pad tension riser_long
+Sound design: layer two sounds for big moments (impact + whoosh_fast together, or riser_long then boom); volume .15-.4 for one-shots and .08-.2 for ambience (wind rain hum drone engine pad); never more than 3 sounds at the same instant; leave a short silence before a big hit; match the sound to the motion (counter = counter or tick, alert = alarm or warning, scan = scan or ping, glitch = glitch + static, sports = air_horn buzzer whistle cheer applause). An unknown name is skipped and listed in the render report.
 
 GSAP: build one paused timeline at load, then in seek call tl.seek(t, false).
 Do not use CSS animations, setTimeout or requestAnimationFrame.
@@ -59,6 +67,6 @@ Rules that change in Motion Mode: (1) visible text may be titles, labels, number
 Brief first (6 lines): size (1920x1080 or 1080x1920), DURATION, elements in order with start times, palette (3-4 colors), fonts, what to avoid (for example neon or glossy 3D), what must stay on edits.
 Extra helpers (pure, call in seek): FX.noise(canvas,t,{at,dur,intensity,fps,scale}) TV static on an FX.canvas; FX.scanlines(canvas,t,{opacity,gap,roll}); FX.glitch(el,t,{at,dur,power}) RGB jitter; FX.flicker(el,t,{at,dur,min,fps}); FX.clock(el,t,{at,from,rate,freeze,prefix,format}) clock text (format hms or ms) that stops at freeze; FX.along(el,pathNode,t,{at,dur,kind,rotate}) move an SVG node or HTML element along an SVG path, returns 0..1; FX.pulse(el,t,{at,period,from,to,end}) looping ring. Use glitch and flicker on a wrapper element, not on one that FX.show controls.
 Building blocks with the helpers: route or orbit = SVG path + FX.draw + FX.along + FX.counter for distance; score bug or tracker = corner div with FX.show from left or up; stat card = side card with FX.show from right + FX.counter; replay wipe = FX.curtain or FX.wipe; alert state = color change + FX.shake + FX.noise + red banner; HUD = thin frame, JetBrains Mono, FX.typewriter + FX.clock; vertical version = same CONFIG, width 1080 and height 1920, and only the layout values in CONFIG change.
-Sound in Motion Mode (only the 13 built-in names exist): tick = counter steps, slide = card or banner enters, whoosh = wipe or scene change, pop = pin drop, riser = just before an alert, wrong = alert hit, reveal = title lands, click = HUD element locks.
+Sound in Motion Mode (any name from the lists above): tick = counter steps, slide = card or banner enters, whoosh = wipe or scene change, pop = pin drop, riser = just before an alert, wrong = alert hit, reveal = title lands, click = HUD element locks.
 Realistic video clips are not available: use make_image stills (square, crop with CSS) with FX.camera for slow moves, or draw in SVG. Do not promise video clips.
 Preview first (preview:true or draft:true), then the final render.`;
