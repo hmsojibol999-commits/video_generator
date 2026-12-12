@@ -4,7 +4,7 @@
  "goal": "video_generator: user reports in Test Video 2 (made before the 3D engine) that midway the voice stalls / says something else / drifts from subtitles, and the karaoke caption yellow word highlight is not in time with the speech. Find the root cause in TTS + word timing + FX.captions, fix it for all future videos, prove with a re-render of test video 2. Work on branch dev, ship after CI. Effects and visuals were fine. User is phone-only, replies in Bangla. Previous project engine-v4-3d-and-fx is finished and shipped (c4a528e).",
  "status": "active",
  "created": "2026-12-12T15:55:16.140Z",
- "updated": "2026-12-12T15:55:16.140Z",
+ "updated": "2026-12-12T15:56:03.308Z",
  "tasks": [
   {
    "id": 1,
@@ -45,5 +45,7 @@
  "decisions": [],
  "next": "Locate test video 2 and its render job/report; note where voice and captions drift",
  "last_sha": "499961841e7f114cdc469d98863e189cbc2af226",
- "log": []
+ "log": [
+  "12-12T15:56 auto: commit 719234c to dev: voice: remove dead air, reject dragging takes, forced-align word timings for kar"
+ ]
 }
