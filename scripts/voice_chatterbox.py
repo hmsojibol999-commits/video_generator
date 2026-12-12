@@ -18,7 +18,7 @@ import wave
 import numpy as np
 
 WHISPER_MODEL = "small.en"
-TAKES = 3  # a retake is only for a real problem (missing, wrong or middle-extra word); edge extras are cut instead
+TAKES = 5  # a retake is only for a real problem (missing, wrong or middle-extra word); edge extras are cut instead
 GOOD_SCORE = 0.98  # about 2 letters of difference at most: a missing or extra word fails
 NUMS = {str(i): w for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 SENTENCE_GAP = 0.7
@@ -161,6 +161,66 @@ def trim(samples, rate, pad=0.05):
     return samples[max(0, loud[0] - margin): loud[-1] + margin]
 
 
+def squeeze_silence(samples, rate, longest=0.6, keep=0.35):
+    """Shorten dead air inside a take (the voice 'getting stuck') to `keep` seconds."""
+    hop = max(1, int(rate * 0.01))
+    frames = len(samples) // hop
+    if not frames:
+        return samples
+    level = np.sqrt(np.mean(np.square(samples[: frames * hop].reshape(frames, hop)), axis=1))
+    quiet = level < np.percentile(level, 95) * 0.05
+    cuts, i = [], 0
+    while i < frames:
+        j = i
+        while j < frames and quiet[j]:
+            j += 1
+        if i > 0 and j < frames and (j - i) * hop > longest * rate:
+            half = int(keep * rate / 2)
+            cuts.append((i * hop + half, j * hop - half))
+        i = j + 1
+    for a, b in reversed(cuts):
+        samples = np.concatenate([samples[:a], samples[b:]])
+    return samples
+
+
+def too_long(seconds, sentence, rate_percent=0):
+    """True when a take is far longer than its text needs: babble or a stretched, stuck sound."""
+    return seconds > (1.5 + 0.13 * len(norm(sentence))) / min(1.0, max(0.5, 1 + rate_percent / 100))
+
+
+def ctc_align(pcm, text, model, labels):
+    """Forced alignment of the script against 16 kHz audio. None when a word cannot be spelled (digits)."""
+    import torch
+    import torchaudio.functional as F
+
+    words = script_words(text)
+    vocab = {c: i for i, c in enumerate(labels)}
+    targets, sizes = [], []
+    for word in words:
+        if re.search(r"\d", word):
+            return None
+        letters = [vocab[c] for c in word.upper().replace("’", "'") if c.isalpha() or c == "'" if c in vocab]
+        if not letters:
+            return None
+        if targets:
+            targets.append(vocab["|"])
+        targets += letters
+        sizes.append(len(letters))
+    with torch.inference_mode():
+        emission, _ = model(torch.from_numpy(np.array(pcm, dtype=np.float32))[None])
+        logp = torch.log_softmax(emission, dim=-1)
+        path, scores = F.forced_align(logp, torch.tensor([targets], dtype=torch.int32), blank=0)
+    spans = [s for s in F.merge_tokens(path[0], scores[0].exp()) if s.token != vocab["|"]]
+    if len(spans) != sum(sizes):
+        return None
+    step = len(pcm) / 16000 / emission.size(1)
+    out, at = [], 0
+    for word, size in zip(words, sizes):
+        out.append({"text": word, "start": round(spans[at].start * step, 3), "end": round(spans[at + size - 1].end * step, 3)})
+        at += size
+    return out
+
+
 def save_wav(path, samples, rate):
     with wave.open(str(path), "wb") as out:
         out.setnchannels(1)
@@ -178,11 +238,22 @@ def _synthesize_uncached(jobs, log=print):
     model = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
     ear = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
 
-    def listen(path):
+    try:
+        import torchaudio
+        bundle = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
+        aligner = (bundle.get_model().eval(), bundle.get_labels())
+    except Exception as error:
+        aligner = None
+        log(f"Word aligner unavailable, using recognizer timings: {error}")
+
+    def pcm16(path):
         # Hand over samples: faster-whisper's own file reader breaks with newer PyAV releases.
         pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-ac", "1",
                               "-ar", "16000", "-"], check=True, capture_output=True).stdout
-        segments, _ = ear.transcribe(np.frombuffer(pcm, np.float32), language="en", word_timestamps=True, beam_size=5,
+        return np.frombuffer(pcm, np.float32)
+
+    def listen(path):
+        segments, _ = ear.transcribe(pcm16(path), language="en", word_timestamps=True, beam_size=5,
                                      condition_on_previous_text=False)
         return [{"text": NUMS.get(w.word.strip(), w.word.strip()), "start": float(w.start), "end": float(w.end)}
                 for s in segments for w in (s.words or [])]
@@ -212,15 +283,23 @@ def _synthesize_uncached(jobs, log=print):
                     with wave.open(paced, "rb") as handle:
                         samples = np.frombuffer(handle.readframes(handle.getnframes()), np.int16) / 32767.0
                     raw = paced
+                samples = squeeze_silence(np.asarray(samples, dtype=np.float32), model.sr)
+                save_wav(raw, samples, model.sr)
                 began = time.time()
                 heard = listen(raw)
                 spent["listen"] += time.time() - began
                 value = trimmed_score(sentence, heard)
-                if best is None or value > best[0]:
-                    best = (value, samples, heard)
-                if value >= GOOD_SCORE:
+                keep = matched_heard(sentence, heard)
+                spoken = heard[keep[-1]]["end"] - heard[keep[0]]["start"] if keep else len(samples) / model.sr
+                stuck = too_long(spoken, sentence, rate)
+                rank = value - (0.1 if stuck else 0)
+                if best is None or rank > best[0]:
+                    best = (rank, value, samples, heard, stuck)
+                if value >= GOOD_SCORE and not stuck:
                     break
-            value, samples, heard = best
+            _, value, samples, heard, stuck = best
+            if stuck:
+                notes.append(f"voice may drag in line {n}: '{sentence[:60]}'")
             length = len(samples) / model.sr
             keep = matched_heard(sentence, heard)
             if keep and (keep[0] > 0 or keep[-1] < len(heard) - 1):  # cut spoken extras at the start or end
@@ -235,7 +314,14 @@ def _synthesize_uncached(jobs, log=print):
                 length = len(samples) / model.sr
             if value < GOOD_SCORE:
                 notes.append(f"check line {n}: heard only {value:.0%} of '{sentence[:60]}'")
-            for word in align(sentence, heard, length):
+            timed = None
+            if aligner:
+                try:
+                    save_wav(f"{path}.final.wav", samples, model.sr)
+                    timed = ctc_align(pcm16(f"{path}.final.wav"), sentence, *aligner)
+                except Exception as error:
+                    log(f"Word alignment failed, using recognizer timings: {error}")
+            for word in timed or align(sentence, heard, length):
                 words.append({"text": word["text"], "start": word["start"] + offset, "end": word["end"] + offset})
             fade = min(int(0.012 * model.sr), len(samples) // 2)
             samples = np.array(samples, dtype=np.float32)
@@ -254,7 +340,7 @@ def _synthesize_uncached(jobs, log=print):
     return results, notes
 
 
-CACHE_VERSION = "v2"
+CACHE_VERSION = "v3"
 
 
 def _cache_dir():
