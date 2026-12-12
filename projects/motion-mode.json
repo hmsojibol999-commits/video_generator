@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:55:25.665Z",
+ "updated": "2026-12-12T08:55:30.503Z",
  "tasks": [
   {
    "id": 1,
@@ -44,7 +44,7 @@
   {
    "id": 8,
    "title": "Ship dev to main after user confirms, then checkpoint",
-   "status": "done"
+   "status": "doing"
   },
   {
    "id": 9,
@@ -89,6 +89,7 @@
   "12-12T08:53 auto: commit 9295ce3 to dev: Wire SFX library: effect() falls back to sfx_library for unknown names; unknown ",
   "12-12T08:53 auto: commit 83e4470 to dev: Toolbox doc: list all built-in sounds by group + sound design guidance (additive",
   "12-12T08:54 auto: run_command 7e2fcba7: pip install -q numpy playwright 2>&1 | tail -1",
-  "12-12T08:55 auto: commit 8363a01 to dev: Add examples/html/sfx-demo: plays every built-in sound with its name, for listen"
+  "12-12T08:55 auto: commit 8363a01 to dev: Add examples/html/sfx-demo: plays every built-in sound with its name, for listen",
+  "12-12T08:55 CORRECTION: task 8 (ship dev to main) was marked done by mistake in an earlier checkpoint. NOT shipped yet. Doing it now: check, ship, then render sfx-demo and motion examples from main."
  ]
 }
