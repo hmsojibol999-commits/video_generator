@@ -946,6 +946,7 @@
   function grain(c, t, o = {}) {
     const { at = 0, end = Infinity, amount = 0.14, fps = 18, scale = 3 } = o;
     const g = clr(c);
+    c.style.mixBlendMode = "overlay"; // keeps midtones; plain alpha noise washes the frame grey
     if (t < at || t >= end) return;
     const w = Math.max(1, Math.ceil(c.width / scale)), h = Math.max(1, Math.ceil(c.height / scale));
     grainTile.width = w; grainTile.height = h;
@@ -1143,14 +1144,15 @@
     const { at = 0, dur = 6, x = 60, y = 300, rowH = 86, gap = 18, max = null, labels = null, font = "Montserrat", textColor = "#fff" } = o;
     const g = clr(c), w = o.w || c.width - 120, steps = items[0].values.length - 1;
     const pos = clamp((t - at) / dur) * steps, i0 = Math.min(Math.max(steps - 1, 0), Math.floor(pos)), f = steps ? ease.smooth(pos - i0) : 0;
+    const fr = steps ? ease.smooth(clamp((pos - i0 - 0.3) / 0.4)) : 0; // quick rank swap, short overlap
     const at2 = (i) => items.map((it) => it.values[Math.min(i, steps)]);
     const rank = (vs) => vs.map((v, i) => vs.filter((u, j) => u > v || (u === v && j < i)).length);
     const v0 = at2(i0), v1 = at2(i0 + 1), r0 = rank(v0), r1 = rank(v1);
     const maxV = max || Math.max(...items.flatMap((it) => it.values)), a = p(t, at, 0.5, "out");
     g.globalAlpha = a; g.textBaseline = "middle";
     if (labels) { g.font = `800 190px ${font}`; g.fillStyle = "rgba(255,255,255,.14)"; g.textAlign = "right"; g.fillText(labels[Math.min(labels.length - 1, Math.round(pos))], c.width - 50, c.height - 260); }
-    items.forEach((it, i) => {
-      const v = lerp(v0[i], v1[i], f), ry = y + lerp(r0[i], r1[i], f) * (rowH + gap), bw = Math.max(6, (w * 0.62) * v / maxV);
+    items.map((_, i) => i).sort((i, j) => (r0[i] - r1[i]) - (r0[j] - r1[j])).forEach((i) => { // rising bars on top
+      const it = items[i], v = lerp(v0[i], v1[i], f), ry = y + lerp(r0[i], r1[i], fr) * (rowH + gap), bw = Math.max(6, (w * 0.62) * v / maxV);
       g.fillStyle = it.color || "#6c5ce7"; g.beginPath(); g.roundRect(x, ry, bw, rowH, 18); g.fill();
       g.fillStyle = textColor; g.textAlign = "left"; g.font = `700 38px ${font}`; g.fillText(it.name, x + 22, ry + rowH / 2);
       g.textAlign = "left"; g.font = `800 40px ${font}`; g.fillText(Math.round(v).toLocaleString("en-US"), x + bw + 18, ry + rowH / 2);
