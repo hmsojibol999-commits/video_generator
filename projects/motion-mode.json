@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:55:30.503Z",
+ "updated": "2026-12-12T08:56:14.327Z",
  "tasks": [
   {
    "id": 1,
@@ -44,7 +44,7 @@
   {
    "id": 8,
    "title": "Ship dev to main after user confirms, then checkpoint",
-   "status": "doing"
+   "status": "done"
   },
   {
    "id": 9,
@@ -72,9 +72,10 @@
   "Full draft MP4 (21s, voiceless, 11+ sfx mixed) rendered OK via polyfill. All checks green on dev. Waiting for user go-ahead to ship dev to main (ship also carries earlier speed-and-pictures commits).",
   "69838dc dev: new scripts/sfx_library.py (112 sounds, numpy only), not wired yet. Earlier attempt failed on an empty edit, nothing was committed then.",
   "Committed on dev: 69838dc sfx_library.py; 9295ce3 render_html.py (effect fallback + unknown-name warning) + htmlspec.ts SFX_NAMES; 83e4470 toolbox-doc lists + sound design text.",
-  "SFX done on dev: 113 new sounds (sfx_library.py), wired in effect() fallback, unknown-name warning, SFX_NAMES + doc lists match (test passed), built-ins intact, check PASS. Added sfx-demo example (8363a01). User wants both merges together: ship next, then render sfx-demo + motion examples from main."
+  "SFX done on dev: 113 new sounds (sfx_library.py), wired in effect() fallback, unknown-name warning, SFX_NAMES + doc lists match (test passed), built-ins intact, check PASS. Added sfx-demo example (8363a01). User wants both merges together: ship next, then render sfx-demo + motion examples from main.",
+  "SHIPPED dev to main: 848262a (Motion Mode + FX + examples + SFX library + earlier speed-and-pictures commits). Cloudflare deploying."
  ],
- "next": "Task 8: check dev (again after 8363a01), ship dev to main, wait deploy, render sfx-demo (draft) and motion-route-map (draft) from main to verify the real pipeline; report.",
+ "next": "Render sfx-demo and motion-route-map as draft from main (real toolbox, no polyfill) to verify; then report to user.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
