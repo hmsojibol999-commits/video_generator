@@ -4,12 +4,12 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T13:32:25.947Z",
+ "updated": "2026-12-12T13:35:45.602Z",
  "tasks": [
   {
    "id": 1,
    "title": "Audit: read scripts/toolbox.js, toolbox-doc.ts, budget test; decide docs strategy for the 19000-char limit (terse docs or on-demand topic lookup)",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 2,
@@ -87,8 +87,10 @@
    "status": "todo"
   }
  ],
- "decisions": [],
- "next": "Audit: read scripts/toolbox.js, toolbox-doc.ts, budget test; decide docs strategy for the 19000-char limit (terse docs or on-demand topic lookup)",
+ "decisions": [
+  "Budget 19000 counts only tool schemas, not TOOLBOX_DOC, so docs can grow (cost tokens per read). Put 3D docs in a topic section (list_toolbox topic param). Reuse existing shake/camera/typewriter/wipe/noise/scanlines."
+ ],
+ "next": "Task 2: write 3D API spec in docs/3d-spec.md on dev (scene/mesh/material/light/camera, canvas renderer, pure fn of t); new code at END of scripts/toolbox.js under FX.d3; commit with check:true",
  "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
  "log": []
 }
