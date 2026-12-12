@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T14:08:27.921Z",
+ "updated": "2026-12-12T14:09:09.174Z",
  "tasks": [
   {
    "id": 1,
@@ -94,8 +94,8 @@
   "Dev preview workaround: examples/test-video-3-dev.html (523fa41) inlines dev scripts/toolbox.js so FX.d3 exists on main-run renders. Temporary file, delete before ship.",
   "3D engine verified by preview e522bb42: all shapes render, no errors. Left: test-file issues only (title black, camera too close, title overlap)."
  ],
- "next": "Fix examples/test-video-3.html (white title, camera back, titles higher), regenerate -dev file, re-preview; then tasks 7-11.",
- "last_sha": "523fa414292d6aa720a0d422d4637f03e27aa5e6",
+ "next": "Check preview 89daccca; if framing OK, mark 3D test done and start tasks 7-11 (camera/look/particle/text/transition FX) in scripts/toolbox.js.",
+ "last_sha": "7baa96e0fc41d60bfe32c5123cad7b49bbf04c06",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
   "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)",
@@ -105,6 +105,7 @@
   "12-12T14:03 toolbox.js syntax OK on dev. Preview job e522bb42 pending.",
   "12-12T14:07 Delete examples/test-video-3-dev.html (temp) before ship.",
   "12-12T14:07 auto: run_command 3db891f6: python3 - <<'EOF'",
-  "12-12T14:08 auto: run_command aa5ab855: sed -i 's/lookY:-0.8/target:[0,-0.8,0]/' examples/test-video-3.html examples/test-video-3-dev.html &"
+  "12-12T14:08 auto: run_command aa5ab855: sed -i 's/lookY:-0.8/target:[0,-0.8,0]/' examples/test-video-3.html examples/test-video-3-dev.html &",
+  "12-12T14:09 Test video 3 fixed (7baa96e); preview job 89daccca6e0140aea17939b6a89e7f68 pending."
  ]
 }
