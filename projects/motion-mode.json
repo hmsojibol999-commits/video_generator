@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T03:15:10.638Z",
+ "updated": "2026-12-12T03:16:56.815Z",
  "tasks": [
   {
    "id": 1,
@@ -39,7 +39,7 @@
   {
    "id": 7,
    "title": "Run check (typecheck+build+test); confirm existing examples still render; report to user",
-   "status": "todo"
+   "status": "done"
   },
   {
    "id": 8,
@@ -52,9 +52,10 @@
   "cfb98d2 dev: purely additive. New FX noise/scanlines/glitch/flicker/clock/along/pulse after original export; MOTION MODE doc section appended; one new prompt line. Originals untouched.",
   "35463d8 dev: new files only: examples/html/motion-route-map(.html,.spec.json) and motion-broadcast(.html,.spec.json). Not yet render-tested.",
   "Finding: render_html worker dispatches on GH_REF=main, so renders use main's scripts. Testing dev FX via in-memory polyfill edits (not committed), guarded by if(!FX.along). Worker untouched.",
-  "Previews OK: both examples render correctly (static, glitch, clock freeze, alert, along, pulse). cf6b322 fixed route label overlap. Pending: fxcheck run, draft mux render."
+  "Previews OK: both examples render correctly (static, glitch, clock freeze, alert, along, pulse). cf6b322 fixed route label overlap. Pending: fxcheck run, draft mux render.",
+  "check on dev PASS (typecheck, build, test). FXCHECK_PASS: all 30 original FX keys + ease intact, 7 new are functions. Not shipped yet."
  ],
- "next": "command_result 728bea1d (FX key check), wait_render d8f915b9 (draft with sfx, no voice), then check on dev, report, ship after user OK.",
+ "next": "Finish draft mux render d8f915b9 (route map), report to user in Bangla, ship dev to main only after user OK (dev also holds earlier unshipped speed-and-pictures commits).",
  "last_sha": "cf6b3224645e909a9085c7b7a0f328e6d4722708",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
