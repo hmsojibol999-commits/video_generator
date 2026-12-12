@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>Route map (Motion Mode example)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#map{position:absolute;left:0;top:0;width:100%;height:100%}
+.ov{position:absolute;white-space:nowrap}
+#end{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<div id='stage'>
+<svg id='map' viewBox='0 0 1920 1080' xmlns='http://www.w3.org/2000/svg'></svg>
+<div id='title' class='ov'></div>
+<div id='sub' class='ov'></div>
+<div id='card' class='ov'><div id='klabel'></div><div id='km'></div></div>
+<div id='end'><div id='etext'></div></div>
+</div>
+<script>
+// MOTION MODE example: no voice, fixed DURATION, everything editable from CONFIG.
+// Change mode to 'night' to restyle: route, pins and timing stay exactly the same.
+const CONFIG = {
+  mode: 'day',
+  palettes: {
+    day: {bg:'#efe9dc', street:'#d9d0bc', river:'#b9d3dc', route:'#d1432b', pin:'#1d2a3a', text:'#1d2a3a', card:'#fffaf0'},
+    night: {bg:'#07090f', street:'#1a2030', river:'#0d2233', route:'#ffb347', pin:'#ffd27a', text:'#f4e9d0', card:'#10141f'}
+  },
+  fonts: {head:'Bebas Neue, Inter, sans-serif', body:'Inter, sans-serif'},
+  text: {title:'48 HOURS IN KYOTO', sub:'Fushimi Inari to Arashiyama', label:'DISTANCE', unit:' km', end:'SEE YOU ON THE ROUTE'},
+  path: 'M1400 820 C 1250 760 1250 600 1120 560 S 900 380 720 300 S 420 500 300 520',
+  stops: [{name:'Fushimi Inari', f:0}, {name:'Gion', f:0.34}, {name:'Kinkaku-ji', f:0.67}, {name:'Arashiyama', f:1}],
+  km: 14.6,
+  T: {title:0.5, sub:1.1, card:1.8, routeStart:3, routeDur:12, endCard:17.5, end:21}
+};
+const $ = (id) => document.getElementById(id);
+const P = CONFIG.palettes[CONFIG.mode], T = CONFIG.T, F = CONFIG.fonts, NS = 'http://www.w3.org/2000/svg';
+const DURATION = T.end;
+
+const svg = $('map');
+let g = `<rect width='1920' height='1080' fill='${P.bg}'/>`;
+for (let i = 0; i <= 24; i++) g += `<line x1='${i * 80}' y1='0' x2='${i * 80 + FX.rand(i) * 60 - 30}' y2='1080' stroke='${P.street}' stroke-width='${1 + FX.rand(i + 40) * 3}'/>`;
+for (let j = 0; j <= 14; j++) g += `<line x1='0' y1='${j * 80}' x2='1920' y2='${j * 80 + FX.rand(j + 90) * 50 - 25}' stroke='${P.street}' stroke-width='${1 + FX.rand(j + 70) * 3}'/>`;
+g += `<path d='M-50 930 C 400 720 800 980 1200 720 S 1800 320 1990 400' fill='none' stroke='${P.river}' stroke-width='64' stroke-linecap='round'/>`;
+g += `<path d='${CONFIG.path}' fill='none' stroke='${P.route}' stroke-opacity='.18' stroke-width='10' stroke-linecap='round'/>`;
+g += `<path id='route' d='${CONFIG.path}' fill='none' stroke='${P.route}' stroke-width='10' stroke-linecap='round'/>`;
+svg.innerHTML = g;
+const route = $('route'), len = route.getTotalLength();
+route.style.filter = CONFIG.mode === 'night' ? `drop-shadow(0 0 14px ${P.route})` : 'none';
+const pins = CONFIG.stops.map((s) => {
+  const pt = route.getPointAtLength(len * s.f), n = document.createElementNS(NS, 'g');
+  n.innerHTML = `<circle class='ring' r='22' fill='none' stroke='${P.route}' stroke-width='4'/><circle r='14' fill='${P.pin}' stroke='#fff' stroke-width='4'/><text y='-36' text-anchor='middle' font-size='34' font-weight='700' font-family='${F.body}' fill='${P.text}' stroke='${P.bg}' stroke-width='7' paint-order='stroke'>${s.name}</text>`;
+  svg.appendChild(n);
+  return {n, pt, at: T.routeStart + T.routeDur * s.f, ring: n.querySelector('.ring'), label: n.querySelector('text')};
+});
+const dot = document.createElementNS(NS, 'g');
+dot.innerHTML = `<circle r='13' fill='${P.route}' stroke='#fff' stroke-width='4'/>`;
+svg.appendChild(dot);
+
+Object.assign($('title').style, {left:'90px', top:'60px', font:`124px/1 ${F.head}`, letterSpacing:'4px', color:P.text});
+$('title').textContent = CONFIG.text.title;
+Object.assign($('sub').style, {left:'94px', top:'196px', font:`600 38px/1 ${F.body}`, color:P.text});
+$('sub').textContent = CONFIG.text.sub;
+Object.assign($('card').style, {left:'90px', bottom:'80px', padding:'22px 38px 26px', background:P.card, borderLeft:`12px solid ${P.route}`, borderRadius:'6px', color:P.text});
+$('klabel').style.cssText = `font:700 24px/1 ${F.body};letter-spacing:7px;opacity:.7`;
+$('klabel').textContent = CONFIG.text.label;
+$('km').style.cssText = `font:112px/1.05 ${F.head};letter-spacing:2px`;
+Object.assign($('end').style, {background:P.bg, color:P.route});
+$('etext').style.cssText = `font:170px/1 ${F.head};letter-spacing:6px`;
+$('etext').textContent = CONFIG.text.end;
+const fin = FX.canvas(60);
+
+FX.sfx(T.title, 'reveal', 0.3);
+FX.sfx(T.sub, 'slide', 0.25);
+FX.sfx(T.card, 'slide', 0.25);
+FX.sfx(T.routeStart - 0.2, 'riser', 0.2);
+pins.forEach((pin) => FX.sfx(pin.at, 'pop', 0.3));
+for (let s = T.routeStart + 1.5; s < T.routeStart + T.routeDur; s += 1.5) FX.sfx(s, 'tick', 0.15);
+FX.sfx(T.endCard, 'whoosh', 0.3);
+FX.sfx(T.endCard + 0.5, 'reveal', 0.25);
+
+function seek(t) {
+  FX.reveal($('title'), t, {at: T.title, stagger: 0.12});
+  FX.show($('sub'), t, {at: T.sub, dist: 40});
+  FX.show($('card'), t, {at: T.card, from: 'left', dist: 220});
+  FX.draw(route, t, {at: T.routeStart, dur: T.routeDur, kind: 'linear'});
+  FX.along(dot, route, t, {at: T.routeStart, dur: T.routeDur, kind: 'linear'});
+  dot.style.opacity = t >= T.routeStart - 0.3 ? 1 : 0;
+  FX.counter($('km'), t, {at: T.routeStart, dur: T.routeDur, to: CONFIG.km, decimals: 1, kind: 'linear', suffix: CONFIG.text.unit});
+  pins.forEach((pin) => {
+    const e = FX.ease.back(FX.clamp((t - pin.at) / 0.5));
+    pin.n.setAttribute('transform', `translate(${pin.pt.x} ${pin.pt.y}) scale(${e})`);
+    pin.label.style.opacity = FX.clamp((t - pin.at - 0.1) / 0.3);
+    FX.pulse(pin.ring, t, {at: pin.at, end: pin.at + 2.4, period: 1.2, to: 2.4});
+  });
+  FX.wipe($('end'), t, {at: T.endCard, dur: 0.9, dir: 'left'});
+  FX.reveal($('etext'), t, {at: T.endCard + 0.5, stagger: 0.12});
+  FX.finish(fin, t, {grain: 0.05, vignette: CONFIG.mode === 'night' ? 0.5 : 0.22});
+}
+</script>
+</body></html>
