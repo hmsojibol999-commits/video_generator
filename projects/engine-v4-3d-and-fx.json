@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T14:03:36.787Z",
+ "updated": "2026-12-12T14:07:02.447Z",
  "tasks": [
   {
    "id": 1,
@@ -91,9 +91,10 @@
   "Budget 19000 counts only tool schemas, not TOOLBOX_DOC, so docs can grow (cost tokens per read). Put 3D docs in a topic section (list_toolbox topic param). Reuse existing shake/camera/typewriter/wipe/noise/scanlines.",
   "3D engine committed 92f729a on dev (FX.d3.draw/orbit/ring, shapes box/plane/sphere/cylinder/cone/torus/lathe/extrude/grid, materials metal/glass/emissive/glow/wire, lights, fog, floor shadow). CI pass. Not yet visually tested or documented.",
   "Renders always run workflows from main (env.GH_REF=main), so scripts/toolbox.js is main's; FX.d3 on dev is undefined in preview d473c116 (seek TypeError reading 'draw'). Dev-only engine can't be visually tested until merged to main.",
-  "Dev preview workaround: examples/test-video-3-dev.html (523fa41) inlines dev scripts/toolbox.js so FX.d3 exists on main-run renders. Temporary file, delete before ship."
+  "Dev preview workaround: examples/test-video-3-dev.html (523fa41) inlines dev scripts/toolbox.js so FX.d3 exists on main-run renders. Temporary file, delete before ship.",
+  "3D engine verified by preview e522bb42: all shapes render, no errors. Left: test-file issues only (title black, camera too close, title overlap)."
  ],
- "next": "Check preview job e522bb42581343019c8f35bc50a605b3; fix 3D bugs in scripts/toolbox.js, regenerate the -dev file; then tasks 7-11.",
+ "next": "Fix examples/test-video-3.html (white title, camera back, titles higher), regenerate -dev file, re-preview; then tasks 7-11.",
  "last_sha": "523fa414292d6aa720a0d422d4637f03e27aa5e6",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
@@ -101,6 +102,7 @@
   "12-12T13:55 examples/test-video-3.html (e3f00e0) first-pass 3D proof; preview job d473c11684454defbd49b29f335e41d3 queued (no voiceover needed). Check_render then fix bugs.",
   "12-12T14:00 Preview d473c116 done: FX.d3 undefined on main toolbox. test-video-3.html e3f00e0 untested visually.",
   "12-12T14:02 auto: run_command d922183e: python3 - <<'EOF'",
-  "12-12T14:03 toolbox.js syntax OK on dev. Preview job e522bb42 pending."
+  "12-12T14:03 toolbox.js syntax OK on dev. Preview job e522bb42 pending.",
+  "12-12T14:07 Delete examples/test-video-3-dev.html (temp) before ship."
  ]
 }
