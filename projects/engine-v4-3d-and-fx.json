@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T15:05:35.116Z",
+ "updated": "2026-12-12T15:07:46.680Z",
  "tasks": [
   {
    "id": 1,
@@ -112,6 +112,7 @@
   "12-12T14:12 3D engine visually verified; next is task 7.",
   "12-12T14:38 auto: run_command b064e760: git rm -q examples/test-video-3-dev.html && ls examples | head -20",
   "12-12T15:03 auto: commit c5a70fd to dev: test video 3: note 3D engine visually verified",
-  "12-12T15:05 Shipped 3D engine; starting task 7."
+  "12-12T15:05 Shipped 3D engine; starting task 7.",
+  "12-12T15:07 auto: commit c49d589 to dev: engine v4: camera, look, particle, text/UI and layout FX (tasks 7-11)"
  ]
 }
