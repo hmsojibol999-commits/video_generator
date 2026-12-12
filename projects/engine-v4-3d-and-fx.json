@@ -4,7 +4,7 @@
  "goal": "Engine v4 for DocuVideo render_html (video_generator repo, branch dev, never main). Add a general-purpose 3D engine, not fixed templates: a small software/canvas renderer where the AI describes ANY object from primitives and parts (box, sphere, cylinder, cone, torus, plane, extrude/lathe, custom vertex lists, groups, parenting) with materials (matte, metal, glass, neon/emissive, wireframe), lights, shadows and camera, all as pure functions of t, so any needed 3D thing can be composed on demand. Plus: camera shake/zoom/push-in, depth of field, vignette, film grain, CRT, color grading, light rays, lens flare, shatter/explosion, rain, lightning, water ripple, typewriter, mask reveal, bar chart race, progress ring, wipe, split-screen, lower-third. Each: pure function of t, documented compactly in cloudflare/toolbox-doc.ts (tool text budget 19000 chars, currently ~17.5k, so docs must be terse or split into a topic-on-demand lookup), sound hint, proven in test video 3. User is phone-only, zero budget, replies in short Bangla.",
  "status": "active",
  "created": "2026-12-12T13:32:25.947Z",
- "updated": "2026-12-12T13:55:03.148Z",
+ "updated": "2026-12-12T14:00:02.604Z",
  "tasks": [
   {
    "id": 1,
@@ -89,13 +89,15 @@
  ],
  "decisions": [
   "Budget 19000 counts only tool schemas, not TOOLBOX_DOC, so docs can grow (cost tokens per read). Put 3D docs in a topic section (list_toolbox topic param). Reuse existing shake/camera/typewriter/wipe/noise/scanlines.",
-  "3D engine committed 92f729a on dev (FX.d3.draw/orbit/ring, shapes box/plane/sphere/cylinder/cone/torus/lathe/extrude/grid, materials metal/glass/emissive/glow/wire, lights, fog, floor shadow). CI pass. Not yet visually tested or documented."
+  "3D engine committed 92f729a on dev (FX.d3.draw/orbit/ring, shapes box/plane/sphere/cylinder/cone/torus/lathe/extrude/grid, materials metal/glass/emissive/glow/wire, lights, fog, floor shadow). CI pass. Not yet visually tested or documented.",
+  "Renders always run workflows from main (env.GH_REF=main), so scripts/toolbox.js is main's; FX.d3 on dev is undefined in preview d473c116 (seek TypeError reading 'draw'). Dev-only engine can't be visually tested until merged to main."
  ],
- "next": "Visual test: write examples/test-video-3.html with 3D scenes (cube, sphere metal, glass torus, lathe vase, extrude star, grid floor, orbit), preview-render and fix bugs BEFORE docs. Then tasks 7-11 (camera/look/particle/text/transition FX).",
+ "next": "Verify dev toolbox.js syntax (node --check via run_command), ship dev to main (additive, CI green), re-run preview of examples/test-video-3.html, fix 3D bugs, then tasks 7-11.",
  "last_sha": "e3f00e018c995e3c6be720f26654d4fd339621d8",
  "log": [
   "12-12T13:53 auto: commit 92f729a to dev: engine v4: 3D engine FX.d3 (draw, orbit, ring; box/sphere/cylinder/cone/torus/la",
   "12-12T13:54 auto: commit e3f00e0 to dev: add examples/test-video-3.html (3D engine proof, first pass)",
-  "12-12T13:55 examples/test-video-3.html (e3f00e0) first-pass 3D proof; preview job d473c11684454defbd49b29f335e41d3 queued (no voiceover needed). Check_render then fix bugs."
+  "12-12T13:55 examples/test-video-3.html (e3f00e0) first-pass 3D proof; preview job d473c11684454defbd49b29f335e41d3 queued (no voiceover needed). Check_render then fix bugs.",
+  "12-12T14:00 Preview d473c116 done: FX.d3 undefined on main toolbox. test-video-3.html e3f00e0 untested visually."
  ]
 }
