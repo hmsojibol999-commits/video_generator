@@ -1,0 +1,144 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',sans-serif;color:#fff}
+.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.sc{z-index:10}
+.c{position:absolute;left:80px;width:920px;text-align:center;font-weight:800;line-height:1.05}
+.w{display:inline-block;margin:0 14px;white-space:nowrap}
+.cap{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font:700 56px/1.25 'Inter',sans-serif;color:#fff;background:rgba(8,10,30,.62);padding:26px 36px;border-radius:36px;z-index:30}
+.card{position:absolute;left:140px;width:800px;height:500px;border-radius:48px;text-align:center;font-size:190px;font-weight:800;line-height:500px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.cur{z-index:40}
+</style></head><body><div id="stage"></div><script>
+/* Test Video 2: proves engine v3 helpers (lineChart, pie, donut, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph) plus glitch, noise, along, draw, stagger, confetti. */
+const ST=document.getElementById('stage'), V=VOICE;
+const LINES=["Welcome to test video two.","A line chart grows from left to right.","A pie chart sweeps around.","And a donut counts up to ninety percent.","Next, parallax layers move at different speeds.","Snow falls softly.","Fire burns bright.","Smoke rises slowly.","Cards flip in three D.","Colors split with chromatic aberration.","Fast motion gets blur.","Words morph. Slow becomes fast.","Glitch, noise, and a path animation too.","Test complete. All features work."];
+const wt=(i,k,n)=>{const L=V[i];return (L.words&&L.words.length===n)?L.words[k].start:L.start+(L.end-L.start)*k/n;};
+const wn=(i,k,n)=>{const L=V[i];return (L.words&&L.words.length===n)?L.words[k].end:L.start+(L.end-L.start)*(k+1)/n;};
+var DURATION=V[V.length-1].end+1.5;
+const S=(a,n,v)=>FX.sfx(a,n,v);
+const bgc=FX.canvas(0),cvC=FX.canvas(20),cvP=FX.canvas(21),cvN=FX.canvas(22),cvF=FX.canvas(23),cvFin=FX.canvas(50);
+const clr=c=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);};
+const first=[0,1,2,3,4,5,8,9,10,11,12,13];
+const bd=first.map((l,k)=>k?V[l].start-.15:0).concat([DURATION]);
+const BG=[
+{style:'aurora',base:'#070b24',colors:['#4f7cff','#a545ff','#00d9ff']},
+{style:'grid',base:'#06131f',colors:['#0fa3b1']},
+{style:'bokeh',base:'#1b0a30',colors:['#ff4d8d','#ffd23f','#7cf7ff']},
+{style:'aurora',base:'#04180f',colors:['#06d6a0','#118ab2','#ffd166']},
+{style:'bokeh',base:'#2b1b3f',colors:['#ff7b54','#ffb26b','#ffd56f']},
+{style:'grid',base:'#050a1a',colors:['#457b9d']},
+{style:'aurora',base:'#1a0a2e',colors:['#7b2ff7','#f107a3','#00d9ff']},
+{style:'bokeh',base:'#0b1020',colors:['#ff4d6d','#4cc9f0','#ffd23f']},
+{style:'grid',base:'#150a05',colors:['#ff9f1c']},
+{style:'aurora',base:'#04141c',colors:['#00d9ff','#06d6a0','#a545ff']},
+{style:'grid',base:'#12031a',colors:['#f72585']},
+{style:'bokeh',base:'#0a1a3a',colors:['#ffd23f','#ff4d8d','#06d6a0']}];
+const sc=first.map(()=>{const d=document.createElement('div');d.className='layer sc';ST.appendChild(d);return d;});
+const lyr=p=>{const d=document.createElement('div');d.className='layer';p.appendChild(d);return d;};
+const WS=[];
+function H(parent,i,picks,css,o={}){
+ const {from='pop',dist=120,dur=.45,out=null,sfx='pop',vol=.18}=o;
+ const el=document.createElement('div');el.className='c';el.style.cssText=css;parent.appendChild(el);
+ const ws=LINES[i].split(' ');
+ picks.forEach(pi=>{const s=document.createElement('span');s.className='w';s.textContent=ws[pi].replace(/[.,]/g,'');el.appendChild(s);const at=wt(i,pi,ws.length);WS.push({s,at,out,from,dist,dur});S(at,sfx,vol);});
+ return el;
+}
+const E=(parent,css,text,cls='c')=>{const el=document.createElement('div');el.className=cls;el.style.cssText=css;if(text!==undefined)el.textContent=text;parent.appendChild(el);return el;};
+const caps=V.map(()=>{const w=document.createElement('div');w.className='cap';const e=document.createElement('div');w.appendChild(e);ST.appendChild(w);return {w,e};});
+// 0 intro
+H(sc[0],0,[0,1,2,3,4],'top:560px;font-size:120px');S(V[0].start,'stinger',.3);
+// 1 line chart
+H(sc[1],1,[1,2],'top:300px;font-size:150px;color:#ffd23f');
+const lcAt=wt(1,3,8),lcDur=wn(1,7,8)-lcAt;S(lcAt,'counter',.22);S(lcAt+lcDur,'ding',.3);
+// 2 pie
+H(sc[2],2,[1,2],'top:300px;font-size:150px;color:#ff4d8d');
+const pAt=wt(2,3,5),pDur=wn(2,4,5)-pAt;S(pAt,'whoosh_long',.22);S(pAt+pDur,'pop',.3);
+// 3 donut
+H(sc[3],3,[2],'top:300px;font-size:170px;color:#06d6a0');
+const dAt=wt(3,3,8),dDur=wn(3,7,8)-dAt;S(dAt,'counter',.22);S(dAt+dDur,'ding',.3);S(dAt+dDur,'impact',.2);
+// 4 parallax
+H(sc[4],4,[1],'top:260px;font-size:150px;color:#ffe066');
+const mkL=(top,col,pts)=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:0;top:'+top+'px;width:1500px;height:600px';d.innerHTML='<svg width="1500" height="600" viewBox="0 0 1500 600"><polygon points="'+pts+'" fill="'+col+'"/></svg>';sc[4].appendChild(d);return d;};
+const sun=document.createElement('div');sun.style.cssText='position:absolute;left:680px;top:560px;width:240px;height:240px;border-radius:50%;background:#ffd166';sc[4].appendChild(sun);
+const PL=[sun,mkL(760,'#355c7d','0,600 0,300 200,120 420,320 640,150 900,330 1150,110 1500,300 1500,600'),mkL(900,'#6c5b7b','0,600 0,320 250,160 520,360 800,180 1100,380 1500,200 1500,600'),mkL(1040,'#c06c84','0,600 0,360 300,220 600,400 950,240 1250,420 1500,300 1500,600')];
+const parAt=wt(4,3,7),parDur=wn(4,6,7)-parAt+.4;S(parAt,'swoosh_up',.22);S(parAt+.2,'wind',.12);
+// 5 snow, fire, smoke
+H(sc[5],5,[0],'top:260px;font-size:200px;color:#e0f4ff',{out:V[6].start-.05});
+H(sc[5],6,[0],'top:260px;font-size:200px;color:#ff9f1c',{out:V[7].start-.05});
+H(sc[5],7,[0],'top:260px;font-size:200px;color:#c9ced8');
+S(V[5].start,'wind',.14);S(V[6].start,'crackle',.16);S(V[7].start,'hum',.1);
+// 6 flip
+const cA=E(sc[6],'top:560px;background:#ff4d8d','Cards','card'),cB=E(sc[6],'top:560px;background:#4cc9f0;color:#0b1020','flip','card');
+const fAt=wt(8,1,5);S(fAt,'whoosh_fast',.28);S(fAt+.8,'thud',.25);
+// 7 chroma
+const chW=lyr(sc[7]);
+H(chW,9,[0,1],'top:380px;font-size:100px');
+H(chW,9,[3],'top:600px;font-size:170px;color:#ff4d8d');
+H(chW,9,[4],'top:840px;font-size:150px;color:#4cc9f0');
+const chAt=wt(9,3,5);S(chAt,'glitch',.25);
+// 8 motion blur
+const eFast=H(sc[8],10,[0],'top:500px;font-size:320px;color:#ffd23f',{from:'left',dist:1000,dur:.35,sfx:'whoosh_fast',vol:.28});
+const eBlur=H(sc[8],10,[3],'top:960px;font-size:320px;color:#ff4d8d',{from:'up',dist:1000,dur:.35,sfx:'swoosh_down',vol:.28});
+// 9 morph
+const m1=E(sc[9],"top:420px;font-size:150px;font-family:'JetBrains Mono',monospace;color:#7cf7ff");
+const m2=E(sc[9],'top:860px;font-size:230px;color:#ffd23f');
+const m1At=wt(11,1,5),m2At=wt(11,4,5);S(m1At,'glitch',.22);S(m2At,'magic',.26);
+// 10 glitch, noise, path
+const gl=H(sc[10],12,[0],'top:240px;font-size:210px;color:#ff4d8d');
+H(sc[10],12,[1],'top:520px;font-size:150px;color:#7cf7ff');
+H(sc[10],12,[4],'top:740px;font-size:150px;color:#ffd23f');
+const svgW=document.createElement('div');svgW.style.cssText='position:absolute;left:0;top:920px;width:1080px;height:560px';
+svgW.innerHTML='<svg width="1080" height="560" viewBox="0 0 1080 560"><path id="pth" d="M80 480 C 260 40, 520 560, 700 240 S 960 60, 1010 200" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linecap="round"/><circle id="dot" r="24" fill="#ffffff"/></svg>';sc[10].appendChild(svgW);
+const pth=svgW.querySelector('#pth'),dot=svgW.querySelector('#dot');
+const glAt=wt(12,0,7),nzAt=wt(12,1,7),pathAt=wt(12,4,7);
+S(glAt,'glitch',.25);S(glAt+.1,'static',.15);S(nzAt,'static',.2);S(pathAt,'laser',.18);S(pathAt+1.3,'ping',.25);
+// 11 finish
+const box=E(sc[11],'top:360px;display:flex;flex-direction:column;align-items:center;gap:10px');
+const fw=LINES[13].split(' '),fCols=['#ffd23f','#ff4d8d','#4cc9f0','#06d6a0','#ffffff'];
+const fT=fw.map((w,k)=>wt(13,k,fw.length));
+fw.forEach((w,k)=>{const d=document.createElement('div');d.style.cssText='font-size:140px;font-weight:800;line-height:1.1;color:'+fCols[k];d.textContent=w.replace(/[.,]/g,'');box.appendChild(d);S(fT[k],'pop',.2);});
+S(fT[0],'tada',.3);S(fT[0]+.1,'applause',.15);
+// transitions
+const trs=['swoosh_up','whoosh','swoosh_down','whoosh_fast','whoosh_long','transition_hit','whoosh','swoosh_up','whoosh_fast','whoosh_long','swoosh_down'];
+for(let k=1;k<12;k++)S(bd[k]-(k===5||k===9?.35:.1),trs[k-1],.24);
+function seek(t){
+ let idx=0;for(let k=0;k<12;k++)if(t>=bd[k])idx=k;
+ FX.background(bgc,t,BG[idx]);
+ sc.forEach((d,k)=>FX.scene(d,t,{at:bd[k],end:bd[k+1],fade:.15}));
+ V.forEach((L,i)=>{FX.scene(caps[i].w,t,{at:L.start-.05,end:L.end+.25,fade:.1});FX.captions(caps[i].e,t,i,{color:'#ffd23f'});});
+ WS.forEach(o=>FX.show(o.s,t,{at:o.at,dur:o.dur,from:o.from,dist:o.dist,out:o.out}));
+ // charts
+ if(idx===1)FX.lineChart(cvC,t,[[10,25,18,40,35,60,55,85],[5,12,20,22,35,38,52,70]],{at:lcAt,dur:lcDur,y:520,h:700,colors:['#ffd23f','#4cc9f0']});
+ else if(idx===2)FX.pie(cvC,t,[40,25,20,15],{at:pAt,dur:pDur,x:540,y:900,r:330,colors:['#ff4d8d','#ffd23f','#4cc9f0','#06d6a0']});
+ else if(idx===3)FX.donut(cvC,t,[90,10],{at:dAt,dur:dDur,x:540,y:900,r:340,colors:['#06d6a0','#24465a'],center:p=>Math.round(p*90)+'%'});
+ else clr(cvC);
+ // parallax
+ FX.parallax(PL,t,{at:parAt,dur:parDur,dx:-260});
+ // particles
+ const a5=V[5].start-.05,a6=V[6].start-.05,a7=V[7].start-.05;
+ if(t>=a5&&t<a6)FX.snow(cvP,t,{at:a5,end:a6,count:150});
+ else if(t>=a6&&t<a7)FX.fire(cvP,t,{at:a6,end:a7,x:540,y:1350,w:340,height:700,size:70,count:130});
+ else if(t>=a7&&t<bd[6])FX.smoke(cvP,t,{at:a7,end:bd[6],x:540,y:1350,height:900,size:150});
+ else clr(cvP);
+ // flip
+ FX.flip(cA,cB,t,{at:fAt,dur:.8});
+ // chroma
+ FX.chroma(chW,t,{at:chAt,dur:1.4,power:26});
+ // motion blur
+ FX.motionBlur(eFast,t,{at:wt(10,0,4),dur:.5,dir:'x',power:100,mode:'in'});
+ FX.motionBlur(eBlur,t,{at:wt(10,3,4),dur:.5,dir:'y',power:100,mode:'in'});
+ // morph
+ FX.scene(m1,t,{at:wt(11,0,5)-.05,fade:.1});FX.scene(m2,t,{at:wt(11,2,5)-.05,fade:.1});
+ FX.morph(m1,t,'Words','morph',{at:m1At,dur:.8,style:'scramble'});
+ FX.morph(m2,t,'Slow','fast',{at:m2At,dur:.8,style:'fade'});
+ // glitch, noise, path
+ FX.glitch(gl,t,{at:glAt,dur:.9,power:26});
+ FX.noise(cvN,t,{at:nzAt,dur:.8,intensity:.45});
+ FX.draw(pth,t,{at:pathAt,dur:1.3});
+ FX.along(dot,pth,t,{at:pathAt,dur:1.3});
+ // finish
+ FX.stagger(box,t,fT,{from:'pop',dur:.5});
+ if(t>=bd[11])FX.confetti(cvF,t,{at:fT[0],x:540,y:900,count:160});else clr(cvF);
+ FX.finish(cvFin,t,{grain:.05,vignette:.35});
+}
+</script></body></html>
