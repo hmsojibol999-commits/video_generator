@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T08:56:14.327Z",
+ "updated": "2026-12-12T08:56:24.548Z",
  "tasks": [
   {
    "id": 1,
@@ -75,7 +75,7 @@
   "SFX done on dev: 113 new sounds (sfx_library.py), wired in effect() fallback, unknown-name warning, SFX_NAMES + doc lists match (test passed), built-ins intact, check PASS. Added sfx-demo example (8363a01). User wants both merges together: ship next, then render sfx-demo + motion examples from main.",
   "SHIPPED dev to main: 848262a (Motion Mode + FX + examples + SFX library + earlier speed-and-pictures commits). Cloudflare deploying."
  ],
- "next": "Render sfx-demo and motion-route-map as draft from main (real toolbox, no polyfill) to verify; then report to user.",
+ "next": "wait_render both; report video links and sound-sync report to user.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
@@ -91,6 +91,7 @@
   "12-12T08:53 auto: commit 83e4470 to dev: Toolbox doc: list all built-in sounds by group + sound design guidance (additive",
   "12-12T08:54 auto: run_command 7e2fcba7: pip install -q numpy playwright 2>&1 | tail -1",
   "12-12T08:55 auto: commit 8363a01 to dev: Add examples/html/sfx-demo: plays every built-in sound with its name, for listen",
-  "12-12T08:55 CORRECTION: task 8 (ship dev to main) was marked done by mistake in an earlier checkpoint. NOT shipped yet. Doing it now: check, ship, then render sfx-demo and motion examples from main."
+  "12-12T08:55 CORRECTION: task 8 (ship dev to main) was marked done by mistake in an earlier checkpoint. NOT shipped yet. Doing it now: check, ship, then render sfx-demo and motion examples from main.",
+  "12-12T08:56 Pending renders from main: route map 020b70650796452da043caf6f9c41385, sfx-demo 0666afd5d925411fbd79bbd5803603c2. Fetch with wait_render / check_render."
  ]
 }
