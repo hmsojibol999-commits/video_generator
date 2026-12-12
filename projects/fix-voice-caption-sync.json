@@ -1,0 +1,49 @@
+{
+ "slug": "fix-voice-caption-sync",
+ "name": "fix-voice-caption-sync",
+ "goal": "video_generator: user reports in Test Video 2 (made before the 3D engine) that midway the voice stalls / says something else / drifts from subtitles, and the karaoke caption yellow word highlight is not in time with the speech. Find the root cause in TTS + word timing + FX.captions, fix it for all future videos, prove with a re-render of test video 2. Work on branch dev, ship after CI. Effects and visuals were fine. User is phone-only, replies in Bangla. Previous project engine-v4-3d-and-fx is finished and shipped (c4a528e).",
+ "status": "active",
+ "created": "2026-12-12T15:55:16.140Z",
+ "updated": "2026-12-12T15:55:16.140Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Locate test video 2 and its render job/report; note where voice and captions drift",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Find root cause in TTS generation, word timing and FX.captions code",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Fix voice stall / wrong speech (TTS engine side)",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Fix word-level highlight timing",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Add tests; typecheck, build, test pass on dev",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Re-render test video 2 and verify sync report",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Ship dev to main and update docs",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Locate test video 2 and its render job/report; note where voice and captions drift",
+ "last_sha": "499961841e7f114cdc469d98863e189cbc2af226",
+ "log": []
+}
