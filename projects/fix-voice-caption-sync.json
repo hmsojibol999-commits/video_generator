@@ -4,7 +4,7 @@
  "goal": "video_generator: user reports in Test Video 2 (made before the 3D engine) that midway the voice stalls / says something else / drifts from subtitles, and the karaoke caption yellow word highlight is not in time with the speech. Find the root cause in TTS + word timing + FX.captions, fix it for all future videos, prove with a re-render of test video 2. Work on branch dev, ship after CI. Effects and visuals were fine. User is phone-only, replies in Bangla. Previous project engine-v4-3d-and-fx is finished and shipped (c4a528e).",
  "status": "active",
  "created": "2026-12-12T15:55:16.140Z",
- "updated": "2026-12-12T16:18:53.676Z",
+ "updated": "2026-12-12T16:24:40.118Z",
  "tasks": [
   {
    "id": 1,
@@ -55,6 +55,7 @@
   "12-12T16:06 dev 719234c: typecheck+build+test PASS. Aligner job 7881851c exit 0 but printed values not visible (output trimmed).",
   "12-12T16:13 Short sync test render job 3d0df4844b3b42e08f9d3ab9f9a7615d (draft, 2 lines, chatterbox, inline html) running. User wants: verify short video first, THEN ship.",
   "12-12T16:17 Short test render 3d0df484 FAILED: 'Voice lines missing from shards [0,1]'. Workflow ran on main (old pipeline), not dev.",
-  "12-12T16:18 Shipped 10d0e5f. Earlier failed job 3d0df484 'voice lines missing from shards' was on old main code."
+  "12-12T16:18 Shipped 10d0e5f. Earlier failed job 3d0df484 'voice lines missing from shards' was on old main code.",
+  "12-12T16:24 auto: commit 1ccc9b1 to dev: render: accept a single voice shard unpacked directly into out/parts (short vide"
  ]
 }
