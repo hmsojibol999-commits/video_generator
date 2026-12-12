@@ -903,5 +903,289 @@
     return Array.from({ length: n }, (_, i) => { const a = start + (360 * i) / n, r = (a * Math.PI) / 180; return fn(i, [radius * Math.sin(r), y, radius * Math.cos(r)], a); });
   }
 
-  Object.assign(window.FX, { lineChart, pie: pieChart, donut: donutChart, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph, d3: { draw: draw3, orbit: orbit3, ring: ring3, shapes: Object.keys(GEO) } });
+  // ---- Engine v4 FX: camera, look, particles, text/UI, layout. Every one is a pure function of t. ----
+  const sgn = (n) => (rand(n) - 0.5) * 2;
+  const clr = (c) => { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); return g; };
+
+  // Handheld camera shake with decay, on a wrapper. power px, rot degrees.
+  function quake(el, t, o = {}) {
+    const { at = 0, dur = 0.6, power = 24, rot = 1.5, fps = 30 } = o;
+    const s = t - at;
+    if (s < 0 || s > dur) { if (el.dataset.quake) { el.style.transform = ""; delete el.dataset.quake; } return; }
+    const f = Math.floor(s * fps), k = Math.pow(1 - s / dur, 2);
+    el.dataset.quake = "1";
+    el.style.transform = `translate(${sgn(f * 3 + 1) * power * k}px,${sgn(f * 5 + 2) * power * k}px) rotate(${sgn(f * 7 + 3) * rot * k}deg)`;
+  }
+  // Push-in / zoom toward a focus point (x,y in % of the element).
+  function push(el, t, o = {}) {
+    const { at = 0, dur = 3, from = 1, to = 1.25, x = 50, y = 50, kind = "inOut" } = o;
+    el.style.transformOrigin = `${x}% ${y}%`;
+    el.style.transform = `scale(${lerp(from, to, p(t, at, dur, kind))})`;
+  }
+  // Depth of field / rack focus: blur eases from `from` px to `to` px.
+  function focus(el, t, o = {}) {
+    const { at = 0, dur = 1, from = 14, to = 0, kind = "inOut" } = o;
+    const b = lerp(from, to, p(t, at, dur, kind));
+    el.style.filter = b < 0.05 ? "" : `blur(${b.toFixed(2)}px)`;
+  }
+
+  function paintVig(g, w, h, strength, color, size) {
+    const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * size, w / 2, h / 2, Math.hypot(w, h) / 2);
+    gr.addColorStop(0, `rgba(${color},0)`); gr.addColorStop(1, `rgba(${color},${strength})`);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }
+  // Dark edges on its own canvas.
+  function vignette(c, t, o = {}) {
+    const { at = 0, end = Infinity, strength = 0.7, color = "0,0,0", size = 0.35 } = o;
+    const g = clr(c);
+    if (t < at || t >= end) return;
+    paintVig(g, c.width, c.height, strength * fade2(t, at, end), color, size);
+  }
+  // Film grain: fresh noise every 1/fps s, low alpha, on its own canvas.
+  const grainTile = document.createElement("canvas");
+  function grain(c, t, o = {}) {
+    const { at = 0, end = Infinity, amount = 0.14, fps = 18, scale = 3 } = o;
+    const g = clr(c);
+    c.style.mixBlendMode = "overlay"; // keeps midtones; plain alpha noise washes the frame grey
+    if (t < at || t >= end) return;
+    const w = Math.max(1, Math.ceil(c.width / scale)), h = Math.max(1, Math.ceil(c.height / scale));
+    grainTile.width = w; grainTile.height = h;
+    const tg = grainTile.getContext("2d"), img = tg.createImageData(w, h), f = Math.floor(t * fps);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = rand(i * 0.137 + f * 6151) * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    tg.putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = false; g.globalAlpha = amount * fade2(t, at, end);
+    g.drawImage(grainTile, 0, 0, c.width, c.height); g.globalAlpha = 1;
+  }
+  // CRT look: scanlines + dark corners + faint brightness flicker.
+  function crt(c, t, o = {}) {
+    const { at = 0, end = Infinity, scan = 0.16, vig = 0.7, flick = 0.05, gap = 4 } = o;
+    const g = clr(c), w = c.width, h = c.height;
+    if (t < at || t >= end) return;
+    g.globalAlpha = fade2(t, at, end);
+    g.fillStyle = `rgba(0,0,0,${scan})`;
+    for (let y = 0; y < h; y += gap) g.fillRect(0, y, w, gap / 2);
+    paintVig(g, w, h, vig, "0,0,0", 0.3);
+    g.fillStyle = `rgba(255,255,255,${flick * (0.5 + 0.5 * Math.sin(t * 90)) * rand(Math.floor(t * 24))})`;
+    g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  }
+  // Colour grade on a wrapper via CSS filter. look: warm cool noir vintage cinema neon dream. amount 0..1 (animate it).
+  const LOOKS = {
+    warm: [["sepia", 0, 0.35, ""], ["saturate", 1, 1.25, ""], ["hue-rotate", 0, -12, "deg"], ["contrast", 1, 1.05, ""]],
+    cool: [["saturate", 1, 1.1, ""], ["hue-rotate", 0, 18, "deg"], ["brightness", 1, 0.98, ""], ["contrast", 1, 1.05, ""]],
+    noir: [["grayscale", 0, 1, ""], ["contrast", 1, 1.35, ""], ["brightness", 1, 0.92, ""]],
+    vintage: [["sepia", 0, 0.55, ""], ["contrast", 1, 0.95, ""], ["saturate", 1, 0.85, ""], ["brightness", 1, 1.05, ""]],
+    cinema: [["contrast", 1, 1.18, ""], ["saturate", 1, 1.2, ""], ["brightness", 1, 0.96, ""], ["hue-rotate", 0, -6, "deg"]],
+    neon: [["saturate", 1, 1.7, ""], ["contrast", 1, 1.2, ""], ["brightness", 1, 1.05, ""], ["hue-rotate", 0, 8, "deg"]],
+    dream: [["saturate", 1, 1.3, ""], ["brightness", 1, 1.08, ""], ["contrast", 1, 0.92, ""], ["blur", 0, 0.8, "px"]],
+  };
+  function grade(el, t, o = {}) {
+    const { look = "cinema", at = 0, dur = 0.01, amount = 1, kind = "inOut" } = o;
+    const k = p(t, at, dur, kind) * amount, L = LOOKS[look];
+    if (!L) throw new Error("grade: unknown look " + look + ". Use " + Object.keys(LOOKS).join(", "));
+    el.style.filter = k <= 0.001 ? "" : L.map(([f, a, b, u]) => `${f}(${(a + (b - a) * k).toFixed(3)}${u})`).join(" ");
+  }
+  // God rays fanning from (x,y). Additive light on its own canvas.
+  function rays(c, t, o = {}) {
+    const { at = 0, end = Infinity, x = c.width * 0.8, y = -60, count = 9, color = "255,240,200", alpha = 0.22, spread = 1.1, speed = 0.7, len = 2600, dir = Math.PI / 2 } = o;
+    const g = clr(c);
+    if (t < at || t >= end) return;
+    const k = fade2(t, at, end), s = t - at;
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < count; i++) {
+      const a = dir + spread * (i / Math.max(1, count - 1) - 0.5) + Math.sin(s * 0.3 + i * 1.7) * 0.04, wd = 0.025 + rand(i + 5) * 0.045;
+      const al = alpha * k * (0.55 + 0.45 * Math.sin(s * speed + i * 2.1));
+      const gr = g.createLinearGradient(x, y, x + Math.cos(a) * len, y + Math.sin(a) * len);
+      gr.addColorStop(0, `rgba(${color},${al})`); gr.addColorStop(1, `rgba(${color},0)`);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a - wd) * len, y + Math.sin(a - wd) * len);
+      g.lineTo(x + Math.cos(a + wd) * len, y + Math.sin(a + wd) * len);
+      g.closePath(); g.fill();
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+  // Lens flare: glow + streak + ghosts toward the screen centre, peaks mid-way through [at, at+dur].
+  function flare(c, t, o = {}) {
+    const { at = 0, dur = 1.2, x = c.width * 0.75, y = c.height * 0.2, color = "255,225,160", size = 260, streak = true } = o;
+    const g = clr(c);
+    if (t < at || t > at + dur) return;
+    const k = Math.sin(Math.PI * clamp((t - at) / dur)), cx = c.width / 2, cy = c.height / 2;
+    g.globalCompositeOperation = "lighter";
+    const glow = (px, py, r, col, a) => {
+      const gr = g.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+    };
+    glow(x, y, size * (0.6 + 0.4 * k), color, 0.9 * k);
+    glow(x, y, size * 0.18, "255,255,255", k);
+    if (streak) {
+      const gr = g.createLinearGradient(x - size * 4, y, x + size * 4, y);
+      gr.addColorStop(0, `rgba(${color},0)`); gr.addColorStop(0.5, `rgba(${color},${0.55 * k})`); gr.addColorStop(1, `rgba(${color},0)`);
+      g.fillStyle = gr; g.fillRect(x - size * 4, y - 3, size * 8, 6);
+    }
+    const cols = ["120,200,255", "255,140,200", "160,255,190", "255,200,120", "150,150,255"];
+    for (let j = 0; j < 5; j++) {
+      const f = 0.35 + j * 0.45;
+      glow(x + (cx - x) * f * 1.6, y + (cy - y) * f * 1.6, size * (0.1 + rand(j + 2) * 0.22), cols[j], 0.28 * k);
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+
+  // Shatter: a w x h block at (x,y) breaks into triangle shards that fly out and fall. Hide your own element at `at`.
+  function shatter(c, t, o = {}) {
+    const { at = 0, dur = 1.6, x = c.width / 2, y = c.height / 2, w = 360, h = 360, cols = 7, rows = 7, colors = ["108,92,231", "162,155,254", "85,239,196"], power = 900, gravity = 1800, spin = 6 } = o;
+    const g = clr(c), s = t - at;
+    if (s < 0 || s > dur) return;
+    const cw = w / cols, ch = h / rows, a = 1 - Math.pow(s / dur, 2);
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const n = i * 31 + j * 7, cx = x - w / 2 + (i + 0.5) * cw, cy = y - h / 2 + (j + 0.5) * ch;
+      const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) || 1, v = power * (0.35 + rand(n) * 0.9) * (1 - Math.min(0.5, d / Math.hypot(w, h)));
+      const px = cx + (dx / d) * v * s, py = cy + (dy / d) * v * s + 0.5 * gravity * s * s;
+      const rot = spin * sgn(n + 4) * s;
+      for (let tri = 0; tri < 2; tri++) {
+        g.save(); g.translate(px, py); g.rotate(rot * (tri ? -1 : 1));
+        g.fillStyle = `rgba(${colors[(n + tri) % colors.length]},${a * (0.7 + rand(n + tri) * 0.3)})`;
+        g.beginPath();
+        if (tri) { g.moveTo(cw / 2, -ch / 2); g.lineTo(cw / 2, ch / 2); g.lineTo(-cw / 2, ch / 2); }
+        else { g.moveTo(-cw / 2, -ch / 2); g.lineTo(cw / 2, -ch / 2); g.lineTo(-cw / 2, ch / 2); }
+        g.closePath(); g.fill(); g.restore();
+      }
+    }
+  }
+  // Explosion at (x,y): white flash, shock ring, fireball, flying sparks.
+  function explosion(c, t, o = {}) {
+    const { at = 0, dur = 1.4, x = c.width / 2, y = c.height / 2, size = 420, sparks = 70, color = "255,170,60" } = o;
+    const g = clr(c), s = t - at;
+    if (s < 0 || s > dur) return;
+    const k = s / dur;
+    g.globalCompositeOperation = "lighter";
+    if (s < 0.14) { g.fillStyle = `rgba(255,255,255,${0.7 * (1 - s / 0.14)})`; g.fillRect(0, 0, c.width, c.height); }
+    const r = size * ease.out(clamp(k * 1.3));
+    g.strokeStyle = `rgba(255,240,210,${1 - clamp(k * 1.3)})`; g.lineWidth = 34 * (1 - k); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+    const fr = size * 0.75 * ease.out(clamp(s / 0.5));
+    const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(1, fr));
+    gr.addColorStop(0, `rgba(255,250,220,${0.9 * (1 - k)})`); gr.addColorStop(0.4, `rgba(${color},${0.7 * (1 - k)})`); gr.addColorStop(1, `rgba(${color},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, Math.max(1, fr), 0, 7); g.fill();
+    for (let i = 0; i < sparks; i++) {
+      const a = rand(i) * Math.PI * 2, v = size * (1 + rand(i + 1) * 2.2), d = v * ease.out(k);
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d + 260 * s * s;
+      g.strokeStyle = `rgba(255,${180 + rand(i + 2) * 70 | 0},90,${(1 - k) * 0.9})`; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px - Math.cos(a) * 26 * (1 - k), py - Math.sin(a) * 26 * (1 - k)); g.stroke();
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+  // Rain streaks (angle in degrees from vertical).
+  function rain(c, t, o = {}) {
+    const { at = 0, end = Infinity, count = 220, speed = 2200, angle = 12, len = 60, color = "190,210,255" } = o;
+    const g = clr(c), w = c.width, h = c.height;
+    if (t < at || t >= end) return;
+    const k = fade2(t, at, end), s = t - at, a = angle * Math.PI / 180, H = h + len * 2;
+    g.lineCap = "round";
+    for (let i = 0; i < count; i++) {
+      const layer = 0.5 + rand(i + 7) * 0.8, v = speed * layer, pp = rand(i + 50) * H + v * s, cyc = Math.floor(pp / H), y = (pp % H) - len;
+      const x = rand(i + cyc * 13) * (w + 400) - 200 + Math.tan(a) * (y + len);
+      g.strokeStyle = `rgba(${color},${(0.2 + 0.35 * layer) * k})`; g.lineWidth = 1 + layer * 1.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.sin(a) * len * layer, y - Math.cos(a) * len * layer); g.stroke();
+    }
+  }
+  // Lightning bolt with branches and a screen flash. Different `seed` = different bolt.
+  function lightning(c, t, o = {}) {
+    const { at = 0, dur = 0.5, x = c.width * 0.6, seed = 1, flash = 0.5, color = "200,220,255", branches = 3 } = o;
+    const g = clr(c), s = t - at;
+    if (s < 0 || s > dur) return;
+    const f = Math.floor(s * 30), on = s < dur * 0.3 || (f % 3 !== 1 && s < dur * 0.75);
+    if (!on) return;
+    const fade = 1 - s / dur;
+    g.fillStyle = `rgba(${color},${flash * fade * (s < 0.12 ? 1 : 0.5)})`; g.fillRect(0, 0, c.width, c.height);
+    const bolt = (x0, y0, x1, y1, segs, jit, sd) => {
+      const pts = [[x0, y0]];
+      for (let i = 1; i < segs; i++) { const u = i / segs; pts.push([lerp(x0, x1, u) + sgn(sd + i) * jit, lerp(y0, y1, u) + sgn(sd + i + 50) * jit * 0.3]); }
+      pts.push([x1, y1]); return pts;
+    };
+    const main = bolt(x, -20, x + sgn(seed) * 260, c.height * 0.78, 18, 70, seed * 100);
+    const all = [main];
+    for (let b = 0; b < branches; b++) {
+      const i = 3 + Math.floor(rand(seed * 9 + b) * 10), [bx, by] = main[i];
+      all.push(bolt(bx, by, bx + sgn(seed + b * 3) * 380, by + 260 + rand(b + seed) * 260, 8, 40, seed * 77 + b * 13));
+    }
+    g.lineCap = "round"; g.lineJoin = "round"; g.globalCompositeOperation = "lighter";
+    for (const [lw, al, col] of [[22, 0.12, color], [9, 0.35, color], [3.5, 1, "255,255,255"]]) {
+      g.lineWidth = lw; g.strokeStyle = `rgba(${col},${al * fade})`;
+      for (const pts of all) { g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke(); }
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+  // Water ripple: concentric rings spreading from (x,y). squash <1 makes them look flat on a surface.
+  function ripple(c, t, o = {}) {
+    const { at = 0, dur = 2.2, x = c.width / 2, y = c.height / 2, rings = 4, maxR = 380, color = "140,220,255", width = 5, squash = 1 } = o;
+    const g = clr(c), s = t - at;
+    if (s < 0 || s > dur + rings * 0.22) return;
+    for (let j = 0; j < rings; j++) {
+      const ps = clamp((s - j * 0.22) / dur);
+      if (ps <= 0 || ps >= 1) continue;
+      g.strokeStyle = `rgba(${color},${(1 - ps) * 0.85})`; g.lineWidth = width * (1 - ps * 0.6);
+      g.beginPath(); g.ellipse(x, y, maxR * ease.out(ps), maxR * ease.out(ps) * squash, 0, 0, 7); g.stroke();
+    }
+  }
+
+  // Soft-edged mask reveal on any element (wipe has a hard edge). dir: left right up down.
+  function maskReveal(el, t, o = {}) {
+    const { at = 0, dur = 0.9, dir = "left", soft = 25, kind = "inOut" } = o;
+    const k = p(t, at, dur, kind);
+    if (k >= 1) { el.style.webkitMaskImage = el.style.maskImage = "none"; return; }
+    const ang = { left: 90, right: 270, up: 0, down: 180 }[dir] ?? 90, pos = k * (100 + soft) - soft;
+    const m = `linear-gradient(${ang}deg,#000 ${pos}%,transparent ${pos + soft}%)`;
+    el.style.webkitMaskImage = el.style.maskImage = m;
+  }
+  // Bar chart race on a canvas. items = [{name, color, values:[v0,v1,...]}]; bars re-rank smoothly step by step. labels = names of steps (years).
+  function barRace(c, t, items, o = {}) {
+    const { at = 0, dur = 6, x = 60, y = 300, rowH = 86, gap = 18, max = null, labels = null, font = "Montserrat", textColor = "#fff" } = o;
+    const g = clr(c), w = o.w || c.width - 120, steps = items[0].values.length - 1;
+    const pos = clamp((t - at) / dur) * steps, i0 = Math.min(Math.max(steps - 1, 0), Math.floor(pos)), f = steps ? ease.smooth(pos - i0) : 0;
+    const fr = steps ? ease.smooth(clamp((pos - i0 - 0.3) / 0.4)) : 0; // quick rank swap, short overlap
+    const at2 = (i) => items.map((it) => it.values[Math.min(i, steps)]);
+    const rank = (vs) => vs.map((v, i) => vs.filter((u, j) => u > v || (u === v && j < i)).length);
+    const v0 = at2(i0), v1 = at2(i0 + 1), r0 = rank(v0), r1 = rank(v1);
+    const maxV = max || Math.max(...items.flatMap((it) => it.values)), a = p(t, at, 0.5, "out");
+    g.globalAlpha = a; g.textBaseline = "middle";
+    if (labels) { g.font = `800 190px ${font}`; g.fillStyle = "rgba(255,255,255,.14)"; g.textAlign = "right"; g.fillText(labels[Math.min(labels.length - 1, Math.round(pos))], c.width - 50, c.height - 260); }
+    items.map((_, i) => i).sort((i, j) => (r0[i] - r1[i]) - (r0[j] - r1[j])).forEach((i) => { // rising bars on top
+      const it = items[i], v = lerp(v0[i], v1[i], f), ry = y + lerp(r0[i], r1[i], fr) * (rowH + gap), bw = Math.max(6, (w * 0.62) * v / maxV);
+      g.fillStyle = it.color || "#6c5ce7"; g.beginPath(); g.roundRect(x, ry, bw, rowH, 18); g.fill();
+      g.fillStyle = textColor; g.textAlign = "left"; g.font = `700 38px ${font}`; g.fillText(it.name, x + 22, ry + rowH / 2);
+      g.textAlign = "left"; g.font = `800 40px ${font}`; g.fillText(Math.round(v).toLocaleString("en-US"), x + bw + 18, ry + rowH / 2);
+    });
+    g.globalAlpha = 1;
+  }
+  // Progress ring that fills to `value` (0..1) with a % label. clear:false to draw several rings on one canvas.
+  function progressRing(c, t, o = {}) {
+    const { at = 0, dur = 1.6, x = c.width / 2, y = c.height / 2, r = 160, value = 0.75, width = 26, color = "#00e5ff", track = "rgba(255,255,255,.12)", label = true, font = "Montserrat", kind = "out", clear = true } = o;
+    const g = clear ? clr(c) : c.getContext("2d");
+    const k = p(t, at, dur, kind) * value;
+    g.lineCap = "round"; g.lineWidth = width;
+    g.strokeStyle = track; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+    if (k > 0.001) { g.save(); g.shadowColor = color; g.shadowBlur = 24; g.strokeStyle = color; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke(); g.restore(); }
+    if (label) { g.fillStyle = "#fff"; g.font = `800 ${Math.round(r * 0.55)}px ${font}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Math.round(k * 100) + "%", x, y); }
+  }
+  // Lower-third name bar: el slides in with a clip reveal, leaves at `out`.
+  function lowerThird(el, t, o = {}) {
+    const { at = 0, out = null, dur = 0.7, bottom = 260, left = 60, color = null } = o;
+    const kIn = p(t, at, dur, "out"), kOut = out === null ? 0 : p(t, out, dur * 0.7, "inOut");
+    Object.assign(el.style, { position: "fixed", left: left + "px", bottom: bottom + "px", zIndex: 40 });
+    if (color) el.style.borderLeft = `10px solid ${color}`;
+    el.style.visibility = t < at || kOut >= 1 ? "hidden" : "visible";
+    el.style.clipPath = `inset(0 ${(1 - kIn) * 100}% 0 ${kOut * 100}%)`;
+    el.style.transform = `translateX(${(1 - kIn) * -60 + kOut * 60}px)`;
+  }
+  // Split screen: layer a keeps the left (or top) half, layer b slides in to the right (or bottom) half. Both are full-screen wrappers.
+  function splitScreen(a, b, t, o = {}) {
+    const { at = 0, dur = 0.8, dir = "vertical", kind = "inOut" } = o, k = p(t, at, dur, kind);
+    for (const e of [a, b]) Object.assign(e.style, { position: "fixed", left: "0", top: "0", width: "100%", height: "100%" });
+    if (dir === "horizontal") { a.style.clipPath = `inset(0 0 ${50 * k}% 0)`; b.style.clipPath = `inset(${100 - 50 * k}% 0 0 0)`; }
+    else { a.style.clipPath = `inset(0 ${50 * k}% 0 0)`; b.style.clipPath = `inset(0 0 0 ${100 - 50 * k}%)`; }
+  }
+
+  Object.assign(window.FX, { lineChart, pie: pieChart, donut: donutChart, parallax, snow, fire, smoke, flip, chroma, motionBlur, morph, quake, push, focus, vignette, grain, crt, grade, rays, flare, shatter, explosion, rain, lightning, ripple, maskReveal, barRace, progressRing, lowerThird, splitScreen, d3: { draw: draw3, orbit: orbit3, ring: ring3, shapes: Object.keys(GEO) } });
 })();
