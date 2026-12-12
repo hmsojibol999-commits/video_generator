@@ -1,0 +1,69 @@
+{
+ "slug": "engine-fx-upgrade",
+ "name": "engine-fx-upgrade",
+ "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
+ "status": "active",
+ "created": "2026-12-12T11:32:51.260Z",
+ "updated": "2026-12-12T11:32:51.260Z",
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Explore repo: find where FX helpers and list_toolbox text live (repo_tree, repo_search FX.bars)",
+   "status": "todo"
+  },
+  {
+   "id": 2,
+   "title": "Add FX.line / FX.pie / FX.donut chart helpers",
+   "status": "todo"
+  },
+  {
+   "id": 3,
+   "title": "Add FX.parallax layers helper",
+   "status": "todo"
+  },
+  {
+   "id": 4,
+   "title": "Add FX.smoke / FX.fire / FX.snow particle presets",
+   "status": "todo"
+  },
+  {
+   "id": 5,
+   "title": "Add FX.flip 3D flip transition",
+   "status": "todo"
+  },
+  {
+   "id": 6,
+   "title": "Add FX.chroma (chromatic aberration) and FX.blur motion blur",
+   "status": "todo"
+  },
+  {
+   "id": 7,
+   "title": "Add FX.morph text morph helper",
+   "status": "todo"
+  },
+  {
+   "id": 8,
+   "title": "Document all new helpers in list_toolbox text",
+   "status": "todo"
+  },
+  {
+   "id": 9,
+   "title": "Run check (typecheck, build, test) and fix failures",
+   "status": "todo"
+  },
+  {
+   "id": 10,
+   "title": "Render Test Video 2 using every new helper plus glitch/noise/stagger/images/path",
+   "status": "todo"
+  },
+  {
+   "id": 11,
+   "title": "Ship dev to main after CI passes",
+   "status": "todo"
+  }
+ ],
+ "decisions": [],
+ "next": "Explore repo: find where FX helpers and list_toolbox text live (repo_tree, repo_search FX.bars)",
+ "last_sha": "141e7470b8cd18faa7393570d71124838c610b1b",
+ "log": []
+}
