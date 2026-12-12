@@ -4,7 +4,7 @@
  "goal": "Add 6 new FX features to the DocuVideo render_html engine (video_generator repo, branch dev): (1) charts: line, pie, donut; (2) parallax layers; (3) smoke, fire, snow particles; (4) 3D flip transition; (5) chromatic aberration + motion blur; (6) morph text. Each must be a pure function of t, get documented in list_toolbox, have a sound hint, and be proven in a test video 2. Work on dev, never main. User is phone-only and has zero budget; reply in short Bangla.",
  "status": "active",
  "created": "2026-12-12T11:32:51.260Z",
- "updated": "2026-12-12T11:48:59.387Z",
+ "updated": "2026-12-12T11:49:08.030Z",
  "tasks": [
   {
    "id": 1,
@@ -66,10 +66,11 @@
   "New helpers go at the end of scripts/toolbox.js (FX.lineChart not FX.line, which already exists for VOICE). Docs go in cloudflare/toolbox-doc.ts before the FX.icon line.",
   "Committed cd81532 to dev; typecheck, build and test PASS. FX.lineChart/pie/donut/parallax/snow/fire/smoke/flip/chroma/motionBlur/morph live in scripts/toolbox.js and are documented in toolbox-doc.ts.",
   "Shipped dev to main (77a04a4) after tests passed, as the user authorised. Cloudflare deploys list_toolbox changes; the connector may need a refresh.",
-  "Test Video 2 HTML committed as examples/test-video-2.html (80e448e on dev). Rendering with html_path + ref dev; preview job d40c6ecc6d1e49a2ad8dc667cdaa93d0 queued (edge voice, 9 preview frames)."
+  "Test Video 2 HTML committed as examples/test-video-2.html (80e448e on dev). Rendering with html_path + ref dev; preview job d40c6ecc6d1e49a2ad8dc667cdaa93d0 queued (edge voice, 9 preview frames).",
+  "Preview 1 (job d40c6ecc) showed lineChart, parallax, fire, smoke, motion blur and captions all working. Fixed dot visibility (241ab72). Preview 2 queued to verify pie, donut, snow, flip, chroma, morph, glitch/noise/path and the ending."
  ],
- "next": "wait_render/check_render job d40c6ecc6d1e49a2ad8dc667cdaa93d0, look at the contact sheet and motion strip, fix bugs with repo_commit edits, then final render (preview:false, default chatterbox voice) and ship if toolbox.js changed.",
- "last_sha": "80e448e0999166ac9f7f0b93273f930640451dbc",
+ "next": "wait_render job 7227e10f6eb5442299d0181b28b2b8b3, then check_render for the frames; fix any bug on dev, then render final (preview:false, default chatterbox, html_path examples/test-video-2.html, ref dev), then ship.",
+ "last_sha": "241ab72db2d50d2650bd063e73b855f70a31ad06",
  "log": [
   "12-12T11:38 Task 1 done. Code for tasks 2-8 written but not committed yet.",
   "12-12T11:41 auto: commit cd81532 to dev: engine v3: add charts, parallax, snow/fire/smoke, flip, chroma, motion blur, mor",
