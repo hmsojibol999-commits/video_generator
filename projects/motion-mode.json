@@ -4,7 +4,7 @@
  "goal": "Add an opt-in Motion Mode to DocuVideo engine so it can make voiceless, fixed-timing motion graphics (map routes, score bug, stat card, HUD, alert/static banner, lower third) like Claude Motion. STRICTLY ADDITIVE: no existing FX, rule, tool, default or example may be removed or changed in behavior. Explainer mode stays default. Work on dev only; ship to main only after check passes and a draft render works.",
  "status": "active",
  "created": "2026-12-11T18:38:22.756Z",
- "updated": "2026-12-12T03:15:00.305Z",
+ "updated": "2026-12-12T03:15:10.638Z",
  "tasks": [
   {
    "id": 1,
@@ -51,16 +51,18 @@
   "Audit: voiceless render already works in render_html.py (empty voiceover skips voice model, mux handles music/sfx only, preview guards timings[1]). So Motion Mode needs NO Python/engine change; only toolbox.js additions (new functions), toolbox-doc.ts new section, examples, prompt variant.",
   "cfb98d2 dev: purely additive. New FX noise/scanlines/glitch/flicker/clock/along/pulse after original export; MOTION MODE doc section appended; one new prompt line. Originals untouched.",
   "35463d8 dev: new files only: examples/html/motion-route-map(.html,.spec.json) and motion-broadcast(.html,.spec.json). Not yet render-tested.",
-  "Finding: render_html worker dispatches on GH_REF=main, so renders use main's scripts. Testing dev FX via in-memory polyfill edits (not committed), guarded by if(!FX.along). Worker untouched."
+  "Finding: render_html worker dispatches on GH_REF=main, so renders use main's scripts. Testing dev FX via in-memory polyfill edits (not committed), guarded by if(!FX.along). Worker untouched.",
+  "Previews OK: both examples render correctly (static, glitch, clock freeze, alert, along, pulse). cf6b322 fixed route label overlap. Pending: fxcheck run, draft mux render."
  ],
- "next": "wait_render + check_render both; fix issues; then task 7 (check on dev + existing example regression).",
- "last_sha": "35463d879131d7a5ee1a1e852af666df78114770",
+ "next": "command_result 728bea1d (FX key check), wait_render d8f915b9 (draft with sfx, no voice), then check on dev, report, ship after user OK.",
+ "last_sha": "cf6b3224645e909a9085c7b7a0f328e6d4722708",
  "log": [
   "12-11T18:40 auto: commit cfb98d2 to dev: Motion Mode (additive): new FX helpers noise/scanlines/glitch/flicker/clock/alon",
   "12-12T03:07 auto: commit 35463d8 to dev: Add Motion Mode examples: voiceless route map (day/night via CONFIG) and broadca",
   "12-12T03:07 Preview jobs pending: route af7f98e6cfc74c7f8a75917ab108465a, broadcast 575f95713c344636a2e0cb53eb710b19",
   "12-12T03:11 Pending previews: route 7d62794b54c74ff8a309f76b869f9a2f, broadcast d45607d694894993903e1a886ed2150e",
   "12-12T03:14 auto: commit cf6b322 to dev: motion-route-map example: move route 80px down so pin label does not hit subtitl",
-  "12-12T03:15 auto: run_command 728bea1d: cat > /tmp/fxcheck.js <<'EOF'"
+  "12-12T03:15 auto: run_command 728bea1d: cat > /tmp/fxcheck.js <<'EOF'",
+  "12-12T03:15 Pending: run_command 728bea1dd25a42c1a59bfbf7fb04e17f, draft render d8f915b9f9cc4e218532ea7f8c3283d0"
  ]
 }
