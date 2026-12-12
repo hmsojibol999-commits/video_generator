@@ -4,7 +4,7 @@
  "goal": "Clean garbage from video_generator (and list other repos) WITHOUT breaking anything. Audit first (read-only), show the user an exact delete list, delete only after user approval, work on dev, check must pass, ship after approval. Never delete: scripts/, cloudflare/, .github/workflows in use, examples referenced by tests, anything unclear.",
  "status": "active",
  "created": "2026-12-12T09:27:07.672Z",
- "updated": "2026-12-12T09:28:08.842Z",
+ "updated": "2026-12-12T09:28:19.298Z",
  "tasks": [
   {
    "id": 1,
@@ -38,6 +38,7 @@
  "next": "command_result 226992e822374093ac7ec886ee1141ab (release audit), then show delete list to user and wait for approval. Delete nothing before approval.",
  "last_sha": "8363a011baf92bcab775bd5927d4d2aaed4ddbaf",
  "log": [
-  "12-12T09:27 auto: run_command 226992e8: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-}}\"; echo \"token: ${GH_TOKEN:+present}\"; "
+  "12-12T09:27 auto: run_command 226992e8: export GH_TOKEN=\"${GH_TOKEN:-${GITHUB_TOKEN:-}}\"; echo \"token: ${GH_TOKEN:+present}\"; ",
+  "12-12T09:28 auto: run_command 4c7f45c3: python3 - <<'EOF'"
  ]
 }
